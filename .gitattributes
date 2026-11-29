@@ -1,0 +1,2 @@
+# Keep example data byte-identical on every OS so projects match files by size
+examples/data/*.csv -text

@@ -1,0 +1,5 @@
+﻿# Real data files stay local (the tool never needs them in the repo)
+*.csv
+*.tsv
+# ...except the synthetic example data
+!examples/data/*.csv
