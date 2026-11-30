@@ -15,9 +15,8 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
-body{margin:0;font:12px/1.35 "Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+body{margin:0;font:12px/1.35 "Segoe UI",Arial,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;cursor:default}
 /* The app is a tool, not a document: labels, lists and plots never select as text (so shift-click ranges don't highlight words) and keep the arrow cursor. Real text fields stay selectable. */
-body{-webkit-user-select:none;user-select:none;cursor:default}
 input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 input[readonly],textarea[readonly]{cursor:default}
 button,input,select{font:inherit;color:inherit}
@@ -42,7 +41,14 @@ input[type=search]{height:22px}
 .tgroup{display:flex;gap:3px;padding-right:6px;border-right:1px solid var(--line)}
 .tgroup:last-of-type{border-right:none}
 .spacer{flex:1}
-.app{flex:1;min-height:0;display:grid;grid-template-columns:var(--railW) 5px var(--propsW) 5px minmax(200px,1fr);background:var(--bg)}
+.app{--rc:var(--railW);--rs:5px;--pc:var(--propsW);--ps:5px;flex:1;min-height:0;display:grid;grid-template-columns:var(--rc) var(--rs) var(--pc) var(--ps) minmax(200px,1fr);background:var(--bg)}
+#rail{grid-column:1}#splitRail{grid-column:2}#props{grid-column:3}#splitProps{grid-column:4}#plotPane{grid-column:5}
+@media (max-width:1100px){.app{--pc:min(var(--propsW),42vw)}}
+.app.noRail{--rc:0px;--rs:0px}.app.noRail #rail,.app.noRail #splitRail{display:none}
+.app.noProps{--pc:0px;--ps:0px}.app.noProps #props,.app.noProps #splitProps{display:none}
+.tgroup button[aria-pressed=false]{color:var(--muted)}
+.refchips{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px}
+.refchips .cname{background:var(--input);border:1px solid var(--line);border-radius:3px;padding:1px 2px 1px 6px;font-family:var(--mono);font-size:11px}
 .pane{background:var(--pane);min-height:0;min-width:0;overflow:auto}
 .splitter{background:var(--bg);cursor:col-resize;border-left:1px solid var(--line);border-right:1px solid var(--line)}
 .splitter:hover,.splitter.drag{background:var(--accent2)}
@@ -64,6 +70,7 @@ input[type=search]{height:22px}
 .item.sel{background:var(--sel)}
 .item.act{box-shadow:inset 3px 0 0 var(--accent)}
 .tile.picked{border-color:#6c8fb0}
+.tile.picked .th{background:var(--sel);border-radius:2px}
 .item .w{color:var(--warn);flex:none}.item .e{color:var(--err);flex:none}
 .drop{border:1px dashed var(--line2);padding:8px;text-align:center;color:var(--muted);margin-bottom:4px;cursor:pointer;border-radius:3px}
 .drop.over,body.dragging .drop{border-color:var(--accent);background:#1f3347;color:var(--text)}
@@ -195,7 +202,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .ceditor{border:1px solid var(--line);border-radius:3px;padding:6px 8px;margin-top:6px}
 .ceditor h4{margin:0 0 6px;font-size:12px}
 .ceditor .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:8px}
-.ceditor fieldset{margin:0}
+.ceditor fieldset{margin:0;min-width:0}
 .ceditor .g3{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 6px;align-items:center}
 .ceditor .g3 label{color:#b6bbc3}
 .ceditor .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
@@ -207,14 +214,13 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .mixed::placeholder{color:#c9a54a;font-style:italic}
 .plothost.mode-cursor canvas{cursor:crosshair}.plothost.mode-vline canvas{cursor:col-resize}.plothost.mode-hline canvas{cursor:row-resize}.plothost.mode-pan canvas{cursor:grab}
 .vrow.const .nm{color:#9aa1aa}
-.ceditor fieldset{min-width:0}
 .ceditor .g3>input:not([type=checkbox]),.ceditor .g3>select{width:100%;min-width:0}
 .ceditor .acts button{white-space:normal;text-align:left}
 
 .cbtn{display:block;width:100%;height:22px;padding:0;border:1px solid var(--line2);border-radius:2px;cursor:pointer;box-shadow:inset 0 0 0 1px #0004}
 .cbtn:hover{border-color:#9aa1aa}
 .crow .cbtn.swatch{width:18px;height:18px}
-.cpop{position:fixed;z-index:70;background:var(--pane2);border:1px solid var(--line2);box-shadow:0 6px 20px #000b;padding:6px 8px;border-radius:4px;max-width:480px}
+.cpop{position:fixed;z-index:70;background:var(--pane2);border:1px solid var(--line2);box-shadow:0 6px 20px #000b;padding:6px 8px;border-radius:4px;max-width:480px;max-height:calc(100vh - 12px);overflow:auto}
 .cprow{display:flex;align-items:center;gap:6px;margin:3px 0}
 .cplab{width:185px;flex:none;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cplab.act{color:var(--text);font-weight:600}
@@ -228,7 +234,6 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .pedit{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
 .pedit .cbtn{width:26px;height:22px}
 .pedit .sw{cursor:default}
-.cpop{max-height:calc(100vh - 12px);overflow:auto}
 .cphead{font-size:11px;font-weight:600;margin:0 0 6px}
 .spec{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .spec .sv{position:relative;width:240px;height:160px;border-radius:3px;cursor:crosshair;touch-action:none;box-shadow:inset 0 0 0 1px #0006}
@@ -318,6 +323,10 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
   <div class="tgroup">
     <button id="btnResetView" title="Reset zoom/pan of the active graph (double-click the plot also works)">Reset View</button>
   </div>
+  <div class="tgroup">
+    <button id="btnPaneRail" aria-pressed="true" title="Show or hide the files / graphs / channels pane (Ctrl+Alt+1)">◧ Files</button>
+    <button id="btnPaneProps" aria-pressed="true" title="Show or hide the properties pane (Ctrl+Alt+2)">◨ Properties</button>
+  </div>
   <div class="spacer"></div>
   <div class="tgroup">
     <button id="btnMessages" title="Warnings for the active graph and the loaded files, plus the activity log">Messages <span id="msgTabCount" class="badge warnb" hidden></span></button>
@@ -325,9 +334,9 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
     <button id="btnTests" title="Run the built-in self tests">Self Tests</button>
     <button id="btnHelp" title="Processing order, style preset, filter details and shortcuts">Help</button>
   </div>
-  <input id="fileInput" type="file" multiple accept=".csv,.tsv,.txt,text/csv" hidden>
+  <input id="fileInput" type="file" multiple accept=".csv,.tsv,.txt,.dat,text/csv" hidden>
   <input id="projectInput" type="file" accept=".json,application/json" hidden>
-  <input id="relinkInput" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+  <input id="relinkInput" type="file" accept=".csv,.tsv,.txt,.dat,text/csv" hidden>
 </header>
 
 <div id="app" class="app">
@@ -373,9 +382,9 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
   <section id="props" class="pane props" aria-label="Graph properties">
     <div class="tabs" role="tablist">
       <div class="tab active" role="tab" tabindex="0" data-tab="graph">Graph</div>
-      <div class="tab" role="tab" tabindex="0" data-tab="style">Style</div>
-      <div class="tab" role="tab" tabindex="0" data-tab="curves">Curves</div>
-      <div class="tab" role="tab" tabindex="0" data-tab="advanced">Advanced</div>
+      <div class="tab" role="tab" tabindex="-1" data-tab="style">Style</div>
+      <div class="tab" role="tab" tabindex="-1" data-tab="curves">Curves</div>
+      <div class="tab" role="tab" tabindex="-1" data-tab="advanced">Advanced</div>
       <div class="spacer"></div>
     </div>
 
@@ -528,6 +537,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label for="g_refStyle">Style</label><select id="g_refStyle" data-g="refStyle"><option value="dash">Dashed</option><option value="dot">Dotted</option><option value="dash-dot">Dash-dot</option><option value="solid">Solid</option></select>
           <label for="g_refWidth">Width (pt)</label><input id="g_refWidth" data-g="refWidth" type="number" step="0.1"><span></span><span></span>
         </div>
+        <div id="refChips" class="refchips" role="list" aria-label="Reference lines"></div>
       </fieldset>
       <fieldset><legend>Colour palette</legend>
         <div class="grid4">
@@ -540,10 +550,10 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <button id="btnPalRemove" title="Remove the last colour (creates a custom palette)">− Colour</button>
           <button id="btnPalReset" title="Reset the custom palette to the MATLAB colours">Reset custom to MATLAB</button>
           <span class="spacer"></span>
-          <button id="btnRecolorGraph" title="Give every curve on this graph the active palette colour for its file order">Recolour this graph</button>
-          <button id="btnRecolorAll" title="Give every curve on every graph the active palette colour for its file order">Recolour all graphs</button>
+          <button id="btnRecolorGraph" title="Give every curve on this graph the palette colour for its file order (replaces colours picked in Curves)">Recolour this graph</button>
+          <button id="btnRecolorAll" title="Give every graph this palette and every curve its palette colour for its file order (replaces colours picked in Curves)">Recolour all graphs</button>
         </div>
-        <div class="dim small">Click a palette colour above to edit it. Editing a colour of a built-in palette creates a Custom copy. Changing the palette recolours curves that still use their default colour; colours you picked yourself are kept.</div>
+        <div class="dim small">Each graph has its own palette. Changing it here affects only the selected graph (or the graphs Ctrl/Shift-selected in the Graphs list): curves still on their default colour follow it, colours picked in Curves are kept. Recolour resets every curve to the palette in order. Click a palette colour above to edit it; editing a built-in palette creates a Custom copy.</div>
       </fieldset>
       <fieldset><legend>Performance &amp; interaction</legend>
         <div class="grid4">
@@ -569,7 +579,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label for="p_batchFormats">Batch formats</label><select id="p_batchFormats"><option value="png">PNG</option><option value="svg">SVG</option><option value="png+svg">PNG + SVG</option><option value="png+svg+csv">PNG + SVG + data CSV</option></select>
         </div>
         <div class="checks">
-          <label class="chk" title="Use per-pixel min/max decimation in exports (visually lossless at the export resolution). Off = every sample is drawn."><input type="checkbox" id="p_decimateExport"> Decimate exports</label>
+          <label class="chk" title="Use per-pixel min/max decimation in exports: every pixel column of the export keeps its first, last, lowest and highest sample, so the picture is the same at the export resolution while large curves export many times faster and SVGs stay small. Off = every sample is drawn (slow and large for long curves)."><input type="checkbox" id="p_decimateExport"> Decimate exports</label>
           <label class="chk"><input type="checkbox" id="p_zipCompress"> Compress SVG/CSV in ZIP</label>
         </div>
         <div class="dim small" id="exportInfo"></div>
@@ -596,8 +606,8 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
       <div class="seg" role="radiogroup" aria-label="Plot click mode">
         <button data-mode="pan" class="on" title="Drag to pan, wheel to zoom, Ctrl+drag box zoom">✥ Pan</button>
         <button data-mode="cursor" title="Click to place measurement cursors A and B (snaps to data)">⌖ Cursor</button>
-        <button data-mode="vline" title="Click to add a vertical reference line at that X (snaps to data within 10 px; Alt+click: no snap)">│ V-line</button>
-        <button data-mode="hline" title="Click to add a horizontal reference line at that Y (snaps to data within 10 px; Alt+click: no snap)">─ H-line</button>
+        <button data-mode="vline" title="Click to add a vertical reference line at that X (snaps to data within 10 px; Alt+click: no snap). Click on an existing vertical line to remove it.">│ V-line</button>
+        <button data-mode="hline" title="Click to add a horizontal reference line at that Y (snaps to data within 10 px; Alt+click: no snap). Click on an existing horizontal line to remove it.">─ H-line</button>
       </div>
       <span id="zoomBadge" class="badge warnb" hidden title="This graph has a zoomed/panned view. Reset View or double-click to clear.">zoomed</span>
       <span class="spacer"></span>
@@ -662,9 +672,14 @@ const PALETTES = Object.freeze([
 /* Black, white and greys for text, axes, grid and backgrounds.  #262626 is
    MATLAB's axes/text grey (0.15), #F0F0F0 its classic figure grey (0.94). */
 const NEUTRAL_SHADES = Object.freeze(['#000000', '#262626', '#404040', '#595959', '#808080', '#A6A6A6', '#BFBFBF', '#D0D0D0', '#D9D9D9', '#F0F0F0', '#FFFFFF']);
+/* Each graph has its own palette (g.palette / g.customPalette).  Palette.active
+   is the palette of the active graph, shown in Advanced and the colour pickers;
+   set() takes a graph (or the legacy project-wide preferences, same keys). */
 const Palette = {
   active: MATLAB_COLORS, id: 'matlab',
   colorsOf(id, custom) { if (id === 'custom') return custom && custom.length ? custom : MATLAB_COLORS; const p = PALETTES.find(x => x.id === id); return p ? p.colors : MATLAB_COLORS; },
+  ofGraph(g) { return g && g.palette ? Palette.colorsOf(g.palette, g.customPalette) : Palette.active; },
+  nameOf(id) { return id === 'custom' ? 'Custom' : (PALETTES.find(p => p.id === id) || PALETTES[0]).name; },
   set(prefs) { Palette.id = prefs && prefs.palette || 'matlab'; Palette.active = Palette.colorsOf(Palette.id, prefs && prefs.customPalette); },
   colorAt(i) { const a = Palette.active; return a[i % a.length]; }
 };
@@ -886,12 +901,34 @@ function makeCsvParser(opts) {
   let carry = '';
   let headers = null, rawHeaders = null, units = null, ncol = 0;
   let cols = null, cap = 0, n = 0, finite = null, cmin = null, cmax = null;
-  let unitsDecided = false;
-  const st = { decimalComma: 0, blankRows: 0, shortRows: 0, extraCellRows: 0, nanCells: 0, infCells: 0, textCells: 0, unterminatedQuote: false, dataRowsSeen: 0 };
+  let unitsDecided = false, started = false, pend = [], wait = 0;   // wait: 1 = an unclosed quote needs a '"', 2 = a row needs a line break
+  let tsBase = null, tsDay = null, tsLast = null, tsCount = null, tsFirst = null;
+  const st = { decimalComma: 0, blankRows: 0, shortRows: 0, extraCellRows: 0, nanCells: 0, infCells: 0, textCells: 0, timeCells: 0, commentLines: 0, sepLine: false, unterminatedQuote: false, dataRowsSeen: 0 };
   const warnings = [];
   const estRows = Math.max(16, opts.estimatedRows | 0);
 
-  function parseNum(s) {
+  /* Date-time "2026-11-29 14:03:07.25" (ISO 8601, optional T, zone) or time of
+     day "14:03:07.25" -> milliseconds; NaN for anything else. */
+  const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{1,2}):(\d{2})(?::(\d{2}(?:[.,]\d+)?))?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i, TOD_RE = /^(\d{1,2}):(\d{2}):(\d{2}(?:[.,]\d+)?)$/;
+  function timeMs(t, col) {
+    let m = ISO_RE.exec(t);
+    if (m) {
+      let ms = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0) + (m[6] ? +m[6].replace(',', '.') * 1000 : 0);
+      if (m[7] && m[7].toUpperCase() !== 'Z') { const z = m[7].replace(':', ''), sg = z[0] === '-' ? -1 : 1; ms -= sg * (+z.slice(1, 3) * 60 + (+z.slice(3, 5) || 0)) * 60000; }
+      return ms;
+    }
+    m = TOD_RE.exec(t);
+    if (!m) return NaN;
+    let ms = ((+m[1] * 60 + +m[2]) * 60 + +m[3].replace(',', '.')) * 1000;
+    if (col >= 0) {                                   // time of day: count a new day when the clock wraps past midnight
+      if (tsLast[col] === tsLast[col] && ms < tsLast[col] - 43200000) tsDay[col]++;
+      tsLast[col] = ms; ms += tsDay[col] * 86400000;
+    }
+    return ms;
+  }
+  const isDigit = c => c >= 48 && c <= 57;
+  const POW10 = []; for (let e = 0; e <= 22; e++) POW10.push(Number('1e' + e));   // exact powers of ten
+  function parseNum(s, col) {
     if (s.length === 0) return NaN;
     const v = +s;
     if (v !== v) {
@@ -901,12 +938,25 @@ function makeCsvParser(opts) {
       if (t === 'inf' || t === '+inf' || t === 'infinity' || t === '+infinity') { st.infCells++; return Infinity; }
       if (t === '-inf' || t === '-infinity') { st.infCells++; return -Infinity; }
       if (t === '' ) return NaN;
-      if (t === 'nan' || t === '-nan' || t === '+nan' || t === 'na' || t === 'n/a' || t === 'null') st.nanCells++;
-      else st.textCells++;
+      if (t === 'nan' || t === '-nan' || t === '+nan' || t === 'na' || t === 'n/a' || t === 'null') { st.nanCells++; return NaN; }
+      // timestamps: seconds since the column's first timestamp
+      if (col >= 0 && isDigit(t.charCodeAt(0)) && t.indexOf(':') > 0) {
+        const ms = timeMs(t, col);
+        if (ms === ms) { st.timeCells++; tsCount[col]++; if (!(tsBase[col] === tsBase[col])) { tsBase[col] = ms; tsFirst[col] = t; } return (ms - tsBase[col]) / 1000; }
+      }
+      st.textCells++;
       return NaN;
     }
-    if (v === 0 && !/[0-9]/.test(s)) return NaN;           // whitespace-only cell
-    if (v === Infinity || v === -Infinity) st.infCells++;
+    if (v === 0) {                                          // whitespace-only cell is NaN, not 0
+      let d = false; for (let i = 0; i < s.length; i++) if (isDigit(s.charCodeAt(i))) { d = true; break; }
+      if (!d) return NaN;
+    } else if (v === Infinity || v === -Infinity) st.infCells++;
+    else if (s.length > 2 && v % 1 === 0) {
+      // JavaScript reads 0x1F, 0b11 and 0o7 as numbers; CSV readers (MATLAB, pandas) treat them as text
+      let p = 0; while (s.charCodeAt(p) <= 32) p++;
+      const c1 = s.charCodeAt(p + 1) | 32;
+      if (s.charCodeAt(p) === 48 && (c1 === 120 || c1 === 98 || c1 === 111)) { st.textCells++; return NaN; }
+    }
     return v;
   }
   function detectDelimiter(line) {
@@ -937,13 +987,14 @@ function makeCsvParser(opts) {
     if (dup) warnings.push({ level: 'warn', code: 'dupHeaders', msg: dup + ' duplicate header name(s) renamed with a numeric suffix, e.g. "Name (2)".' });
     if (blank) warnings.push({ level: 'warn', code: 'blankHeaders', msg: blank + ' blank header(s) named "Column N".' });
     ncol = headers.length;
+    tsBase = new Float64Array(ncol).fill(NaN); tsLast = new Float64Array(ncol).fill(NaN); tsDay = new Float64Array(ncol); tsCount = new Float64Array(ncol); tsFirst = new Array(ncol).fill('');
     cap = estRows; cols = []; for (let c = 0; c < ncol; c++) cols.push(new Float64Array(cap));
     finite = new Float64Array(ncol); cmin = new Float64Array(ncol).fill(Infinity); cmax = new Float64Array(ncol).fill(-Infinity);
   }
   function commitStrings(cells) {
     // first data row (units-row detection) arrives as strings
     let nonEmpty = 0, numeric = 0;
-    for (const s of cells) { const t = s.trim(); if (t) { nonEmpty++; if (Number.isFinite(+t) || (D !== 44 && Number.isFinite(+t.replace(',', '.'))) || /^[+-]?(inf|infinity|nan)$/i.test(t)) numeric++; } }
+    for (const s of cells) { const t = s.trim(); if (t) { nonEmpty++; if (Number.isFinite(+t) || (D !== 44 && Number.isFinite(+t.replace(',', '.'))) || /^[+-]?(inf|infinity|nan)$/i.test(t) || timeMs(t, -1) === timeMs(t, -1)) numeric++; } }
     if (nonEmpty === 0) { st.blankRows++; return; }
     unitsDecided = true;
     if (detectUnits && numeric === 0) {
@@ -952,7 +1003,7 @@ function makeCsvParser(opts) {
       return;
     }
     if (n === cap) grow();
-    for (let c = 0; c < ncol; c++) { const v = c < cells.length ? parseNum(cells[c]) : NaN; cols[c][n] = v; if (v === v && v !== Infinity && v !== -Infinity) { finite[c]++; if (v < cmin[c]) cmin[c] = v; if (v > cmax[c]) cmax[c] = v; } }
+    for (let c = 0; c < ncol; c++) { const v = c < cells.length ? parseNum(cells[c], c) : NaN; cols[c][n] = v; if (v === v && v !== Infinity && v !== -Infinity) { finite[c]++; if (v < cmin[c]) cmin[c] = v; if (v > cmax[c]) cmax[c] = v; } }
     if (cells.length < ncol) st.shortRows++; else if (cells.length > ncol) st.extraCellRows++;
     n++; st.dataRowsSeen++;
   }
@@ -964,25 +1015,29 @@ function makeCsvParser(opts) {
     let i = 0;
     while (i < len) {
       const rowStart = i;
-      if (headers === null && delim === null) {
-        // find the end of the first line (outside quotes) to detect the delimiter
+      if (headers === null) {
+        // Lines before the header: blank lines, an Excel "sep=;" line and "#" comment
+        // lines are skipped; the first other line is the header (and sets the delimiter).
         let inQ = false, j = i;
         for (; j < len; j++) { const c = text.charCodeAt(j); if (c === 34) inQ = !inQ; else if (!inQ && (c === 10 || c === 13)) break; }
-        if (j >= len && !final) return rowStart;
-        const line = text.slice(i, j);
-        if (!line.trim()) { st.blankRows++; i = j < len ? (text.charCodeAt(j) === 13 && text.charCodeAt(j + 1) === 10 ? j + 2 : j + 1) : len; continue; }
-        delim = detectDelimiter(line); D = delim.charCodeAt(0);
+        if (j >= len && !final) { wait = 2; return rowStart; }
+        const line = text.slice(i, j), next = j < len ? (text.charCodeAt(j) === 13 && text.charCodeAt(j + 1) === 10 ? j + 2 : j + 1) : len;
+        if (!line.trim()) { st.blankRows++; i = next; continue; }
+        const sep = /^sep=(.)\s*$/i.exec(line);
+        if (sep) { st.sepLine = true; if (!opts.delimiter || opts.delimiter === 'auto') { delim = sep[1]; D = delim.charCodeAt(0); } i = next; continue; }
+        if (/^\s*#/.test(line)) { st.commentLines++; i = next; continue; }
+        if (delim === null) { delim = detectDelimiter(line); D = delim.charCodeAt(0); }
       }
       const wantStrings = headers === null || !unitsDecided;
       const strings = wantStrings ? [] : null;
       let col = 0, hasContent = false;
       while (true) {
-        let cell = null, sliceStart = i, sliceEnd = i, quoted = false;
+        let cell = null, sliceStart = i, sliceEnd = i, quoted = false, fast = NaN, isFast = false;
         if (i < len && text.charCodeAt(i) === 34) {
           quoted = true; let buf = '', j = i + 1;
           while (true) {
             const q = text.indexOf('"', j);
-            if (q < 0) { if (!final) return rowStart; buf += text.slice(j); j = len; st.unterminatedQuote = true; break; }
+            if (q < 0) { if (!final) { wait = 1; return rowStart; } buf += text.slice(j); j = len; st.unterminatedQuote = true; break; }
             buf += text.slice(j, q);
             if (q + 1 < len && text.charCodeAt(q + 1) === 34) { buf += '"'; j = q + 2; continue; }
             if (q + 1 >= len && !final) return rowStart;   // cannot tell "" from closing quote yet
@@ -993,18 +1048,40 @@ function makeCsvParser(opts) {
           if (k > j) buf += text.slice(j, k);
           i = k; cell = buf;
         } else {
-          let k = i; while (k < len) { const c = text.charCodeAt(k); if (c === D || c === 10 || c === 13) break; k++; }
+          let k = i;
+          if (!wantStrings) {
+            // Fast path for plain decimals ([+-]digits[.digits], at most 15 digits):
+            // m / 10^f with exact m < 2^53 and exact 10^f (f ≤ 22) is one correctly
+            // rounded division, i.e. exactly the value +s gives, without slicing a string.
+            let c = k < len ? text.charCodeAt(k) : 0, neg = false, m = 0, nd = 0, f = -1;
+            if (c === 45 || c === 43) { neg = c === 45; c = ++k < len ? text.charCodeAt(k) : 0; }
+            for (; k < len; c = text.charCodeAt(++k)) {
+              if (c >= 48 && c <= 57) { m = m * 10 + (c - 48); nd++; if (f >= 0) f++; }
+              else if (c === 46 && f < 0) f = 0;
+              else break;
+            }
+            if (nd > 0 && nd <= 15 && f <= 22 && (k >= len || c === D || c === 10 || c === 13)) { fast = f > 0 ? m / POW10[f] : m; if (neg) fast = -fast; isFast = true; }
+            else k = i;
+          }
+          if (!isFast) while (k < len) { const c = text.charCodeAt(k); if (c === D || c === 10 || c === 13) break; k++; }
           sliceStart = i; sliceEnd = k; i = k;
         }
         // determine terminator
         let term = 0; // 0 = end of text, 1 = delimiter, 2 = newline
-        if (i >= len) { if (!final) return rowStart; term = 0; }
+        if (i >= len) { if (!final) { wait = 2; return rowStart; } term = 0; }
         else { const c = text.charCodeAt(i); if (c === D) { term = 1; i++; } else { term = 2; if (c === 13) { if (i + 1 < len) { i += text.charCodeAt(i + 1) === 10 ? 2 : 1; } else if (!final) return rowStart; else i++; } else i++; } }
         // store cell
+        if (isFast) {
+          hasContent = true;
+          if (col < ncol) { if (n === cap) grow(); cols[col][n] = fast; finite[col]++; if (fast < cmin[col]) cmin[col] = fast; if (fast > cmax[col]) cmax[col] = fast; }
+          col++;
+          if (term !== 1) break;
+          continue;
+        }
         const s = cell !== null ? cell : text.slice(sliceStart, sliceEnd);
         if (!hasContent && s.length && (quoted || s.trim().length)) hasContent = true;
         if (wantStrings) strings.push(s);
-        else if (col < ncol) { if (n === cap) grow(); const v = parseNum(s); cols[col][n] = v; if (v === v && v !== Infinity && v !== -Infinity) { finite[col]++; if (v < cmin[col]) cmin[col] = v; if (v > cmax[col]) cmax[col] = v; } }
+        else if (col < ncol) { if (n === cap) grow(); const v = parseNum(s, col); cols[col][n] = v; if (v === v && v !== Infinity && v !== -Infinity) { finite[col]++; if (v < cmin[col]) cmin[col] = v; if (v > cmax[col]) cmax[col] = v; } }
         col++;
         if (term !== 1) break;
       }
@@ -1018,8 +1095,17 @@ function makeCsvParser(opts) {
     return len;
   }
   return {
-    push(chunk) { const text = carry + chunk; const used = parse(text, false); carry = used < text.length ? text.slice(used) : ''; },
+    push(chunk) {
+      if (!started) { started = true; if (chunk.charCodeAt(0) === 0xFEFF) chunk = chunk.slice(1); }      // byte order mark
+      // An incomplete row cannot finish before a chunk brings what it waits for
+      // (a closing quote, or a line break): keep the pieces instead of re-scanning
+      // the growing remainder for every chunk (quadratic in the file size).
+      if (carry && (wait === 1 ? chunk.indexOf('"') < 0 : wait === 2 ? chunk.indexOf('\n') < 0 && chunk.indexOf('\r') < 0 : false)) { pend.push(chunk); return; }
+      const text = carry + (pend.length ? pend.join('') : '') + chunk; pend = []; wait = 0;
+      const used = parse(text, false); carry = used < text.length ? text.slice(used) : '';
+    },
     finish() {
+      if (pend.length) { carry += pend.join(''); pend = []; }
       if (carry) { parse(carry, true); carry = ''; }
       if (headers === null) { headers = []; rawHeaders = []; ncol = 0; cols = []; finite = new Float64Array(0); cmin = new Float64Array(0); cmax = new Float64Array(0); warnings.push({ level: 'error', code: 'empty', msg: 'File is empty or has no header row.' }); }
       const out = [];
@@ -1034,6 +1120,8 @@ function makeCsvParser(opts) {
       if (st.decimalComma) warnings.push({ level: 'info', code: 'decComma', msg: st.decimalComma + ' value(s) with a decimal comma were read as decimals.' });
       if (st.infCells) warnings.push({ level: 'info', code: 'inf', msg: st.infCells + ' infinite value(s) found; they are excluded from plots.' });
       if (st.textCells) warnings.push({ level: 'info', code: 'text', msg: st.textCells + ' non-numeric cell(s) read as NaN.' });
+      if (st.timeCells) for (let c = 0; c < ncol; c++) if (tsCount[c]) warnings.push({ level: 'info', code: 'time', msg: `"${headers[c]}": ${tsCount[c]} date/time value(s) read as seconds since its first value (${tsFirst[c]}).` });
+      if (st.commentLines || st.sepLine) warnings.push({ level: 'info', code: 'preamble', msg: [st.sepLine ? 'a "sep=" line' : '', st.commentLines ? st.commentLines + ' "#" comment line(s)' : ''].filter(Boolean).join(' and ') + ' before the header skipped.' });
       return { headers, rawHeaders, units, cols: out, n, delimiter: delim || ',', warnings, stats: st, finiteCounts: Array.from(finite), colMin: Array.from(cmin), colMax: Array.from(cmax), numericCols };
     }
   };
@@ -1045,7 +1133,9 @@ async function readCsvFileCore(file, opts, onProgress, isCancelled) {
   const chunk = opts.chunkBytes || 4194304;
   const head = new Uint8Array(await file.slice(0, Math.min(file.size, 1048576)).arrayBuffer());
   let encoding = 'utf-8';
-  try { new TextDecoder('utf-8', { fatal: true }).decode(head, { stream: true }); } catch (e) { encoding = 'windows-1252'; }
+  if (head[0] === 0xFF && head[1] === 0xFE) encoding = 'utf-16le';             // byte order marks (the decoder drops them)
+  else if (head[0] === 0xFE && head[1] === 0xFF) encoding = 'utf-16be';
+  else { try { new TextDecoder('utf-8', { fatal: true }).decode(head, { stream: true }); } catch (e) { encoding = 'windows-1252'; } }
   // estimate rows from the first chunk's line count
   let lines = 0; for (let i = 0; i < head.length; i++) if (head[i] === 10) lines++;
   const estimatedRows = head.length ? Math.ceil(file.size / Math.max(1, head.length / Math.max(1, lines))) + 16 : 16;
@@ -1063,7 +1153,8 @@ async function readCsvFileCore(file, opts, onProgress, isCancelled) {
   const tail = dec.decode(); if (tail) parser.push(tail);
   const res = parser.finish();
   res.encoding = encoding;
-  if (encoding !== 'utf-8') res.warnings.push({ level: 'info', code: 'encoding', msg: 'File is not valid UTF-8; decoded as Windows-1252.' });
+  if (encoding === 'windows-1252') res.warnings.push({ level: 'info', code: 'encoding', msg: 'File is not valid UTF-8; decoded as Windows-1252.' });
+  else if (encoding !== 'utf-8') res.warnings.push({ level: 'info', code: 'encoding', msg: 'File is ' + encoding.toUpperCase() + ' (byte order mark).' });
   return res;
 }
 
@@ -1194,18 +1285,21 @@ const FilterEngine = {
      garrote).  Noisy stretches are smoothed; clean stretches, steps and
      peaks are left (nearly) untouched.  Needs no cutoff and no X spacing. */
   AUTO_LEVELS: 6, AUTO_K: 3,
+  /* J + 1 arrays of length n: each level's detail is written over the previous
+     smooth signal (no longer needed), and the B3 kernel runs without boundary
+     tests except within 2s samples of either end. */
   _starlet(c0, J) {
     const n = c0.length, p = 2 * (n - 1), refl = i => { if (p === 0) return 0; i %= p; if (i < 0) i += p; return i < n ? i : p - i; };
     const w = []; let c = c0;
     for (let j = 0, s = 1; j < J; j++, s *= 2) {
-      const d = new Float64Array(n);
-      for (let i = 0; i < n; i++) {
-        const v = (i - 2 * s >= 0 && i + 2 * s < n)
-          ? c[i - 2 * s] + 4 * c[i - s] + 6 * c[i] + 4 * c[i + s] + c[i + 2 * s]
-          : c[refl(i - 2 * s)] + 4 * c[refl(i - s)] + 6 * c[i] + 4 * c[refl(i + s)] + c[refl(i + 2 * s)];
-        d[i] = v / 16;
-      }
-      const wj = new Float64Array(n); for (let i = 0; i < n; i++) wj[i] = c[i] - d[i];
+      const d = new Float64Array(n), s2 = 2 * s;
+      const edge = i => { d[i] = (c[refl(i - s2)] + 4 * c[refl(i - s)] + 6 * c[i] + 4 * c[refl(i + s)] + c[refl(i + s2)]) / 16; };
+      const a = Math.min(n, s2), b = Math.max(a, n - s2);
+      for (let i = 0; i < a; i++) edge(i);
+      for (let i = a; i < b; i++) d[i] = (c[i - s2] + 4 * c[i - s] + 6 * c[i] + 4 * c[i + s] + c[i + s2]) / 16;
+      for (let i = b; i < n; i++) edge(i);
+      const wj = c === c0 ? new Float64Array(n) : c;            // never overwrite the caller's signal
+      for (let i = 0; i < n; i++) wj[i] = c[i] - d[i];
       w.push(wj); c = d;
     }
     return { w, c };
@@ -1230,7 +1324,7 @@ const FilterEngine = {
       sig[b] = FilterEngine.kth(tmp.subarray(0, m), m >> 1) / 0.6745 / gains[0];
     }
     let sigMax = 0; for (const v of sig) if (v > sigMax) sigMax = v;
-    const out = Float64Array.from(c), K = FilterEngine.AUTO_K;
+    const out = c, K = FilterEngine.AUTO_K;                          // the coarse signal is not needed afterwards
     for (let i = 0; i < n; i++) {
       const t = (i + 0.5) / B - 0.5, b0 = Math.max(0, Math.min(nb - 1, Math.floor(t))), b1 = Math.min(nb - 1, b0 + 1), f = Math.max(0, Math.min(1, t - b0));
       const s = sig[b0] + (sig[b1] - sig[b0]) * f;
@@ -1301,14 +1395,22 @@ const Spectrum = {
     if (ax.repeated) warnings.push({ level: 'warn', msg: ax.repeated + ' repeated X value(s); sample rate taken from the median positive step.' });
     if (ax.nonUniform) warnings.push({ level: 'warn', msg: 'X spacing is not uniform (>1% spread); the FFT assumes uniform sampling at the median step.' });
     const fs = ax.fs;
-    let N = 1; while (N < n) N <<= 1;
+    let N = 1; while (N < n) N *= 2;                            // not <<= (32-bit)
     const re = new Float64Array(N), im = new Float64Array(N);
-    let mean = 0; for (let i = 0; i < n; i++) mean += y[i]; mean /= n;
-    let wsum = 0;
-    for (let i = 0; i < n; i++) { const w = windowType === 'rect' ? 1 : 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)); re[i] = (y[i] - mean) * w; wsum += w; }
+    // Periodic (DFT-even) Hann window; the mean is removed with the window's
+    // weights so the windowed signal has no DC left (bin 0 = 0, no DC leakage
+    // into the lowest bins when the segment has a trend or an offset).
+    const hann = windowType !== 'rect', w = hann ? new Float64Array(n) : null;
+    let wsum = 0, wy = 0;
+    for (let i = 0; i < n; i++) { const v = hann ? (w[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / n)) : 1; wsum += v; wy += v * y[i]; }
+    const mean = wy / wsum;
+    for (let i = 0; i < n; i++) re[i] = (y[i] - mean) * (hann ? w[i] : 1);
     Spectrum.fft(re, im);
     const K = N / 2 + 1, f = new Float64Array(K), a = new Float64Array(K), rows = new Uint32Array(K);
-    for (let k = 0; k < K; k++) { f[k] = k * fs / N; a[k] = Math.hypot(re[k], im[k]) / wsum * (k === 0 || k === N / 2 ? 1 : 2); rows[k] = k + 1; }
+    for (let k = 0; k < K; k++) { const r = re[k], q = im[k]; f[k] = k * fs / N; a[k] = Math.sqrt(r * r + q * q) / wsum * (k === 0 || k === N / 2 ? 1 : 2); rows[k] = k + 1; }
+    // The mean was removed, so bin 0 is zero up to rounding (~1e-15).  Store an exact
+    // 0: a log Y axis skips it instead of stretching its range down to 1e-15.
+    a[0] = 0;
     return { ok: true, x: f, y: a, rows, n: K, fs, warnings };
   }
 };
@@ -1319,18 +1421,21 @@ const Spectrum = {
    5 conversions  6 scales  7 offsets  8 validate X  9 filter Y
    (10 preview decimation happens in the renderer; full data is kept here.)
    ========================================================================== */
-/* Channel names of a graph axis in priority order: the channel, then its alt channels. */
-function axisChannels(g, axis) {
+/* Channel names of a graph axis in priority order: the channel, then its alt
+   channels.  A curve with its own channel for the axis (curve.xChan / yChan)
+   uses only that one. */
+function axisChannels(g, axis, c) {
+  const own = c && c[axis + 'Chan']; if (own) return [own];
   const p = g[axis]; if (!p) return [];
   const alt = Array.isArray(g[axis + 'Alt']) ? g[axis + 'Alt'] : [];
   return [p].concat(alt.filter(n => n && n !== p));
 }
 /* The column name this file uses for a graph axis (first match), or null. */
-function resolveChannel(file, g, axis) {
-  for (const n of axisChannels(g, axis)) if (file.colIndex.has(n)) return n;
+function resolveChannel(file, g, axis, c) {
+  for (const n of axisChannels(g, axis, c)) if (file.colIndex.has(n)) return n;
   return null;
 }
-function axisColIndex(file, g, axis) { const n = resolveChannel(file, g, axis); return n === null ? undefined : file.colIndex.get(n); }
+function axisColIndex(file, g, axis, c) { const n = resolveChannel(file, g, axis, c); return n === null ? undefined : file.colIndex.get(n); }
 
 const Pipeline = {
   parseEnd(endStr, n) {
@@ -1341,23 +1446,52 @@ const Pipeline = {
     if (/^\d+$/.test(s)) return Number(s);
     return NaN;
   },
-  contentKey(file, g, c) {
-    return [file.id, resolveChannel(file, g, 'x'), resolveChannel(file, g, 'y'), c.start, c.end, c.xConv, c.xScale, c.xOffset, c.yConv, c.yScale, c.yOffset,
+  /* Every input of the expensive stages (rows, conversion, scale, filter, FFT).
+     Offsets are left out: they are applied afterwards (see withOffsets). */
+  baseKey(file, g, c) {
+    return [file.id, resolveChannel(file, g, 'x', c), resolveChannel(file, g, 'y', c), c.start, c.end, c.xConv, c.xScale, c.yConv, c.yScale,
       c.filter ? 1 : 0, c.filter ? c.filterType : '', c.filter ? c.cutoff : '', c.filter ? c.order : '',
       g.domain === 'fft' ? 'fft:' + g.fftWindow : ''].join('\u0001');
   },
-  compute(file, g, c) {
+  contentKey(file, g, c) { return Pipeline.baseKey(file, g, c) + '\u0001' + (g.domain === 'fft' ? '' : c.xOffset + '\u0001' + c.yOffset); },
+  /* Steps 1–10 with offsets.  Offsets are pure translations: every filter is
+     shift-equivariant (filt(y + C) = filt(y) + C: Butterworth and the one-pole
+     cascade have unity DC gain, the automatic filter only shrinks wavelet
+     details, which a constant does not change), the sample rate depends only on
+     X steps, and the spectrum removes the mean and ignores X position.  So the
+     offsets are added after the filter, and do nothing at all to a spectrum. */
+  compute(file, g, c) { return Pipeline.withOffsets(Pipeline.computeBase(file, g, c), c); },
+  withOffsets(base, c) {
+    const xo = c.xOffset, yo = c.yOffset;
+    if (!base.ok || base.spectrum || (xo === 0 && yo === 0)) return base;
+    const n = base.n, b = base.stats, st = Object.assign({}, b);
+    // Rounding is monotone, so the extremes of v + o are the shifted extremes and
+    // non-decreasing X stays non-decreasing; only the smallest positive value
+    // (log axes) needs a scan.
+    const shift = (src, o, k) => {
+      const out = new Float64Array(n); let pos = Infinity;
+      for (let i = 0; i < n; i++) { const v = src[i] + o; out[i] = v; if (v > 0 && v < pos) pos = v; }
+      st[k + 'min'] = b[k + 'min'] + o; st[k + 'max'] = b[k + 'max'] + o; st[k + 'minPos'] = pos;
+      return out;
+    };
+    const x = xo === 0 ? base.x : shift(base.x, xo, 'x'), y = yo === 0 ? base.y : shift(base.y, yo, 'y');
+    if (!b.monotonic && xo !== 0) st.monotonic = Pipeline.stats(x, y).monotonic;
+    const res = Object.assign({}, base, { x, y, stats: st });
+    Object.defineProperty(res, '_base', { value: base, enumerable: false });     // X steps (sample rate) are the base's
+    return res;
+  },
+  computeBase(file, g, c) {
     const warnings = [];
-    if (!g.x || !g.y) return { ok: false, warnings: [{ level: 'info', msg: 'Select X and Y channels.' }] };
-    const xn = resolveChannel(file, g, 'x'), yn = resolveChannel(file, g, 'y');
+    if (!(c.xChan || g.x) || !(c.yChan || g.y)) return { ok: false, warnings: [{ level: 'info', msg: 'Select X and Y channels.' }] };
+    const xn = resolveChannel(file, g, 'x', c), yn = resolveChannel(file, g, 'y', c);
     const xi = xn === null ? undefined : file.colIndex.get(xn), yi = yn === null ? undefined : file.colIndex.get(yn);
     if (xi === undefined || yi === undefined) {
-      const names = axis => axisChannels(g, axis).map(n => '"' + n + '"').join(' / ');
+      const names = axis => axisChannels(g, axis, c).map(n => '"' + n + '"').join(' / ');
       const miss = [xi === undefined ? 'X ' + names('x') : null, yi === undefined ? 'Y ' + names('y') : null].filter(Boolean).join(' and ');
       return { ok: false, missing: true, warnings: [{ level: 'warn', msg: `Skipped: ${miss} not in this file.` }] };
     }
-    if (xn !== g.x) warnings.push({ level: 'info', msg: `X read from alt channel "${xn}" (no "${g.x}" in this file).` });
-    if (yn !== g.y) warnings.push({ level: 'info', msg: `Y read from alt channel "${yn}" (no "${g.y}" in this file).` });
+    if (xn !== g.x && !c.xChan) warnings.push({ level: 'info', msg: `X read from alt channel "${xn}" (no "${g.x}" in this file).` });
+    if (yn !== g.y && !c.yChan) warnings.push({ level: 'info', msg: `Y read from alt channel "${yn}" (no "${g.y}" in this file).` });
     const xr = file.cols[xi], yr = file.cols[yi];
     const n = Math.min(xr.length, yr.length);                                   // step 2
     let a = Number(c.start), b = Pipeline.parseEnd(c.end, n);                   // step 3 (1-based inclusive)
@@ -1375,9 +1509,9 @@ const Pipeline = {
     for (let i = a - 1; i < b; i++) {
       const X = xr[i], Y = yr[i];
       if (X - X === 0 && Y - Y === 0) {                                       // step 4
-        // Steps 5-7 evaluated in order: conversion, then scale, then offset.
-        x[k] = (cx.a * X + cx.b) * c.xScale + c.xOffset;
-        y[k] = (cy.a * Y + cy.b) * c.yScale + c.yOffset;
+        // Steps 5-6 evaluated in order: conversion, then scale (offset: withOffsets).
+        x[k] = (cx.a * X + cx.b) * c.xScale;
+        y[k] = (cy.a * Y + cy.b) * c.yScale;
         rows[k] = i + 1; k++;
       }
     }
@@ -1411,27 +1545,39 @@ const Pipeline = {
   }
 };
 
-/* LRU cache of processed curves.  One slot per graph/file pair; a slot is
-   valid only while its content key (all pipeline inputs) is unchanged. */
+/* Cache of processed curves in two layers.
+   1. An LRU map keyed by Pipeline.baseKey (all inputs of the expensive stages),
+      shared by every graph, undo state and toggle that needs the same result,
+      within a byte budget.
+   2. Per graph and curve, the result with its offsets added (a vector add), so
+      dragging an offset never re-runs a filter or an FFT. */
 class CurveCache {
-  constructor(budget = LIMITS.CACHE_BUDGET_BYTES) { this.map = new Map(); this.bytes = 0; this.budget = budget; this.hits = 0; this.misses = 0; }
-  get(file, g, c) {
-    const slot = g.id + '|' + file.id, key = Pipeline.contentKey(file, g, c);
-    const e = this.map.get(slot);
-    if (e && e.key === key) { this.map.delete(slot); this.map.set(slot, e); this.hits++; return e.res; }
-    if (e) this._drop(slot, e);
+  constructor(budget = LIMITS.CACHE_BUDGET_BYTES) { this.map = new Map(); this.shifted = new Map(); this.bytes = 0; this.budget = budget; this.hits = 0; this.misses = 0; }
+  base(file, g, c) {
+    const key = Pipeline.baseKey(file, g, c);
+    const e = this.map.get(key);
+    if (e) { this.map.delete(key); this.map.set(key, e); this.hits++; return e.res; }
     this.misses++;
-    const res = Pipeline.compute(file, g, c);
-    const bytes = res.x ? res.x.byteLength * 2 + res.rows.byteLength : 64;
-    this.map.set(slot, { key, res, bytes }); this.bytes += bytes;
-    for (const [s, v] of this.map) { if (this.bytes <= this.budget || s === slot) break; this._drop(s, v); }
+    const res = Pipeline.computeBase(file, g, c);
+    const bytes = res.x ? res.x.byteLength + res.y.byteLength + res.rows.byteLength : 64;
+    this.map.set(key, { res, bytes }); this.bytes += bytes;
+    for (const [k, v] of this.map) { if (this.bytes <= this.budget || k === key) break; this._drop(k, v); }
     return res;
   }
-  _drop(slot, e) { this.map.delete(slot); this.bytes -= e.bytes; }
-  purge(pred) { for (const [s, v] of [...this.map]) if (pred(s)) this._drop(s, v); }
-  purgeFile(fileId) { this.purge(s => s.endsWith('|' + fileId)); }
-  purgeGraph(graphId) { this.purge(s => s.startsWith(graphId + '|')); }
-  clear() { this.map.clear(); this.bytes = 0; }
+  get(file, g, c, curveKey) {
+    const base = this.base(file, g, c), slot = g.id + '|' + (curveKey || file.id);
+    if (!base.ok || base.spectrum || (c.xOffset === 0 && c.yOffset === 0)) { this.shifted.delete(slot); return base; }
+    const s = this.shifted.get(slot);
+    if (s && s.base === base && s.xo === c.xOffset && s.yo === c.yOffset) return s.res;
+    const res = Pipeline.withOffsets(base, c);
+    this.shifted.set(slot, { base, xo: c.xOffset, yo: c.yOffset, res, fileId: file.id });
+    return res;
+  }
+  _drop(key, e) { this.map.delete(key); this.bytes -= e.bytes; }
+  purge(pred) { for (const [k, v] of [...this.map]) if (pred(k)) this._drop(k, v); }
+  purgeFile(fileId) { this.purge(k => k.startsWith(fileId + '\u0001')); for (const [k, v] of [...this.shifted]) if (v.fileId === fileId) this.shifted.delete(k); }
+  purgeGraph(graphId) { for (const k of [...this.shifted.keys()]) if (k.startsWith(graphId + '|')) this.shifted.delete(k); }
+  clear() { this.map.clear(); this.shifted.clear(); this.bytes = 0; }
 }
 
 /* ==========================================================================
@@ -1453,9 +1599,17 @@ const Decimator = {
     return [i0, i1];
   },
   /* Draw everything when the visible count is within maxPoints, else M4. */
-  /* `blockSrc` (optional): the processed curve (Pipeline result) when both
-     axes are linear; it enables the block-index fast path for large curves. */
+  /* `blockSrc` (optional): the processed curve (Pipeline result) when mapY is
+     finite and monotone on every sample (linear Y, or log Y with all y > 0); it
+     enables the block-index fast path for large curves.  On a log X axis the
+     samples at X ≤ 0 (a prefix of monotonic data) cannot be drawn and are
+     skipped, so the screen buckets start at the first drawable sample. */
   build(x, y, i0, i1, monotonic, mapX, mapY, bucketCount, maxPoints, blockSrc) {
+    if (monotonic && i0 <= i1 && !(mapX(x[i0]) === mapX(x[i0]))) {
+      let lo = i0, hi = i1 + 1;                                 // first index where mapX is a number
+      while (lo < hi) { const m = (lo + hi) >> 1; const v = mapX(x[m]); if (v === v) hi = m; else lo = m + 1; }
+      i0 = lo;
+    }
     const count = i1 - i0 + 1;
     if (count <= 0) return { pts: new Float64Array(0), count: 0, decimated: false };
     if (count <= maxPoints || bucketCount < 1) {
@@ -1481,18 +1635,32 @@ const Decimator = {
     Object.defineProperty(res, '_blk', { value: { mn, mx }, enumerable: false });
     return res._blk;
   },
-  /* First index of the minimum (wantMax false) or maximum of y[s..e], using
-     whole blocks where possible.  Scans in index order with strict
-     comparisons, so ties resolve to the first index exactly as a plain scan. */
-  rangeArg(y, blk, s, e, wantMax) {
-    const B = Decimator.BLOCK, tbl = wantMax ? blk.mx : blk.mn;
-    let best = s, bv = y[s], i = s + 1;
+  /* First index of the minimum and of the maximum of y[s..e] in one pass, using
+     whole blocks where possible (results in Decimator._mn / _mx).  Scans in
+     index order with strict comparisons, so ties resolve to the first index
+     exactly as a plain scan. */
+  _mn: 0, _mx: 0,
+  rangeMinMax(y, blk, s, e) {
+    const B = Decimator.BLOCK, tmn = blk.mn, tmx = blk.mx;
+    let a = s, av = y[s], c = s, cv = av, i = s + 1;
     const headEnd = Math.min(e, Math.ceil((s + 1) / B) * B - 1);
-    for (; i <= headEnd; i++) { const v = y[i]; if (wantMax ? v > bv : v < bv) { bv = v; best = i; } }
+    for (; i <= headEnd; i++) { const v = y[i]; if (v < av) { av = v; a = i; } if (v > cv) { cv = v; c = i; } }
     const lastFull = Math.floor((e + 1) / B) - 1;
-    for (let b = Math.floor(i / B); b <= lastFull; b++) { const j = tbl[b], v = y[j]; if (wantMax ? v > bv : v < bv) { bv = v; best = j; } }
-    for (i = Math.max(i, (lastFull + 1) * B); i <= e; i++) { const v = y[i]; if (wantMax ? v > bv : v < bv) { bv = v; best = i; } }
-    return best;
+    for (let b = Math.floor(i / B); b <= lastFull; b++) {
+      const j = tmn[b], v = y[j]; if (v < av) { av = v; a = j; }
+      const k = tmx[b], w = y[k]; if (w > cv) { cv = w; c = k; }
+    }
+    for (i = Math.max(i, (lastFull + 1) * B); i <= e; i++) { const v = y[i]; if (v < av) { av = v; a = i; } if (v > cv) { cv = v; c = i; } }
+    Decimator._mn = a; Decimator._mx = c;
+  },
+  /* Emit the samples first ≤ p, q ≤ last of one bucket in index order, each once. */
+  _emit4(out, k, x, y, mapX, mapY, first, p, q, last) {
+    if (p > q) { const t = p; p = q; q = t; }
+    out[k++] = mapX(x[first]); out[k++] = mapY(y[first]);
+    if (p > first) { out[k++] = mapX(x[p]); out[k++] = mapY(y[p]); }
+    if (q > p && q > first) { out[k++] = mapX(x[q]); out[k++] = mapY(y[q]); }
+    if (last > q && last > first) { out[k++] = mapX(x[last]); out[k++] = mapY(y[last]); }
+    return k;
   },
   /* M4 for linear axes without visiting every sample: bucket runs are found
      by galloping/binary search on the (monotone) bucket index, extrema come
@@ -1502,7 +1670,7 @@ const Decimator = {
     const sx0 = mapX(x[i0]), sx1 = mapX(x[i1]), span = sx1 - sx0, inv = span > 0 ? buckets / span : 0;
     if (!inv) return Decimator.m4Screen(x, y, i0, i1, mapX, mapY, buckets);
     const bucketOf = i => Math.min(buckets - 1, Math.max(0, Math.floor((mapX(x[i]) - sx0) * inv)));
-    const out = new Float64Array(Math.min(i1 - i0 + 1, buckets * 4 + 8) * 2 + 16), idx = [0, 0, 0, 0];
+    const out = new Float64Array(Math.min(i1 - i0 + 1, buckets * 4 + 8) * 2 + 16);
     let k = 0, i = i0;
     while (i <= i1) {
       const b = bucketOf(i);
@@ -1510,10 +1678,8 @@ const Decimator = {
       while (hi <= i1 && bucketOf(hi) === b) { lo = hi; step *= 2; hi = i + step; }
       if (hi > i1 + 1) hi = i1 + 1;
       while (hi - lo > 1) { const m = (lo + hi) >> 1; if (bucketOf(m) === b) lo = m; else hi = m; }
-      idx[0] = i; idx[1] = Decimator.rangeArg(y, blk, i, lo, true); idx[2] = Decimator.rangeArg(y, blk, i, lo, false); idx[3] = lo;
-      idx.sort((p, q) => p - q);
-      let prev = -1;
-      for (const j of idx) { if (j === prev) continue; prev = j; out[k++] = mapX(x[j]); out[k++] = mapY(y[j]); }
+      Decimator.rangeMinMax(y, blk, i, lo);
+      k = Decimator._emit4(out, k, x, y, mapX, mapY, i, Decimator._mx, Decimator._mn, lo);
       i = lo + 1;
     }
     return { pts: out.subarray(0, k), count: k / 2, decimated: true };
@@ -1530,10 +1696,8 @@ const Decimator = {
     let cur = -1, fi = -1, li = -1, mini = -1, maxi = -1, minv = 0, maxv = 0;
     const flush = () => {
       if (fi < 0) return;
-      const idx = [fi, mini, maxi, li].sort((p, q) => p - q);
-      let prev = -1;
       room(8);
-      for (const j of idx) { if (j === prev) continue; prev = j; out[k++] = mapX(x[j]); out[k++] = mapY(y[j]); }
+      k = Decimator._emit4(out, k, x, y, mapX, mapY, fi, mini, maxi, li);
     };
     for (let i = i0; i <= i1; i++) {
       const sx = mapX(x[i]), sy = mapY(y[i]);
@@ -1552,9 +1716,13 @@ const Decimator = {
       const e = Math.min(i1, s + size - 1);
       let ax = s, bx = s, ay = s, by = s;
       for (let i = s; i <= e; i++) { if (x[i] < x[ax]) ax = i; if (x[i] > x[bx]) bx = i; if (y[i] < y[ay]) ay = i; if (y[i] > y[by]) by = i; }
-      const idx = [s, e, ax, bx, ay, by].sort((p, q) => p - q);
+      // s ≤ the four extrema ≤ e: order the middle four with a 5-comparison network
+      let p0 = ax, p1 = bx, p2 = ay, p3 = by, t;
+      if (p0 > p1) { t = p0; p0 = p1; p1 = t; } if (p2 > p3) { t = p2; p2 = p3; p3 = t; }
+      if (p0 > p2) { t = p0; p0 = p2; p2 = t; } if (p1 > p3) { t = p1; p1 = p3; p3 = t; }
+      if (p1 > p2) { t = p1; p1 = p2; p2 = t; }
       let prev = -1;
-      for (const j of idx) { if (j === prev) continue; prev = j; out[k++] = mapX(x[j]); out[k++] = mapY(y[j]); }
+      for (const j of [s, p0, p1, p2, p3, e]) { if (j === prev) continue; prev = j; out[k++] = mapX(x[j]); out[k++] = mapY(y[j]); }
     }
     return { pts: out.subarray(0, k), count: k / 2, decimated: true };
   }
@@ -1753,7 +1921,10 @@ const GRAPH_FIELDS = [
   F('maxPoints', 'int', 15000, { g: 'perf', min: 500, max: 5000000 }),
   F('syncZoom', 'bool', false, { g: 'perf' }),
   F('domain', 'enum', 'signal', { g: 'channels', opts: ['signal', 'fft'] }),
-  F('fftWindow', 'enum', 'hann', { g: 'channels', opts: ['hann', 'rect'] })
+  F('fftWindow', 'enum', 'hann', { g: 'channels', opts: ['hann', 'rect'] }),
+  // this graph's curve palette: default curve colours by file order
+  F('palette', 'enum', 'matlab', { g: 'style', opts: PALETTES.map(p => p.id).concat(['custom']) }),
+  F('customPalette', 'colors', MATLAB_COLORS.slice(), { g: 'style' })
 ];
 const CURVE_FIELDS = [
   F('use', 'bool', true), F('inLegend', 'bool', true), F('legend', 'str', '', { max: 300 }),
@@ -1764,7 +1935,9 @@ const CURVE_FIELDS = [
   F('cutoff', 'num', 5, { gt: 0 }), F('order', 'int', 4, { min: 1, max: 12 }),
   F('color', 'color', MATLAB_COLORS[0]), F('line', 'enum', 'solid', { opts: LINE_STYLES }),
   F('marker', 'enum', 'circle', { opts: MARKER_TYPES }), F('markerSpacing', 'int', 0, { min: 0, max: 1e9 }),
-  F('lineWidth', 'num', 2, { min: 0.05, max: 30 })
+  F('lineWidth', 'num', 2, { min: 0.05, max: 30 }),
+  // this curve's own X / Y channel ('' = the graph's channel and alts)
+  F('xChan', 'str', '', { max: 300 }), F('yChan', 'str', '', { max: 300 })
 ];
 /* Per-graph identity: never part of styles, profiles or start-up defaults. */
 const GRAPH_IDENTITY_KEYS = Object.freeze(['name', 'x', 'y', 'xAlt', 'yAlt']);
@@ -1831,10 +2004,10 @@ function normalizeBySpec(specs, raw, defaults, problems, label) {
    Model: application state and pure operations on it.  All operations take
    the state explicitly so tests can run on isolated instances.
    ========================================================================== */
-const DEFAULT_PREFS = Object.freeze({ palette: 'matlab', customPalette: MATLAB_COLORS.slice(), dpi: 150, decimateExport: false, previewMode: 'fit', viewMode: 'single', gridCols: 1, detectUnits: true, delimiter: 'auto', exportCursors: false, zipCompress: true, batchFormats: 'png+svg' });
+const DEFAULT_PREFS = Object.freeze({ palette: 'matlab', customPalette: MATLAB_COLORS.slice(), dpi: 150, decimateExport: true, previewMode: 'fit', viewMode: 'single', gridCols: 1, detectUnits: true, delimiter: 'auto', exportCursors: false, zipCompress: true, batchFormats: 'png+svg' });
 const PREF_SPECS = [
   F('palette', 'enum', 'matlab', { opts: PALETTES.map(p => p.id).concat(['custom']) }), F('customPalette', 'colors', MATLAB_COLORS.slice()),
-  F('dpi', 'int', 150, { min: 36, max: 2400 }), F('decimateExport', 'bool', false), F('previewMode', 'enum', 'fit', { opts: ['fit', 'fill'] }),
+  F('dpi', 'int', 150, { min: 36, max: 2400 }), F('decimateExport', 'bool', true), F('previewMode', 'enum', 'fit', { opts: ['fit', 'fill'] }),
   F('viewMode', 'enum', 'single', { opts: ['single', 'grid'] }), F('gridCols', 'int', 1, { min: 1, max: 4 }), F('detectUnits', 'bool', true),
   F('delimiter', 'enum', 'auto', { opts: ['auto', ',', ';', '\t'] }), F('exportCursors', 'bool', false), F('zipCompress', 'bool', true),
   F('batchFormats', 'enum', 'png+svg', { opts: ['png', 'svg', 'png+svg', 'png+svg+csv'] })
@@ -1846,11 +2019,13 @@ const Model = {
       temp: { views: {}, cursors: {}, graphWarnings: {} } };
   },
   uid(state, prefix) { return prefix + (state.nextId++).toString(36); },
-  defaultCurve(index, fileName) {
-    const c = {};
+  /* Default curve for file `index`; its colour comes from graph g's palette
+     (the active palette when no graph is given). */
+  defaultCurve(index, fileName, g) {
+    const c = {}, pal = Palette.ofGraph(g);
     for (const f of CURVE_FIELDS) c[f.k] = f.d;
     c.legend = String(fileName || '').replace(/\.csv$/i, '');
-    c.color = Palette.colorAt(index);
+    c.color = pal[index % pal.length];
     c.marker = MARKER_TYPES[1 + (index % 6)];
     return c;
   },
@@ -1859,9 +2034,12 @@ const Model = {
     for (const f of GRAPH_FIELDS) g[f.k] = Util.deepCopy(f.d);
     g.id = Model.uid(state, 'g');
     g.name = Model.uniqueGraphName(state, 'Graph ' + (n || state.graphs.length + 1));
+    // a new graph starts with the palette of the active graph (else the project default)
+    const src = Model.active(state) || state.prefs;
+    g.palette = src.palette || 'matlab'; g.customPalette = (src.customPalette || MATLAB_COLORS).slice();
     g.curves = {}; g.order = [];
-    state.files.forEach((f, i) => { g.curves[f.id] = Model.defaultCurve(i, f.name); });
-    for (const e of state.expected) if (!e.linkedId) g.curves[e.id] = Model.defaultCurve(state.files.length, e.name);
+    state.files.forEach((f, i) => { g.curves[f.id] = Model.defaultCurve(i, f.name, g); });
+    for (const e of state.expected) if (!e.linkedId) g.curves[e.id] = Model.defaultCurve(state.files.length, e.name, g);
     return g;
   },
   uniqueGraphName(state, base) {
@@ -1876,7 +2054,7 @@ const Model = {
   file(state, id) { return state.files.find(f => f.id === id) || null; },
   /* Ensures every graph has a curve entry for every loaded file. */
   ensureCurves(state) {
-    for (const g of state.graphs) state.files.forEach((f, i) => { if (!g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name); });
+    for (const g of state.graphs) state.files.forEach((f, i) => { if (!g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name, g); });
   },
   addGraph(state) { const g = Model.defaultGraph(state); state.graphs.push(g); state.activeGraphId = g.id; return g; },
   duplicateGraph(state, id) {
@@ -1916,7 +2094,7 @@ const Model = {
   swapAxes(g) {
     const sw = (o, a, b) => { const t = o[a]; o[a] = o[b]; o[b] = t; };
     for (const [a, b] of [['x', 'y'], ['xAlt', 'yAlt'], ['xLabel', 'yLabel'], ['xMin', 'yMin'], ['xMax', 'yMax'], ['xStep', 'yStep'], ['xScaleType', 'yScaleType'], ['vLines', 'hLines']]) sw(g, a, b);
-    for (const c of Object.values(g.curves || {})) for (const [a, b] of [['xConv', 'yConv'], ['xScale', 'yScale'], ['xOffset', 'yOffset']]) sw(c, a, b);
+    for (const c of Object.values(g.curves || {})) for (const [a, b] of [['xChan', 'yChan'], ['xConv', 'yConv'], ['xScale', 'yScale'], ['xOffset', 'yOffset']]) sw(c, a, b);
   },
   moveGraph(state, id, delta) {
     const i = state.graphs.findIndex(g => g.id === id), j = i + delta;
@@ -1924,7 +2102,20 @@ const Model = {
     const [g] = state.graphs.splice(i, 1); state.graphs.splice(j, 0, g); return true;
   },
   /* Adds a parsed file.  Returns the expected-file entry it was linked to, if any. */
+  /* A file with only one numeric column gets a "Row" column (1, 2, 3, …) so
+     the column can be plotted against its row number. */
+  addRowIndex(rec) {
+    if (!rec.n || rec.numericCols !== 1 || rec.headers.length > 50) return;
+    let name = 'Row'; for (let k = 2; rec.headers.includes(name); k++) name = 'Row ' + k;
+    const col = new Float64Array(rec.n); for (let i = 0; i < rec.n; i++) col[i] = i + 1;
+    rec.headers = [name].concat(rec.headers); rec.cols = [col].concat(rec.cols);
+    if (rec.units) rec.units = [''].concat(rec.units);
+    rec.finiteCounts = [rec.n].concat(rec.finiteCounts || []);
+    if (rec.colMin) { rec.colMin = [1].concat(rec.colMin); rec.colMax = [rec.n].concat(rec.colMax); }
+    rec.numericCols = 2; rec.rowIndexCol = name;
+  },
   addFile(state, rec, opt) {
+    Model.addRowIndex(rec);
     rec.id = Model.uid(state, 'f');
     rec.colIndex = new Map(rec.headers.map((h, i) => [h, i]));
     rec.headerSig = Util.headerSignature(rec.headers);
@@ -1933,16 +2124,26 @@ const Model = {
     let linked = null;
     const cand = opt && opt.noAutoLink ? null : Model.bestExpectedMatch(state, rec);
     if (cand && cand.auto) { Model.linkExpected(state, cand.entry, rec); linked = cand.entry; }
-    for (const g of state.graphs) if (!g.curves[rec.id]) g.curves[rec.id] = Model.defaultCurve(index, rec.name);
+    for (const g of state.graphs) if (!g.curves[rec.id]) g.curves[rec.id] = Model.defaultCurve(index, rec.name, g);
     return linked;
   },
   removeFile(state, id) {
     const i = state.files.findIndex(f => f.id === id); if (i < 0) return false;
     state.files.splice(i, 1);
-    for (const g of state.graphs) { delete g.curves[id]; if (Array.isArray(g.order)) g.order = g.order.filter(x => x !== id); }
-    state.expected = state.expected.filter(e => e.linkedId !== id);
+    Model.forgetFile(state, id);
     for (const k of Object.keys(state.temp.cursors)) { const c = state.temp.cursors[k]; if (c) state.temp.cursors[k] = c.filter(p => p.fileId !== id); }
     return true;
+  },
+  /* Drop a file's curve settings and project link from settings ({graphs, expected});
+     also used on undo snapshots. */
+  forgetFile(st, id) {
+    for (const g of st.graphs) { delete g.curves[id]; if (Array.isArray(g.order)) g.order = g.order.filter(x => x !== id); }
+    st.expected = (st.expected || []).filter(e => e.linkedId !== id);
+  },
+  /* Remove curve settings that belong to no loaded file and no unlinked project file. */
+  pruneCurves(state) {
+    const valid = new Set(state.files.map(f => f.id).concat(Model.unlinkedExpected(state).map(e => e.id)));
+    for (const g of state.graphs) for (const k of Object.keys(g.curves)) if (!valid.has(k)) delete g.curves[k];
   },
   clearFiles(state) { for (const f of [...state.files]) Model.removeFile(state, f.id); },
   /* File matching for projects: name, size and header signature. */
@@ -1991,6 +2192,7 @@ const Model = {
   },
   /* Copy groups of settings from a style template into a graph. */
   pasteStyle(state, g, tpl, groups) {
+    const before = Palette.ofGraph(g).slice();
     for (const f of GRAPH_FIELDS) {
       if (!(f.k in tpl.graph)) continue;
       if ((f.g === 'style' && groups.style) || (f.g === 'axes' && groups.axes) || (f.g === 'labels' && groups.labels) || (f.g === 'refs' && groups.refs) || (f.g === 'perf' && groups.perf))
@@ -1998,15 +2200,15 @@ const Model = {
     }
     if (groups.curveStyles && tpl.curves) {
       for (const [fid, cs] of Object.entries(tpl.curves)) if (g.curves[fid]) for (const k of CURVE_STYLE_KEYS) g.curves[fid][k] = cs[k];
-    }
+    } else Model.recolorDefaults(state, [g], before, Palette.ofGraph(g), false);   // pasted palette: default colours follow it
   },
   /* Default style: every 'style' field back to its built-in value, and each
      curve's colour, line, marker, marker spacing and width back to its default
-     for its file order (active palette).  Channels, limits, labels, reference
+     for its file order (the graph's palette, reset to MATLAB).  Channels, limits, labels, reference
      lines and curve transforms/filters are not touched. */
   resetStyle(state, g) {
     for (const f of GRAPH_FIELDS) if (f.g === 'style') g[f.k] = Util.deepCopy(f.d);
-    Model.curveRows(state).forEach((r, i) => { const c = g.curves[r.id]; if (!c) return; const d = Model.defaultCurve(i, r.name); for (const k of CURVE_STYLE_KEYS) c[k] = d[k]; });
+    Model.curveRows(state).forEach((r, i) => { const c = g.curves[r.id]; if (!c) return; const d = Model.defaultCurve(i, r.name, g); for (const k of CURVE_STYLE_KEYS) c[k] = d[k]; });
   },
   copyStyle(g) {
     const graph = {};
@@ -2040,6 +2242,28 @@ const Model = {
       if (force || String(c.color).toUpperCase() === String(oldColors[i % oldColors.length]).toUpperCase()) { const nc = newColors[i % newColors.length]; if (c.color !== nc) { c.color = nc; n++; } }
     });
     return n;
+  },
+  /* Give graph g palette `id` (custom colours for 'custom').  Curves still using
+     their default colour from the graph's old palette take the new palette's
+     colour; force = every curve.  Other graphs are never touched. */
+  setGraphPalette(state, g, id, customColors, force) {
+    const old = Palette.ofGraph(g).slice();
+    g.palette = id;
+    if (customColors) g.customPalette = customColors.map(c => String(c).toUpperCase());
+    return Model.recolorDefaults(state, [g], old, Palette.ofGraph(g), force);
+  },
+  /* Project saved before palettes were per graph: pick, for each graph, the
+     palette its curve colours match best by file order (ties: the project
+     palette).  fileIds = curve ids in file order. */
+  inferPalette(g, fileIds, prefs) {
+    const cands = [{ id: prefs.palette, colors: Palette.colorsOf(prefs.palette, prefs.customPalette) }].concat(PALETTES.filter(p => p.id !== prefs.palette));
+    let best = cands[0], bestN = -1;
+    for (const p of cands) {
+      let n = 0;
+      fileIds.forEach((fid, i) => { const c = g.curves[fid]; if (c && String(c.color).toUpperCase() === p.colors[i % p.colors.length]) n++; });
+      if (n > bestN) { best = p; bestN = n; }
+    }
+    return best.id;
   },
   memoryBytes(state) { let b = 0; for (const f of state.files) b += f.n * f.headers.length * 8; return b; }
 };
@@ -2078,6 +2302,7 @@ const Project = {
       id: f.id, name: Util.stripControl(f.name).slice(0, 500), size: Number.isFinite(f.size) ? f.size : null,
       headerSig: typeof f.headerSig === 'string' ? f.headerSig.slice(0, 40) : '', headerCount: Number(f.headerCount) || 0, rows: Number(f.rows) || 0 }));
     const fileIds = new Set(files.map(f => f.id));
+    const prefs = normalizeBySpec(PREF_SPECS, raw.prefs, DEFAULT_PREFS, problems, 'Preferences');
     const graphs = raw.graphs.slice(0, 5000).map((rg, gi) => {
       const g = normalizeBySpec(GRAPH_FIELDS, rg, null, problems, 'Graph ' + (gi + 1));
       if (rg && typeof rg === 'object' && !('gridAlpha' in rg)) g.gridAlpha = 1;       // saved before grid opacity existed: opaque colour
@@ -2086,15 +2311,22 @@ const Project = {
       const rc = rg && rg.curves && typeof rg.curves === 'object' ? rg.curves : {};
       for (const fid of Object.keys(rc)) if (idOk(fid) && fileIds.has(fid)) g.curves[fid] = normalizeBySpec(CURVE_FIELDS, rc[fid], null, problems, `Graph ${gi + 1} / ${fid}`);
       g.order = [...new Set((rg && Array.isArray(rg.order) ? rg.order : []).filter(id => idOk(id) && fileIds.has(id)))];
+      Project.legacyPalette(g, rg, files.map(f => f.id), prefs);
       return g;
     });
     if (!graphs.length) throw new Error('The project contains no graphs.');
-    const prefs = normalizeBySpec(PREF_SPECS, raw.prefs, DEFAULT_PREFS, problems, 'Preferences');
     return { version: 2, files, graphs, activeGraphId: typeof raw.activeGraphId === 'string' ? raw.activeGraphId : null, prefs, styleClipboard: Project.normalizeStyle(raw.styleClipboard, fileIds), problems };
+  },
+  /* Saved before palettes were per graph (no "palette" key): infer it. */
+  legacyPalette(g, rg, fileIds, prefs) {
+    if (rg && typeof rg === 'object' && 'palette' in rg) return;
+    g.palette = Model.inferPalette(g, fileIds, prefs);
+    if (!(rg && typeof rg === 'object' && 'customPalette' in rg)) g.customPalette = prefs.customPalette.slice();
   },
   normalizeStyle(s, fileIds) {
     if (!s || typeof s !== 'object' || !s.graph) return null;
     const graph = normalizeBySpec(GRAPH_FIELDS.filter(f => !GRAPH_IDENTITY_KEYS.includes(f.k)), s.graph, null, null, '');
+    for (const k of ['palette', 'customPalette']) if (!(k in s.graph)) delete graph[k];          // copied before palettes were per graph
     const curves = {};
     if (s.curves && typeof s.curves === 'object') for (const fid of Object.keys(s.curves)) if (fileIds.has(fid)) { const c = normalizeBySpec(CURVE_FIELDS.filter(f => CURVE_STYLE_KEYS.includes(f.k)), s.curves[fid], null, null, ''); curves[fid] = c; }
     return { graph, curves };
@@ -2116,6 +2348,7 @@ const Project = {
         const cc = Object.assign({}, c, { filterType: 'legacy' });
         g.curves[files[i].id] = normalizeBySpec(CURVE_FIELDS, cc, null, problems, `Graph ${gi + 1} / curve ${i + 1}`);
       });
+      Project.legacyPalette(g, null, files.map(f => f.id), DEFAULT_PREFS);
       return g;
     });
     if (!graphs.length) throw new Error('The project contains no graphs.');
@@ -2156,8 +2389,8 @@ const Project = {
       if (poss.length) report.possible.push({ name: e.name, candidates: poss.map(f => f.name) });
       report.missing.push(e.name);
     }
-    state.files.forEach((f, i) => { if (!usedF.has(f.id)) report.extraLoaded.push(f.name); for (const g of state.graphs) if (!g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name); });
-    for (const g of state.graphs) for (const e of Model.unlinkedExpected(state)) if (!g.curves[e.id]) g.curves[e.id] = Model.defaultCurve(0, e.name);
+    state.files.forEach((f, i) => { if (!usedF.has(f.id)) report.extraLoaded.push(f.name); for (const g of state.graphs) if (!g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name, g); });
+    for (const g of state.graphs) for (const e of Model.unlinkedExpected(state)) if (!g.curves[e.id]) g.curves[e.id] = Model.defaultCurve(0, e.name, g);
     return report;
   }
 };
@@ -2167,7 +2400,7 @@ const Project = {
    style file export/import (Style tab → Import/Export style).
    ========================================================================== */
 const PROFILE_GROUPS = Object.freeze({
-  style: ['Appearance, fonts, legend & figure size', true],
+  style: ['Appearance, fonts, legend, figure size & curve palette', true],
   axes: ['Limit mode, axis scales & tick exponent', true],
   limits: ['Manual limit values & tick steps', false],
   labels: ['Title & axis labels', false],
@@ -2177,7 +2410,7 @@ const PROFILE_GROUPS = Object.freeze({
   prefs: ['Export & preview preferences (DPI, preview mode, batch formats)', true]
 });
 const PROFILE_CURVE_KEYS = ['lineWidth', 'line', 'markerSpacing', 'inLegend', 'filterType', 'cutoff', 'order'];
-const PROFILE_PREF_KEYS = ['palette', 'customPalette', 'dpi', 'previewMode', 'decimateExport', 'exportCursors', 'batchFormats', 'zipCompress', 'detectUnits', 'delimiter'];
+const PROFILE_PREF_KEYS = ['dpi', 'previewMode', 'decimateExport', 'exportCursors', 'batchFormats', 'zipCompress', 'detectUnits', 'delimiter'];
 const LIMIT_KEYS = ['xMin', 'xMax', 'xStep', 'yMin', 'yMax', 'yStep'];
 const Profile = {
   schema: 'CSVPlotStudio.profile',
@@ -2209,6 +2442,9 @@ const Profile = {
     if (graph.gridColor !== undefined && graph.gridAlpha === undefined) graph.gridAlpha = 1;   // profile saved before grid opacity existed
     const curve = pick(CURVE_FIELDS.filter(f => PROFILE_CURVE_KEYS.includes(f.k)), raw.curve, 'Curve');
     const prefs = pick(PREF_SPECS.filter(f => PROFILE_PREF_KEYS.includes(f.k)), raw.prefs, 'Preferences');
+    // profiles saved before palettes were per graph kept the palette in prefs
+    if (raw.prefs && typeof raw.prefs === 'object') for (const k of ['palette', 'customPalette'])
+      if (graph[k] === undefined && raw.prefs[k] !== undefined) { const r = validateField(GRAPH_FIELD_MAP.get(k), raw.prefs[k]); if (r.ok) graph[k] = r.value; }
     return { schema: Profile.schema, version: 1, name: Util.stripControl(raw.name || 'Profile').slice(0, 120), savedAt: typeof raw.savedAt === 'string' ? raw.savedAt.slice(0, 40) : '', graph, curve, prefs, problems };
   },
   applyToGraph(g, prof) {
@@ -2216,17 +2452,20 @@ const Profile = {
     if (prof.curve) for (const c of Object.values(g.curves)) for (const k of Object.keys(prof.curve)) if (PROFILE_CURVE_KEYS.includes(k)) c[k] = prof.curve[k];
   },
   applyPrefs(prefs, prof) { if (prof.prefs) for (const k of Object.keys(prof.prefs)) if (PROFILE_PREF_KEYS.includes(k)) prefs[k] = prof.prefs[k]; },
-  /* Apply a profile to graphs and the preferences.  If it changes the palette,
-     curves on those graphs that still use their default colour (by file order)
-     take the new palette's colour; colours picked by hand are kept (the same
-     rule as changing the palette in Advanced).  Returns the recoloured count. */
+  /* Apply a profile to graphs and the preferences.  If it changes a graph's
+     palette, curves on that graph that still use their default colour (by file
+     order) take the new palette's colour; colours picked by hand are kept (the
+     same rule as changing the palette in Advanced).  Returns the recoloured count. */
   apply(state, graphs, prof) {
     if (!graphs.length) return 0;
-    const before = Palette.colorsOf(state.prefs.palette, state.prefs.customPalette).slice();
-    for (const g of graphs) Profile.applyToGraph(g, prof);
+    let n = 0;
+    for (const g of graphs) {
+      const before = Palette.ofGraph(g).slice();
+      Profile.applyToGraph(g, prof);
+      n += Model.recolorDefaults(state, [g], before, Palette.ofGraph(g), false);
+    }
     Profile.applyPrefs(state.prefs, prof);
-    const after = Palette.colorsOf(state.prefs.palette, state.prefs.customPalette);
-    return Model.recolorDefaults(state, graphs, before, after, false);
+    return n;
   }
 };
 
@@ -2315,16 +2554,25 @@ const Bin = {
   }
 };
 
-/* Processed-data CSV (full resolution, wide format: X/Y column pair per curve). */
-function buildProcessedCsv(graph, series) {
+/* Processed-data CSV (full resolution, wide format: X/Y column pair per curve),
+   as text pieces of about 4096 rows: a Blob is built from them without ever
+   holding the whole file as one string. */
+function buildProcessedCsvParts(graph, series) {
   const cols = [], hdr = [];
   const fft = graph.domain === 'fft', xn = fft ? 'frequency' : graph.x || 'X', yn = fft ? (graph.y || 'Y') + ' amplitude' : graph.y || 'Y';
   for (const s of series) { hdr.push(s.label + ' X [' + xn + ']', s.label + ' Y [' + yn + ']'); cols.push(s.res.x, s.res.y); }
   let maxN = 0; for (const c of cols) maxN = Math.max(maxN, c.length);
-  const lines = [hdr.map(Util.csvField).join(',')];
-  for (let i = 0; i < maxN; i++) { const row = new Array(cols.length); for (let j = 0; j < cols.length; j++) row[j] = i < cols[j].length ? String(cols[j][i]) : ''; lines.push(row.join(',')); }
-  return lines.join('\r\n') + '\r\n';
+  const parts = [hdr.map(Util.csvField).join(',') + '\r\n'], m = cols.length, row = new Array(m);
+  let lines = [];
+  for (let i = 0; i < maxN; i++) {
+    for (let j = 0; j < m; j++) row[j] = i < cols[j].length ? String(cols[j][i]) : '';
+    lines.push(row.join(','));
+    if (lines.length === 4096) { parts.push(lines.join('\r\n') + '\r\n'); lines = []; }
+  }
+  if (lines.length) parts.push(lines.join('\r\n') + '\r\n');
+  return parts;
 }
+function buildProcessedCsv(graph, series) { return buildProcessedCsvParts(graph, series).join(''); }
 
 /* ==========================================================================
    Section 2: rendering.  One scene description is drawn through a Painter
@@ -2727,7 +2975,7 @@ const Renderer = {
   autoLabel(state, ch, g, axis) {
     if (!ch) return '';
     // with a graph axis, each file's own column (the channel or an alt) counts
-    const colOf = f => g && axis && ch === g[axis] ? resolveChannel(f, g, axis) : (f.colIndex.has(ch) ? ch : null);
+    const colOf = f => g && axis && ch === g[axis] ? resolveChannel(f, g, axis, g.curves[f.id]) : (f.colIndex.has(ch) ? ch : null);
     if (g && axis) {
       const convs = new Set(), units = new Set();
       for (const f of state.files) {
@@ -2816,15 +3064,20 @@ const Renderer = {
      point limit), so every PNG/SVG at any DPI picks the same location, which
      is also the preview's whenever it shows ≤ 1 device pixel per point.
      Full-resolution exports no longer score millions of segments. */
-  legendScoreGeometry(g, drawInfo, M, ax, bucketCount, maxPts) {
+  legendScoreGeometry(g, drawInfo, M, ax, bucketCount, maxPts, L) {
     const buckets = Math.max(1, Math.ceil(ax.w));
     return drawInfo.map(d => {
       const r = d.s.res, ln = d.line;
       if (d.s.curve.line === 'none' || (!ln.decimated && ln.count <= g.maxPoints)) return d;      // every sample: same at any resolution
       if (ln.decimated && maxPts === g.maxPoints && (bucketCount === buckets || !r.stats.monotonic)) return d;
-      return { line: Decimator.build(r.x, r.y, d.i0, d.i1, r.stats.monotonic, M.tx, M.ty, buckets, g.maxPoints, M.linear ? r : null), mk: d.mk };
+      return { line: Decimator.build(r.x, r.y, d.i0, d.i1, r.stats.monotonic, M.tx, M.ty, buckets, g.maxPoints, Renderer.blockSource(L, r)), mk: d.mk };
     });
   },
+
+  /* The block-index fast path needs a screen Y that is finite and monotone in y:
+     linear Y, or log Y when every sample is positive (log X is handled by
+     skipping the X ≤ 0 prefix). */
+  blockSource(L, r) { return !L.lim.ylog || r.stats.ymin > 0 ? r : null; },
 
   strokeFor(c) {
     const pat = DASH_PATTERNS[c.line];
@@ -2845,12 +3098,12 @@ const Renderer = {
     // device pixel per point its geometry then equals the legend-scoring geometry
     // of every export, so 'best' picks the same place without an extra pass.
     const bucketCount = Math.max(1, Math.ceil(ax.w * (opts.devPxPerPt || 1)), opts.preview ? Math.ceil(ax.w) : 0);
-    const maxPts = opts.fullRes ? Infinity : g.maxPoints, linearAxes = !L.lim.xlog && !L.lim.ylog;
+    const maxPts = opts.fullRes ? Infinity : g.maxPoints;
     let markersTotal = 0, drawnPts = 0, decimatedAny = false;
     for (const s of series) {
       const r = s.res, c = s.curve;
       const [i0, i1] = Decimator.visibleRange(r.x, r.stats.monotonic, L.lim.X[0], L.lim.X[1]);
-      const line = c.line !== 'none' ? Decimator.build(r.x, r.y, i0, i1, r.stats.monotonic, M.tx, M.ty, bucketCount, maxPts, linearAxes ? r : null) : { pts: new Float64Array(0), count: 0 };
+      const line = c.line !== 'none' ? Decimator.build(r.x, r.y, i0, i1, r.stats.monotonic, M.tx, M.ty, bucketCount, maxPts, Renderer.blockSource(L, r)) : { pts: new Float64Array(0), count: 0 };
       if (line.decimated) decimatedAny = true;
       drawnPts += line.count;
       let mk = null;
@@ -2986,7 +3239,7 @@ const Renderer = {
       cand.n = [ax.l + (ax.w - lg.w) / 2, ax.t + inset]; cand.s = [ax.l + (ax.w - lg.w) / 2, ax.t + ax.h - inset - lg.h];
       cand.e = [ax.l + ax.w - inset - lg.w, ax.t + (ax.h - lg.h) / 2]; cand.w = [ax.l + inset, ax.t + (ax.h - lg.h) / 2];
       let loc = g.legendLoc, bestScores = null;
-      if (loc === 'best') { const r = Renderer.bestLegend(cand, lg.w, lg.h, opts.preview ? drawInfo : Renderer.legendScoreGeometry(g, drawInfo, M, ax, bucketCount, maxPts)); loc = r.loc; bestScores = r.scores; }
+      if (loc === 'best') { const r = Renderer.bestLegend(cand, lg.w, lg.h, opts.preview ? drawInfo : Renderer.legendScoreGeometry(g, drawInfo, M, ax, bucketCount, maxPts, L)); loc = r.loc; bestScores = r.scores; }
       if (loc === 'north') { x = ax.l + (ax.w - lg.w) / 2; y = ax.t - lg.h - 0.35 * fs - (g.box ? Math.max(0, ML.outClear(outLen) - ML.outClear(0)) : 0); }
       else [x, y] = cand[loc] || cand.ne;
       x = Util.clamp(x, 0, Math.max(0, Wpt - lg.w)); y = Util.clamp(y, 0, Math.max(0, Hpt - lg.h));
@@ -3048,8 +3301,10 @@ const UI = {
   selectedFileId: null, selectedChannel: null, filtered: [], currentOp: null, dirty: false,
   undo: [], redo: [], undoBytes: 0, last: { key: null, t: 0 }, renderQueued: false, lastInfo: null,
   interactions: new Set(), log: [], cursorSnap: '', workerBroken: false, workerUrl: null, fieldTimers: new Map(),
-  graphErrFlags: '', tileObserver: null, autosaveTimer: 0, uiPrefs: { railW: 280, propsW: 540, theme: 'dark' },
-  plotMode: 'pan', curveSel: new Set(), curveAnchor: null, defaultProfile: null
+  graphErrFlags: '', tileObserver: null, autosaveTimer: 0, uiPrefs: { railW: 280, propsW: 540, theme: 'dark', hideRail: false, hideProps: false },
+  plotMode: 'pan', curveSel: new Set(), curveAnchor: null, defaultProfile: null,
+  graphSel: null, graphAnchor: null, projectName: '', relinkTarget: null, multiRangeMode: 'x',
+  cpopOutside: null, worker: null, fullResConfirmed: false
 };
 
 /* ------------------------------- feedback ------------------------------- */
@@ -3103,7 +3358,17 @@ function hideMenu() { $('menu').hidden = true; }
 function appTitle() { return (UI.projectName ? UI.projectName.replace(/\.json$/i, '') + ' — ' : '') + 'CSV Plot Tool'; }
 function markDirty() { UI.dirty = true; $('dirtyFlag').hidden = false; document.title = '● ' + appTitle(); scheduleAutosave(); }
 function markClean() { UI.dirty = false; $('dirtyFlag').hidden = true; document.title = appTitle(); }
-function snapshot() { return JSON.stringify({ graphs: S.graphs, activeGraphId: S.activeGraphId, palette: S.prefs.palette, customPalette: S.prefs.customPalette }); }
+/* Undo history holds settings only: graphs, the project's expected files (and
+   which loaded file each is linked to); palettes are part of the graphs.  Loading or removing a
+   CSV is not undoable (the data is not kept); instead the change is written into
+   every stored snapshot (rewriteHistory), so undo never brings back settings of
+   a removed file or forgets a link made when a file was loaded. */
+function snapshot() { return JSON.stringify({ graphs: S.graphs, activeGraphId: S.activeGraphId, expected: S.expected }); }   // each graph holds its own palette
+function rewriteHistory(fn) {
+  let bytes = 0;
+  for (const list of [UI.undo, UI.redo]) for (let i = 0; i < list.length; i++) { const o = JSON.parse(list[i]); fn(o); list[i] = JSON.stringify(o); if (list === UI.undo) bytes += list[i].length; }
+  UI.undoBytes = bytes;
+}
 function beginChange(key) {
   const t = Date.now();
   if (key && key === UI.last.key && t - UI.last.t < 1500) { UI.last.t = t; return; }
@@ -3117,8 +3382,12 @@ function change(key, fn) { beginChange(key); fn(); markDirty(); }
 function restoreSnapshot(json) {
   const o = JSON.parse(json);
   S.graphs = o.graphs; S.activeGraphId = o.activeGraphId;
-  if (o.palette) { S.prefs.palette = o.palette; S.prefs.customPalette = o.customPalette; Palette.set(S.prefs); }
-  Model.ensureCurves(S);
+  if (Array.isArray(o.expected)) {
+    // only links to files that are still loaded (history is kept consistent, this is a safeguard)
+    const loaded = new Set(S.files.map(f => f.id));
+    S.expected = o.expected.filter(e => !e.linkedId || loaded.has(e.linkedId));
+  }
+  Model.ensureCurves(S); Model.pruneCurves(S);
   const ids = new Set(S.graphs.map(g => g.id));
   for (const k of Object.keys(S.temp.views)) if (!ids.has(k)) delete S.temp.views[k];
   UI.last = { key: null, t: 0 };
@@ -3128,7 +3397,8 @@ function undo() { flushPendingEdits(); if (!UI.undo.length) return; const s = UI
 function redo() { flushPendingEdits(); if (!UI.redo.length) return; const s = UI.redo.pop(); const cur = snapshot(); UI.undo.push(cur); UI.undoBytes += cur.length; restoreSnapshot(s); setStatus('Redone.'); }
 
 /* ------------------------------ operations ------------------------------ */
-function startOp(label) {
+function startOp(label, opts) {
+  $('btnCancel').hidden = !!(opts && opts.noCancel);
   const op = { label, cancelled: false, onCancel: null,
     cancel() { this.cancelled = true; if (this.onCancel) this.onCancel(); },
     progress(frac, text) { $('progressBar').style.width = Math.round(Util.clamp(frac, 0, 1) * 100) + '%'; $('progressText').textContent = text || ''; } };
@@ -3152,20 +3422,25 @@ async function parseMain(file, op, onFrac) {
   let last = nowMs();
   return readCsvFileCore(file, parseOpts(), async (pos, total) => { onFrac(pos / Math.max(1, total)); if (nowMs() - last > 40) { last = nowMs(); await nextFrame(); } }, () => op.cancelled);
 }
+/* One background worker parses all files of a load, one after the other; it is
+   closed when the load ends (or is cancelled). */
+function parseWorker() { if (!UI.worker) UI.worker = new Worker(workerUrl()); return UI.worker; }
+function closeParseWorker() { if (UI.worker) { UI.worker.terminate(); UI.worker = null; } }
 function parseFile(file, op, onFrac) {
   if (UI.workerBroken) return parseMain(file, op, onFrac);
   return new Promise((resolve, reject) => {
     let w, started = false;
-    try { w = new Worker(workerUrl()); } catch (e) { UI.workerBroken = true; resolve(parseMain(file, op, onFrac)); return; }
-    op.onCancel = () => { w.terminate(); reject(new Error('cancelled')); };
+    try { w = parseWorker(); } catch (e) { UI.workerBroken = true; resolve(parseMain(file, op, onFrac)); return; }
+    const detach = () => { w.onmessage = null; w.onerror = null; op.onCancel = null; };
+    op.onCancel = () => { detach(); closeParseWorker(); reject(new Error('cancelled')); };
     w.onmessage = ev => {
       const m = ev.data; started = true;
       if (m.type === 'progress') onFrac(m.loaded / Math.max(1, m.total));
-      else if (m.type === 'done') { w.terminate(); op.onCancel = null; resolve(m.result); }
-      else if (m.type === 'error') { w.terminate(); op.onCancel = null; reject(new Error(m.message)); }
+      else if (m.type === 'done') { detach(); resolve(m.result); }
+      else if (m.type === 'error') { detach(); reject(new Error(m.message)); }
     };
     w.onerror = ev => {
-      ev.preventDefault(); w.terminate(); op.onCancel = null;
+      ev.preventDefault(); detach(); closeParseWorker();
       if (!started) { UI.workerBroken = true; log('info', '', 'Background parsing unavailable in this browser; parsing on the main thread.'); resolve(parseMain(file, op, onFrac)); }
       else reject(new Error(ev.message || 'Worker error'));
     };
@@ -3185,7 +3460,7 @@ async function addFiles(fileList, opts) {
   const big = accepted.filter(f => f.size > LIMITS.LARGE_FILE_BYTES);
   if (big.length && !(await confirmBox('Large files', `${big.length} file(s) are larger than ${Util.fmtBytes(LIMITS.LARGE_FILE_BYTES)} (largest ${Util.fmtBytes(Math.max(...big.map(f => f.size)))}). Parsed numeric data typically needs about as much memory as the file size, or more. Continue?`, 'Load anyway'))) return 0;
   const op = startOp('Loading CSV files');
-  let loaded = 0; const t0 = nowMs();
+  let loaded = 0; const t0 = nowMs(); const links = [];
   try {
     for (let i = 0; i < accepted.length; i++) {
       if (op.cancelled) break;
@@ -3200,14 +3475,16 @@ async function addFiles(fileList, opts) {
       const linked = Model.addFile(S, rec, opts.linkTo ? { noAutoLink: true } : undefined);
       if (opts.linkTo) {
         const m = Model.matchScore(opts.linkTo, rec);
-        Model.linkExpected(S, opts.linkTo, rec);
+        Model.linkExpected(S, opts.linkTo, rec); links.push([opts.linkTo.id, rec.id]);
         log(m.name && m.size && m.sig ? 'info' : 'warn', f.name, `Linked to project file "${opts.linkTo.name}"` + (m.name && m.size && m.sig ? '.' : ` although ${[!m.name && 'name', !m.size && 'size', !m.sig && 'header signature'].filter(Boolean).join(', ')} differ.`));
-      } else if (linked) { const m = Model.matchScore(linked, rec); log('info', f.name, `Project settings for "${linked.name}" applied (matched by ${[m.name && 'name', m.size && 'size', m.sig && 'header signature'].filter(Boolean).join(', ')}).`); }
+      } else if (linked) { links.push([linked.id, rec.id]); const m = Model.matchScore(linked, rec); log('info', f.name, `Project settings for "${linked.name}" applied (matched by ${[m.name && 'name', m.size && 'size', m.sig && 'header signature'].filter(Boolean).join(', ')}).`); }
       for (const w of rec.warnings) if (w.level !== 'info' || w.code === 'unitsRow') log(w.level === 'info' ? 'info' : w.level, f.name, w.msg);
       loaded++;
       if (accepted.length > 1) await nextFrame();
     }
-  } finally { endOp(op); }
+  } finally { closeParseWorker(); endOp(op); }
+  // the links made while loading also apply to the undo history
+  if (links.length) rewriteHistory(o => { for (const [eid, fid] of links) { const e = (o.expected || []).find(x => x.id === eid); if (e && !e.linkedId) Model.linkExpected(o, e, { id: fid }); } });
   if (loaded) {
     autoPickChannels();
     const mem = Model.memoryBytes(S);
@@ -3246,14 +3523,15 @@ function renderFileList() {
 async function removeSelectedFile() {
   const f = Model.file(S, UI.selectedFileId);
   if (!f) { setStatus('Select a file in the list first.', 'warn'); return; }
-  if (!(await confirmBox('Remove file', `Remove "${f.name}" and its curve settings on all ${S.graphs.length} graph(s)?`, 'Remove', true))) return;
-  beginChange(null); Model.removeFile(S, f.id); cache.purgeFile(f.id); UI.selectedFileId = null;
+  if (!(await confirmBox('Remove file', `Remove "${f.name}" and its curve settings on all ${S.graphs.length} graph(s)? This cannot be undone (load the file again to get it back).`, 'Remove', true))) return;
+  Model.removeFile(S, f.id); rewriteHistory(o => Model.forgetFile(o, f.id)); cache.purgeFile(f.id); UI.selectedFileId = null; UI.lastInfo = null;
   markDirty(); refreshAll(); setStatus(`Removed ${f.name}.`);
 }
 async function clearFiles() {
   if (!S.files.length) return;
-  if (!(await confirmBox('Clear all files', `Remove all ${S.files.length} loaded file(s) and their curve settings on every graph?`, 'Clear all', true))) return;
-  beginChange(null); Model.clearFiles(S); cache.clear(); UI.selectedFileId = null;
+  if (!(await confirmBox('Clear all files', `Remove all ${S.files.length} loaded file(s) and their curve settings on every graph? This cannot be undone.`, 'Clear all', true))) return;
+  const ids = S.files.map(f => f.id);
+  Model.clearFiles(S); rewriteHistory(o => { for (const id of ids) Model.forgetFile(o, id); }); cache.clear(); UI.selectedFileId = null; UI.lastInfo = null;
   markDirty(); refreshAll(); setStatus('All files cleared.');
 }
 function showFileDetails(id) {
@@ -3374,7 +3652,7 @@ function renderChannelBoxes() {
   const g = Model.active(S); if (!g || !$('chanX')) return;
   const N = S.files.length;
   const item = (name, axis, isAlt, last) => {
-    const inFiles = S.files.filter(f => f.colIndex.has(name)).length, used = S.files.filter(f => resolveChannel(f, g, axis) === name).length;
+    const inFiles = S.files.filter(f => f.colIndex.has(name)).length, used = S.files.filter(f => resolveChannel(f, g, axis, g.curves[f.id]) === name).length;
     const miss = N > 0 && inFiles === 0, AX = axis.toUpperCase();
     const title = miss ? `${name} is not in any loaded file` : !N ? name : isAlt ? `${name}: used for ${AX} in ${used} of ${N} file(s) (files without ${g[axis]})` : `${name}: in ${inFiles} of ${N} file(s)`;
     return el('span', { class: 'cname' + (miss ? ' miss' : ''), role: 'listitem', title },
@@ -3405,23 +3683,34 @@ function renderGraphList() {
   updateToolbar(); updateStyleTargets();
 }
 /* Plain click: select one graph.  Ctrl/Cmd-click: add or remove a graph from
-   the selection.  Shift-click: select the range from the last plain click.
-   The clicked graph becomes the active (displayed and edited) graph. */
+   the selection.  Shift-click: select the range from the anchor (the last plain
+   or Ctrl-click); Ctrl+Shift-click adds that range to the selection.  The
+   Graphs list and the tile headers of the "All graphs" view share this, so both
+   always show the same selection.  The clicked graph becomes the active
+   (displayed and edited) graph. */
 function onGraphClick(id, e) {
   const cur = new Set(selectedGraphs().map(g => g.id));
-  if (e && (e.ctrlKey || e.metaKey)) {
+  const mod = e && (e.ctrlKey || e.metaKey);
+  if (e && e.shiftKey) {
+    const ids = S.graphs.map(g => g.id), a = ids.indexOf(UI.graphAnchor && ids.includes(UI.graphAnchor) ? UI.graphAnchor : S.activeGraphId), b = ids.indexOf(id);
+    const range = ids.slice(Math.min(a, b), Math.max(a, b) + 1);
+    UI.graphSel = mod ? new Set([...cur, ...range]) : new Set(range); selectGraph(id, true); return;
+  }
+  if (mod) {
+    UI.graphAnchor = id;
     if (cur.has(id) && cur.size > 1) {
       cur.delete(id); UI.graphSel = cur;
       if (id === S.activeGraphId) { selectGraph(S.graphs.filter(g => cur.has(g.id)).pop().id, true); return; }
-      renderGraphList(); return;
+      renderGraphList(); syncTileSelection(); return;
     }
     cur.add(id); UI.graphSel = cur; selectGraph(id, true); return;
   }
-  if (e && e.shiftKey) {
-    const ids = S.graphs.map(g => g.id), a = ids.indexOf(UI.graphAnchor && ids.includes(UI.graphAnchor) ? UI.graphAnchor : S.activeGraphId), b = ids.indexOf(id);
-    UI.graphSel = new Set(ids.slice(Math.min(a, b), Math.max(a, b) + 1)); selectGraph(id, true); return;
-  }
   selectGraph(id);
+}
+/* Mirror the active graph and the multi-selection onto the "All graphs" tiles. */
+function syncTileSelection() {
+  const sel = new Set(selectedGraphs().map(g => g.id));
+  for (const t of document.querySelectorAll('.tile')) { t.classList.toggle('active', t.dataset.gid === S.activeGraphId); t.classList.toggle('picked', sel.size > 1 && sel.has(t.dataset.gid)); }
 }
 function selectGraph(id, keepSelection) {
   if (!Model.graph(S, id)) return;
@@ -3430,8 +3719,7 @@ function selectGraph(id, keepSelection) {
   cancelInteractions();
   if (S.activeGraphId !== id) { S.activeGraphId = id; loadGraphUI(); renderChannelWindow(); }
   renderGraphList();
-  const sel = new Set(selectedGraphs().map(g => g.id));
-  for (const t of document.querySelectorAll('.tile')) { t.classList.toggle('active', t.dataset.gid === id); t.classList.toggle('picked', sel.size > 1 && sel.has(t.dataset.gid)); }
+  syncTileSelection();
   scheduleRender();
 }
 function newGraph() { cancelInteractions(); change(null, () => { const g = Model.addGraph(S); autoPickForGraph(g); }); refreshAll(); setStatus('New graph created.'); }
@@ -3457,6 +3745,7 @@ function clearInvalid(e) { if (e.classList.contains('invalid')) { e.classList.re
 function sameValue(a, b) { return a === b || (typeof a === 'number' && typeof b === 'number' && a === b); }
 function loadGraphFields() {
   const g = Model.active(S); if (!g) return;
+  renderRefChips();
   for (const e of document.querySelectorAll('[data-g]')) {
     const k = e.dataset.g, v = g[k];
     if (e.type === 'checkbox') e.checked = !!v;
@@ -3469,7 +3758,7 @@ function loadGraphFields() {
   renderChannelBoxes();
   updateFieldStates(); updatePxInfo();
 }
-function loadGraphUI() { loadGraphFields(); buildCurvesUI(); rebuildCursorCurveOptions(); updateCursorReadout(); }
+function loadGraphUI() { syncPalette(); loadGraphFields(); buildCurvesUI(); rebuildCursorCurveOptions(); updateCursorReadout(); }
 function updateFieldStates() {
   const g = Model.active(S); if (!g) return;
   $('manualBox').classList.toggle('inactive', g.limitMode !== 'manual');
@@ -3517,6 +3806,10 @@ function scheduleRender() { if (UI.renderQueued) return; UI.renderQueued = true;
 function buildPlotHost() {
   const host = $('plotHost'); cancelInteractions();
   if (UI.tileObserver) { UI.tileObserver.disconnect(); UI.tileObserver = null; }
+  // Release the old canvases: their render results reference the processed and
+  // raw data of every plotted file, and their bitmaps hold GPU/canvas memory.
+  for (const cv of host.querySelectorAll('canvas')) { cv._info = null; cv.width = cv.height = 0; }
+  UI.interactions.clear();
   host.replaceChildren();
   if (S.prefs.viewMode === 'grid') {
     host.className = 'plothost';
@@ -3525,12 +3818,12 @@ function buildPlotHost() {
     for (const g of S.graphs) {
       const cv = el('canvas', { 'aria-label': 'Plot ' + g.name, role: 'img' });
       const tile = el('div', { class: 'tile' + (g.id === S.activeGraphId ? ' active' : ''), dataset: { gid: g.id } },
-        el('div', { class: 'th', onclick: () => selectGraph(g.id) }, el('span', { class: 'nm', text: g.name }), el('span', { class: 'dim small', text: (g.y || '—') + ' vs ' + (g.x || '—') })),
+        el('div', { class: 'th', title: 'Click: show this graph · Ctrl-click: add/remove from selection · Shift-click: select a range', onclick: e => onGraphClick(g.id, e) }, el('span', { class: 'nm', text: g.name }), el('span', { class: 'dim small', text: (g.y || '—') + ' vs ' + (g.x || '—') })),
         el('div', { class: 'paper' }, cv));
       tile._dirty = true; tile._visible = true; cv._gid = g.id;
       tiles.append(tile); attachInteractions(cv, () => cv._gid); UI.tileObserver.observe(tile);
     }
-    host.append(tiles);
+    host.append(tiles); syncTileSelection();
   } else {
     host.className = 'plothost single';
     const cv = el('canvas', { id: 'plotCanvas', 'aria-label': 'Plot of the active graph', role: 'img' });
@@ -3613,7 +3906,7 @@ function renderNow() {
     updateCurveListDerived(activeInfo);
     $('zoomBadge').hidden = !S.temp.views[g.id];
   }
-  updateWarningCount();
+  updateWarningCount(); renderRefChips();
   const flags = S.graphs.map(x => (S.temp.graphWarnings[x.id] || []).some(w => w.level === 'error' || w.level === 'warn') ? 1 : 0).join('');
   if (flags !== UI.graphErrFlags) { UI.graphErrFlags = flags; renderGraphList(); }
   if (messagesOpen()) renderMessages();
@@ -3636,7 +3929,14 @@ function attachInteractions(cv, getGid) {
     const gid = getGid(); if (gid !== S.activeGraphId) selectGraph(gid);
     const info = cv._info.info, p = toPt(e), ax = info.layout.ax;
     if (e.shiftKey || UI.plotMode === 'cursor') { if (inAx(p, ax)) placeCursor(cv._info.g, info, p, cv._info.cssPerPt); e.preventDefault(); return; }
-    if (UI.plotMode === 'vline' || UI.plotMode === 'hline') { if (inAx(p, ax)) { const ax2 = UI.plotMode === 'vline' ? 'v' : 'h', rv = refValueAt(info, p, cv._info.cssPerPt, ax2, e.altKey); addRefLine(cv._info.g, ax2, rv.value, rv.sp); } e.preventDefault(); return; }
+    if (UI.plotMode === 'vline' || UI.plotMode === 'hline') {
+      if (inAx(p, ax)) {
+        const ax2 = UI.plotMode === 'vline' ? 'v' : 'h', near = e.altKey ? null : nearestRefLine(cv._info.g, info, p, cv._info.cssPerPt, ax2, REF_REMOVE_PX);
+        if (near) removeRefLine(cv._info.g, near);                      // clicking on a line removes it
+        else { const rv = refValueAt(info, p, cv._info.cssPerPt, ax2, e.altKey); addRefLine(cv._info.g, ax2, rv.value, rv.sp); }
+      }
+      e.preventDefault(); return;
+    }
     if (!inAx(p, ax)) return;
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
     drag = { id: e.pointerId, mode: (e.ctrlKey || e.metaKey) ? 'box' : 'pan', p0: p, c0: { x: e.clientX, y: e.clientY }, v0: curView(info), lim: info.layout.lim, ax, gid, moved: false };
@@ -3802,21 +4102,59 @@ function exportSvgString(g) {
   Renderer.render(p, S, cache, g, Util.cmToPt(g.widthCm), Util.cmToPt(g.heightCm), { devPxPerPt: s, fullRes: !S.prefs.decimateExport, includeCursors: S.prefs.exportCursors, cursors: exportCursors(g) });
   return p.toString(g.title || g.name, `CSV Plot Tool — ${g.y} vs ${g.x}`, g.widthCm, g.heightCm);
 }
-function processedCsv(g) {
+function processedSeries(g) {
   const { series } = Renderer.gather(S, cache, g);
   if (!series.length) throw new Error('No plotted curves to export on this graph.');
-  return buildProcessedCsv(g, series);
+  return series;
 }
+function processedCsv(g) { return buildProcessedCsv(g, processedSeries(g)); }
+function processedCsvBlob(g) { return new Blob(buildProcessedCsvParts(g, processedSeries(g)), { type: 'text/csv' }); }
 async function guarded(label, fn) {
   try { await fn(); } catch (e) { console.error(e); log('error', label, friendly(e)); Modal.open(label + ' failed', friendly(e)); }
 }
 function zoomNote(g) { return S.temp.views[g.id] ? ' (current zoomed view)' : ''; }
-async function doExportPng() { const g = Model.active(S); await guarded('PNG export', async () => { const b = await exportPngBlob(g); download(Util.sanitizeFilename(g.name) + '.png', b); const { W, H } = exportSize(g, S.prefs.dpi); setStatus(`PNG exported: ${W} × ${H} px at ${S.prefs.dpi} DPI${zoomNote(g)}.`, 'ok'); }); }
-async function doExportSvg() { const g = Model.active(S); await guarded('SVG export', async () => { const svg = exportSvgString(g); download(Util.sanitizeFilename(g.name) + '.svg', new Blob([svg], { type: 'image/svg+xml' })); setStatus(`Vector SVG exported (${Util.fmtBytes(svg.length)})${zoomNote(g)}.`, 'ok'); }); }
-async function doExportCsv() { const g = Model.active(S); await guarded('Data CSV export', async () => { const csv = processedCsv(g); download(Util.sanitizeFilename(g.name) + '_data.csv', new Blob([csv], { type: 'text/csv' })); setStatus('Processed curve data exported (full resolution).', 'ok'); }); }
+const paintFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+const EXPORT_BUTTONS = ['btnPng', 'btnSvg', 'btnCopyPng', 'btnCsv', 'btnExportAll'];
+/* Single-graph exports: show "Exporting…" (and let it paint) before the work
+   starts, and keep the export buttons disabled until it is done. */
+async function runExport(label, fn) {
+  if (UI.currentOp) { setStatus('Another operation is still running; wait or cancel it first.', 'warn'); return; }
+  const op = startOp(label + '…', { noCancel: true });
+  for (const id of EXPORT_BUTTONS) $(id).disabled = true;
+  try { await paintFrame(); await guarded(label, fn); }
+  finally { endOp(op); for (const id of EXPORT_BUTTONS) $(id).disabled = false; }
+}
+/* Samples a full-resolution export would draw (lines only, whole curves). */
+function exportSampleCount(graphs) {
+  let n = 0;
+  for (const g of graphs) for (const s of Renderer.gather(S, cache, g).series) if (s.curve.line !== 'none') n += s.res.n;
+  return n;
+}
+const FULL_RES_WARN_POINTS = 100000;
+/* With "Decimate exports" off, ask before drawing a huge number of samples.
+   Resolves false when the user cancels. */
+async function confirmFullRes(graphs, what) {
+  if (S.prefs.decimateExport || UI.fullResConfirmed) return true;
+  const n = exportSampleCount(graphs); if (n <= FULL_RES_WARN_POINTS) return true;
+  const v = await Modal.open('Large full-resolution export', `${what} would draw all ${n.toLocaleString()} samples (Advanced → "Decimate exports" is off). That can take a long time and make large files. Decimated exports keep every pixel column's first, last, lowest and highest sample, so they look the same at the export resolution.`,
+    [{ label: 'Cancel', value: null }, { label: 'Full resolution', value: 'full' }, { label: 'Decimate (recommended)', value: 'dec', cls: 'primary' }], { width: '560px' });
+  if (!v) return false;
+  if (v === 'dec') { S.prefs.decimateExport = true; $('p_decimateExport').checked = true; markDirty(); }
+  else UI.fullResConfirmed = true;                                    // do not ask again in this session
+  return true;
+}
+async function doExportPng() {
+  const g = Model.active(S); if (!(await confirmFullRes([g], 'This PNG'))) return;
+  await runExport('PNG export', async () => { const b = await exportPngBlob(g); download(Util.sanitizeFilename(g.name) + '.png', b); const { W, H } = exportSize(g, S.prefs.dpi); setStatus(`PNG exported: ${W} × ${H} px at ${S.prefs.dpi} DPI${zoomNote(g)}.`, 'ok'); });
+}
+async function doExportSvg() {
+  const g = Model.active(S); if (!(await confirmFullRes([g], 'This SVG'))) return;
+  await runExport('SVG export', async () => { const svg = exportSvgString(g); download(Util.sanitizeFilename(g.name) + '.svg', new Blob([svg], { type: 'image/svg+xml' })); setStatus(`Vector SVG exported (${Util.fmtBytes(svg.length)})${zoomNote(g)}.`, 'ok'); });
+}
+async function doExportCsv() { const g = Model.active(S); await runExport('Data CSV export', async () => { const b = processedCsvBlob(g); download(Util.sanitizeFilename(g.name) + '_data.csv', b); setStatus(`Processed curve data exported (full resolution, ${Util.fmtBytes(b.size)}).`, 'ok'); }); }
 async function doCopyPng() {
-  const g = Model.active(S);
-  await guarded('Copy PNG', async () => {
+  const g = Model.active(S); if (!(await confirmFullRes([g], 'This PNG'))) return;
+  await runExport('Copy PNG', async () => {
     if (!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error('This browser does not allow copying images to the clipboard from this page. Use Export PNG instead.');
     const b = await exportPngBlob(g);
     await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
@@ -3833,7 +4171,7 @@ async function buildBatchZip(op) {
     try {
       if (fmts.includes('png')) entries.push({ name: names[i] + '.png', data: new Uint8Array(await (await exportPngBlob(g)).arrayBuffer()) });
       if (fmts.includes('svg')) entries.push({ name: names[i] + '.svg', data: new TextEncoder().encode(exportSvgString(g)) });
-      if (fmts.includes('csv')) { try { entries.push({ name: names[i] + '_data.csv', data: new TextEncoder().encode(processedCsv(g)) }); } catch (e) { log('warn', g.name, 'Data CSV skipped: ' + friendly(e)); } }
+      if (fmts.includes('csv')) { try { entries.push({ name: names[i] + '_data.csv', data: new Uint8Array(await processedCsvBlob(g).arrayBuffer()) }); } catch (e) { log('warn', g.name, 'Data CSV skipped: ' + friendly(e)); } }
     } catch (e) { log('error', g.name, 'Export failed: ' + friendly(e)); }
     await nextFrame();
   }
@@ -3842,6 +4180,7 @@ async function buildBatchZip(op) {
 }
 async function doExportAll() {
   if (UI.currentOp) { setStatus('Another operation is running.', 'warn'); return; }
+  if (/png|svg/.test(S.prefs.batchFormats) && !(await confirmFullRes(S.graphs, `Exporting all ${S.graphs.length} graph(s)`))) return;
   const op = startOp('Batch export');
   try {
     const r = await buildBatchZip(op);
@@ -3905,7 +4244,7 @@ async function openProjectFile(file) {
   let proj;
   try { proj = Project.parse(await file.text()); }
   catch (e) { Modal.open('Cannot open project', `"${file.name}" could not be opened: ${friendly(e)}`); return; }
-  if (UI.dirty && UI.undo.length && !(await confirmBox('Open project', 'Opening a project replaces all current graphs and curve settings. Loaded CSV files stay loaded and are matched to the project. Continue?', 'Open project'))) return;
+  if (hasWork() && !(await confirmBox('Open project', 'Opening a project replaces all current graphs and curve settings' + (UI.dirty ? ', including changes not saved to a project file' : '') + '. Loaded CSV files stay loaded and are matched to the project. Continue?', 'Open project'))) return;
   cancelInteractions();
   const report = Project.apply(S, proj);
   cache.clear(); UI.undo = []; UI.redo = []; UI.undoBytes = 0;
@@ -3958,11 +4297,16 @@ function scheduleAutosave() {
     catch (e) { $('autosaveInfo').textContent = 'Autosave unavailable: ' + friendly(e); }
   }, 2000);
 }
+/* Anything that replacing all graphs would lose: unsaved changes, undo history,
+   several graphs, or a graph with channels, a title or reference lines. */
+function hasWork() {
+  return UI.dirty || UI.undo.length > 0 || S.graphs.length > 1 || S.graphs.some(g => g.x || g.y || g.title || g.vLines || g.hLines);
+}
 function readAutosave() { try { const t = localStorage.getItem(APP.autosaveKey); return t ? JSON.parse(t) : null; } catch (e) { return null; } }
 async function restoreAutosave() {
   const a = readAutosave();
   if (!a || !a.project) { setStatus('No autosaved settings found.', 'warn'); return; }
-  if (UI.dirty && UI.undo.length && !(await confirmBox('Restore last session', 'Restoring replaces all current graphs and curve settings with the autosaved session. Continue?', 'Restore'))) return;
+  if (hasWork() && !(await confirmBox('Restore last session', 'Restoring replaces all current graphs and curve settings with the autosaved session' + (UI.dirty ? ', including changes not saved to a project file' : '') + '. Continue?', 'Restore'))) return;
   try {
     const proj = Project.parse(JSON.stringify(a.project));
     const rep = Project.apply(S, proj); cache.clear(); UI.undo = []; UI.redo = [];
@@ -3986,15 +4330,15 @@ function showHelp() {
 <h4>Axis limit modes</h4>
 <p><b>Auto padded</b>: data extent of visible, valid, transformed curves + 3% X / 5% Y. <b>Auto tight</b>: data extent. <b>Manual</b>: X/Y min/max and tick steps from the fields (invalid values fall back to automatic with a warning). <b>Native</b>: MATLAB's tick-aligned automatic limits; manual fields are left untouched. Zoom/pan temporarily overrides any mode until Reset View.</p>
 <h4>Styles</h4>
-<p>Style tab: <b>Reset to default</b>, <b>Paste style…</b> and <b>Import style…</b> apply to the graphs selected in the Graphs list (Ctrl-click adds/removes a graph, Shift-click selects a range); <b>Copy style</b> and <b>Export style…</b> use the active graph. A style file holds the look only (fonts, colours, size, grid, legend, line width, palette, export DPI), never channels, limits or titles. Projects save every graph's own style.</p>
+<p>Style tab: <b>Reset to default</b>, <b>Paste style…</b> and <b>Import style…</b> apply to the graphs selected in the Graphs list (Ctrl-click adds/removes a graph, Shift-click selects a range; the tile headers in the All graphs view work the same way); <b>Copy style</b> and <b>Export style…</b> use the active graph. A style file holds the look only (fonts, colours, size, grid, legend, line width, palette, export DPI), never channels, limits or titles. Projects save every graph's own style.</p>
 <p>The default style (sizes in points, 1/72 in) is a 16:9 figure of 32.512 × 18.288 cm, which is 1920 × 1080 px at the default 150 DPI (3840 × 2160 at 300 DPI):</p>
 <table><thead><tr><th>Field</th><th>Default</th></tr></thead><tbody>${presetRows}</tbody></table>
 <h4>Reference lines</h4>
 <p>Choose │ V-line or ─ H-line in the plot toolbar and click the plot (the position snaps to the nearest data point within 10 px, otherwise the pointer position is used; hold Alt to never snap), right-click the plot for the same actions, or use the │A/─A/│B/─B buttons to place lines at measurement cursors. Right-click near a line to remove it. Values are listed (and editable) in Advanced → Reference lines.</p>
 <h4>Mouse &amp; keyboard</h4>
-<p>Wheel zoom at the pointer (Shift = X only, Alt = Y only) · drag to pan · Ctrl+drag box zoom · double-click reset · Shift+click cursors (snap to nearest point within 40 px; choose a curve in Advanced when curves overlap) · Ctrl+O load CSVs · Ctrl+S save project · Ctrl+Z / Ctrl+Y undo/redo (outside text fields) · Enter / Shift+Enter in the channel list sets Y / X.</p>
+<p>Wheel zoom at the pointer (Shift = X only, Alt = Y only) · drag to pan · Ctrl+drag box zoom · double-click reset · Shift+click cursors (snap to nearest point within 40 px; choose a curve in Advanced when curves overlap) · Ctrl+O load CSVs · Ctrl+S save project · Ctrl+Z / Ctrl+Y undo/redo (outside text fields) · Enter / Shift+Enter in the channel list sets Y / X · Ctrl+Alt+1 / Ctrl+Alt+2 hide or show the files / properties pane · ←/→ switch property tabs · in V-/H-line mode click on a line to remove it.</p>
 <h4>Known limitations</h4>
-<ul><li>Decimal commas (e.g. 1,5) are read only in semicolon- or tab-delimited files; thousands separators are not supported.</li><li>Date/time text columns are read as NaN.</li><li>Fonts in SVG are rendered by the viewer; Arial is assumed. Text widths may differ slightly between viewers.</li><li>All data must fit in browser memory (about 8 bytes per numeric cell).</li></ul>`;
+<ul><li>Decimal commas (e.g. 1,5) are read only in semicolon- or tab-delimited files; thousands separators are not supported.</li><li>Date/time columns are read when they are ISO 8601 (2024-05-01T12:00:00.5, optionally with Z or ±hh:mm) or time of day (12:00:01.25); they become seconds since the column's first value. Other date formats are read as NaN.</li><li>A file with a single numeric column gets a Row column (1, 2, 3, …) to plot it against.</li><li>Fonts in SVG are rendered by the viewer; Arial is assumed. Text widths may differ slightly between viewers.</li><li>All data must fit in browser memory (about 8 bytes per numeric cell).</li></ul>`;
   Modal.open('Help — CSV Plot Tool', div, null, { width: '820px' });
 }
 function pasteStyleDialog() {
@@ -4079,7 +4423,7 @@ async function runTestsDialog() {
 
 /* ================================ wiring ================================= */
 function switchTab(name) {
-  for (const t of document.querySelectorAll('.tab')) { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); }
+  for (const t of document.querySelectorAll('.tab')) { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; }
   for (const p of document.querySelectorAll('.tabpage')) p.classList.toggle('active', p.id === 'tab-' + name);
 }
 function updateToolbar() {
@@ -4094,7 +4438,7 @@ function loadPrefsUI() {
   const p = S.prefs;
   $('p_dpi').value = p.dpi; $('p_batchFormats').value = p.batchFormats; $('p_decimateExport').checked = p.decimateExport; $('p_zipCompress').checked = p.zipCompress;
   $('p_exportCursors').checked = p.exportCursors; $('p_delimiter').value = p.delimiter === '\t' ? 'tab' : p.delimiter; $('p_detectUnits').checked = p.detectUnits;
-  Palette.set(p); renderPaletteEditor();
+  syncPalette();
   $('p_viewMode').value = p.viewMode; $('p_gridCols').value = String(p.gridCols); $('p_previewMode').value = p.previewMode; $('p_gridCols').hidden = p.viewMode !== 'grid';
 }
 function onPrefChange(e) {
@@ -4120,7 +4464,7 @@ function initTheme() {
   $('ui_theme').addEventListener('change', e => { applyTheme(e.target.value); saveUiPrefs(); setStatus(e.target.value === 'light' ? 'Light interface theme.' : 'Dark interface theme.'); });
 }
 function initSplitters() {
-  try { const u = JSON.parse(localStorage.getItem('CSVPlotStudio.ui') || 'null'); if (u && typeof u === 'object') { if (u.railW > 0) UI.uiPrefs.railW = Util.clamp(u.railW, 180, 700); if (u.propsW > 0) UI.uiPrefs.propsW = Util.clamp(u.propsW, 300, 1600); if (u.theme === 'light' || u.theme === 'dark') UI.uiPrefs.theme = u.theme; } } catch (e) { /* defaults */ }
+  try { const u = JSON.parse(localStorage.getItem('CSVPlotStudio.ui') || 'null'); if (u && typeof u === 'object') { if (u.railW > 0) UI.uiPrefs.railW = Util.clamp(u.railW, 180, 700); if (u.propsW > 0) UI.uiPrefs.propsW = Util.clamp(u.propsW, 300, 1600); if (u.theme === 'light' || u.theme === 'dark') UI.uiPrefs.theme = u.theme; UI.uiPrefs.hideRail = u.hideRail === true; UI.uiPrefs.hideProps = u.hideProps === true; } } catch (e) { /* defaults */ }
   const app = $('app');
   const apply = () => { app.style.setProperty('--railW', UI.uiPrefs.railW + 'px'); app.style.setProperty('--propsW', UI.uiPrefs.propsW + 'px'); };
   apply();
@@ -4135,7 +4479,18 @@ function initSplitters() {
       sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); sp.addEventListener('lostpointercapture', up);
     });
   }
-  UI.saveUiPrefs = save;
+  applyPanes();
+  $('btnPaneRail').addEventListener('click', () => togglePane('hideRail')); $('btnPaneProps').addEventListener('click', () => togglePane('hideProps'));
+}
+/* Collapsible side panes (per-browser UI preference, like the widths). */
+function applyPanes() {
+  const app = $('app'); app.classList.toggle('noRail', UI.uiPrefs.hideRail); app.classList.toggle('noProps', UI.uiPrefs.hideProps);
+  $('btnPaneRail').setAttribute('aria-pressed', String(!UI.uiPrefs.hideRail)); $('btnPaneProps').setAttribute('aria-pressed', String(!UI.uiPrefs.hideProps));
+}
+function togglePane(key) {
+  UI.uiPrefs[key] = !UI.uiPrefs[key]; applyPanes(); saveUiPrefs();
+  if (S.prefs.viewMode === 'grid') buildPlotHost(); scheduleRender(); renderChannelWindow();
+  setStatus(`${key === 'hideRail' ? 'Files' : 'Properties'} pane ${UI.uiPrefs[key] ? 'hidden' : 'shown'}.`);
 }
 function isTextTarget(t) { return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'color', 'range', 'file'].includes(t.type)) || t.isContentEditable); }
 function init() {
@@ -4203,8 +4558,8 @@ function init() {
   on('btnPalAdd', () => { const a = Palette.active.slice(); if (a.length >= 24) return; a.push(PALETTES[2].colors[a.length % 10]); setPalette('custom', a); });
   on('btnPalRemove', () => { const a = Palette.active.slice(); if (a.length <= 1) return; a.pop(); setPalette('custom', a); });
   on('btnPalReset', () => setPalette('custom', MATLAB_COLORS.slice()));
-  on('btnRecolorGraph', () => recolor([Model.active(S)]));
-  on('btnRecolorAll', () => recolor(S.graphs));
+  on('btnRecolorGraph', () => recolor(selectedGraphs()));
+  on('btnRecolorAll', async () => { if (S.graphs.length > 1 && !(await confirmBox('Recolour all graphs', `Give all ${S.graphs.length} graphs the ${Palette.nameOf(Palette.id)} palette and every curve its palette colour? Colours you picked by hand are replaced (Undo brings them back).`, 'Recolour all'))) return; recolor(S.graphs); });
   $('paletteEdit').addEventListener('change', e => { const b = e.target.closest('.cbtn'); if (!b) return; const a = Palette.active.slice(); a[Number(b.dataset.pi)] = b.value; setPalette('custom', a); });
   on('btnCopyStyle', () => { const g = Model.active(S); S.styleClipboard = Model.copyStyle(g); setStatus(`Style of "${g.name}" copied. Select other graphs (Ctrl/Shift-click in the Graphs list) and use "Paste style…".`, 'ok'); });
   on('btnPasteStyle', pasteStyleDialog);
@@ -4213,11 +4568,25 @@ function init() {
   on('cursorCurve', e => { UI.cursorSnap = e.target.value; }, 'change');
   on('btnMsgCount', messagesDialog); on('btnMessages', messagesDialog);
   on('btnRestoreSession', restoreAutosave);
-  on('btnClearAutosave', () => { try { localStorage.removeItem(APP.autosaveKey); } catch (e) { /* ignore */ } $('autosaveInfo').textContent = 'Autosave cleared.'; });
+  on('btnClearAutosave', async () => {
+    if (!readAutosave()) { $('autosaveInfo').textContent = 'No autosave stored.'; return; }
+    if (!(await confirmBox('Clear autosave', 'Delete the autosaved session from this browser? "Restore last session" will no longer be able to bring it back. This cannot be undone.', 'Clear autosave', true))) return;
+    try { localStorage.removeItem(APP.autosaveKey); } catch (e) { /* ignore */ }
+    $('autosaveInfo').textContent = 'Autosave cleared.'; $('sessionBanner').hidden = true;
+  });
   on('modalClose', () => Modal.close(null));
   $('modal').addEventListener('mousedown', e => { if (e.target === $('modal')) Modal.close(null); });
   document.addEventListener('mousedown', e => { if (!$('menu').hidden && !$('menu').contains(e.target)) hideMenu(); });
-  for (const t of document.querySelectorAll('.tab')) { t.addEventListener('click', () => switchTab(t.dataset.tab)); t.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTab(t.dataset.tab); } }); }
+  const tabs = [...document.querySelectorAll('.tab')];
+  for (const t of tabs) {
+    t.addEventListener('click', () => switchTab(t.dataset.tab));
+    t.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchTab(t.dataset.tab); return; }
+      const i = tabs.indexOf(t), j = { ArrowLeft: (i + tabs.length - 1) % tabs.length, ArrowRight: (i + 1) % tabs.length, Home: 0, End: tabs.length - 1 }[e.key];
+      if (j === undefined) return;
+      e.preventDefault(); switchTab(tabs[j].dataset.tab); tabs[j].focus();
+    });
+  }
   // graph fields & prefs
   for (const ev of ['input', 'change']) $('props').addEventListener(ev, onGraphFieldEvent);
   for (const id of ['p_dpi', 'p_batchFormats', 'p_decimateExport', 'p_zipCompress', 'p_exportCursors', 'p_delimiter', 'p_detectUnits', 'p_viewMode', 'p_gridCols', 'p_previewMode']) $(id).addEventListener('change', onPrefChange);
@@ -4265,6 +4634,7 @@ function init() {
     if (e.key === 'Escape') { if (!$('modal').hidden) Modal.close(null); hideMenu(); cancelInteractions(); return; }
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); }
+    else if (mod && e.altKey && (e.code === 'Digit1' || e.code === 'Digit2')) { e.preventDefault(); togglePane(e.code === 'Digit1' ? 'hideRail' : 'hideProps'); }
     else if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); $('fileInput').value = ''; $('fileInput').click(); }
     else if (mod && !isTextTarget(e.target) && $('modal').hidden && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) { e.preventDefault(); if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo(); }
   });
@@ -4283,10 +4653,6 @@ function init() {
   markClean(); refreshAll();
   setStatus('Ready. Load CSV files (button, Ctrl+O or drag & drop).');
 }
-
-/* Automation/debug handle (local only). */
-window.CSVPlotStudio = { S, UI, Model, Project, Renderer, Pipeline, FilterEngine, AxisCalc, Bin, Util, cache, addFiles, selectGraph, setView, resetView, exportPngBlob, exportSvgString, buildBatchZip, processedCsv, saveProjectObject: () => Project.serialize(S), openProjectFile, refreshAll, renderNow, runTests: () => TestRunner.run(), cursorText };
-document.addEventListener('DOMContentLoaded', init);
 
 /* ==========================================================================
    Section 3b: curve list/editor, range sliders, click-to-add reference lines,
@@ -4341,7 +4707,7 @@ function makeRangeSlider(o) {
 }
 /* Transformed X value of a 1-based row for a file/curve (for slider labels). */
 function xAtRow(f, g, c, row) {
-  const i = axisColIndex(f, g, 'x'); if (i === undefined) return NaN;
+  const i = axisColIndex(f, g, 'x', c); if (i === undefined) return NaN;
   const v = f.cols[i][row - 1], cv = convFor(c.xConv);
   return (cv.a * v + cv.b) * c.xScale + c.xOffset;
 }
@@ -4397,7 +4763,7 @@ function buildCurveList() {
   ensureCurveSelection(rows);
   if (!rows.length) { box.replaceChildren(el('div', { class: 'dim small', style: 'padding:8px', text: 'Load CSV files to configure curves. Each file gets one curve per graph.' })); return; }
   box.replaceChildren(...rows.map(row => {
-    let c = g.curves[row.id]; if (!c) c = g.curves[row.id] = Model.defaultCurve(Math.max(0, S.files.indexOf(row.file)), row.name);
+    let c = g.curves[row.id]; if (!c) c = g.curves[row.id] = Model.defaultCurve(Math.max(0, S.files.indexOf(row.file)), row.name, g);
     const sel = UI.curveSel.has(row.id);
     const slider = row.missing ? el('span', { class: 'dim small', text: 'not loaded — use Relink Files' }) : curveRangeSlider(g, row, c, false);
     if (!row.missing) slider.dataset.rs = row.id;
@@ -4513,7 +4879,7 @@ const MULTI_STEPS = 2000;
 /* First and last 1-based rows whose transformed X lies in [lo, hi].  Same
    arithmetic as xAtRow; scans inward from both ends so it stops early. */
 function rowsInXRange(f, g, c, lo, hi) {
-  const xi = axisColIndex(f, g, 'x'); if (xi === undefined) return null;
+  const xi = axisColIndex(f, g, 'x', c); if (xi === undefined) return null;
   const col = f.cols[xi], cv = convFor(c.xConv), ca = cv.a, cb = cv.b, s = c.xScale, o = c.xOffset, n = f.n;
   let first = -1, last = -1;
   for (let i = 0; i < n; i++) { const x = (ca * col[i] + cb) * s + o; if (x >= lo && x <= hi) { first = i; break; } }
@@ -4523,7 +4889,7 @@ function rowsInXRange(f, g, c, lo, hi) {
 }
 /* Finite min/max of a curve's transformed X over the whole file. */
 function xDomain(f, g, c) {
-  const xi = axisColIndex(f, g, 'x'); if (xi === undefined) return null;
+  const xi = axisColIndex(f, g, 'x', c); if (xi === undefined) return null;
   const cv = convFor(c.xConv), T = v => (cv.a * v + cv.b) * c.xScale + c.xOffset;
   if (f.colMin && f.colMax && f.finiteCounts && f.finiteCounts[xi] > 0) {
     // the transform is affine, hence monotone: the extremes map to the extremes
@@ -4540,7 +4906,7 @@ function multiRangeControl(g, sel) {
   // X domain over all selected files (transformed X of each curve)
   let xmin = Infinity, xmax = -Infinity, xOk = !!g.x;
   for (const r of rows) {
-    const c = g.curves[r.id]; if (resolveChannel(r.file, g, 'x') === null) { xOk = false; break; }
+    const c = g.curves[r.id]; if (resolveChannel(r.file, g, 'x', c) === null) { xOk = false; break; }
     const d = xDomain(r.file, g, c); if (d) { if (d[0] < xmin) xmin = d[0]; if (d[1] > xmax) xmax = d[1]; }
   }
   if (!(xmax > xmin)) xOk = false;
@@ -4660,6 +5026,13 @@ function buildCurveEditor() {
   const sec = (title, body, acts) => el('fieldset', null, el('legend', { text: title }), body, acts ? el('div', { class: 'acts' }, acts) : null);
   const conv = CONVERSION_IDS, opts = (o, l) => ({ opts: o, labels: l });
   const autoOnly = sel.every(r => g.curves[r.id].filterType === 'auto');      // cutoff/order do not apply
+  // Per-curve channel: '' follows the graph's channel (and its alts).
+  const chanOpts = axis => {
+    const names = new Set(); for (const r of sel) { if (r.file) for (const n of r.file.colIndex.keys()) names.add(n); const v = g.curves[r.id][axis + 'Chan']; if (v) names.add(v); }
+    const list = [''].concat([...names]), labels = { '': `Graph's ${axis.toUpperCase()} (${g[axis] || 'none'})` }; for (const n of names) labels[n] = n;
+    return opts(list, labels);
+  };
+  const chanTip = axis => `Read ${axis.toUpperCase()} from another column of this file for just this curve. "Graph's ${axis.toUpperCase()}" uses the graph's ${axis.toUpperCase()} channel and its alts.`;
   box.append(el('h4', { text: one ? `Editing: ${c0.legend || row0.name}  (${row0.name})` : `Editing ${sel.length} curves — changes apply to all selected` }));
   if (!one) box.append(el('div', { class: 'dim small', text: 'Fields shown as "mixed" differ between the selected curves; setting a value sets it on all of them.' }));
   // range
@@ -4671,9 +5044,9 @@ function buildCurveEditor() {
   if (one && !row0.missing) rangeActs.push(el('button', { text: 'Use this X range on all files', 'data-act': 'xRangeAll', title: 'Set every other file\'s start/end rows to the same X interval (assumes increasing X)' }));
   const grid = el('div', { class: 'cgrid' },
     el('div', { class: 'rbox' }, sec('Data range', rangeBody, rangeActs)),
-    sec('X transform  (conversion → scale → offset)', el('div', { class: 'g3' }, lab('Conversion', ceField(g, sel, 'xConv', 'select', opts(conv))), lab('Scale', ceField(g, sel, 'xScale', 'number')), lab('Offset', ceField(g, sel, 'xOffset', 'number')), offsetFineSlider(g, sel, 'xOffset')),
+    sec('X transform  (conversion → scale → offset)', el('div', { class: 'g3' }, lab('Channel', ceField(g, sel, 'xChan', 'select', chanOpts('x')), chanTip('x')), lab('Conversion', ceField(g, sel, 'xConv', 'select', opts(conv))), lab('Scale', ceField(g, sel, 'xScale', 'number')), lab('Offset', ceField(g, sel, 'xOffset', 'number')), offsetFineSlider(g, sel, 'xOffset')),
       [el('button', { text: 'Apply X transform to all files', 'data-act': 'all:xConv,xScale,xOffset' })]),
-    sec('Y transform  (conversion → scale → offset)', el('div', { class: 'g3' }, lab('Conversion', ceField(g, sel, 'yConv', 'select', opts(conv))), lab('Scale', ceField(g, sel, 'yScale', 'number')), lab('Offset', ceField(g, sel, 'yOffset', 'number')), offsetFineSlider(g, sel, 'yOffset')),
+    sec('Y transform  (conversion → scale → offset)', el('div', { class: 'g3' }, lab('Channel', ceField(g, sel, 'yChan', 'select', chanOpts('y')), chanTip('y')), lab('Conversion', ceField(g, sel, 'yConv', 'select', opts(conv))), lab('Scale', ceField(g, sel, 'yScale', 'number')), lab('Offset', ceField(g, sel, 'yOffset', 'number')), offsetFineSlider(g, sel, 'yOffset')),
       [el('button', { text: 'Apply Y transform to all files', 'data-act': 'all:yConv,yScale,yOffset' })]),
     sec('Low-pass filter (Y)', el('div', null, el('div', { class: 'g3' }, lab('Enabled', ceField(g, sel, 'filter', 'bool')), lab('Type', ceField(g, sel, 'filterType', 'select', opts(Object.keys(FILTER_TYPES), { auto: 'Automatic', butter: 'Butterworth (zero-phase)', legacy: 'Legacy 1-pole' }))),
       lab('Cutoff', ceField(g, sel, 'cutoff', 'number', { title: 'Cycles per transformed X unit (Hz when X is seconds)', disabled: autoOnly })), lab('Order', ceField(g, sel, 'order', 'number', { min: '1', max: '12', disabled: autoOnly }))), el('div', { class: 'fsinfo', id: 'ceFsInfo' })),
@@ -4701,6 +5074,7 @@ function refreshEditorRangeFields() {
 /* X sampling analysis sorts every X step, so it is computed once per processed
    curve (results are immutable) instead of on every redraw. */
 function analyzeXCached(res) {
+  if (res._base) return analyzeXCached(res._base);
   if (!res._ax) Object.defineProperty(res, '_ax', { value: FilterEngine.analyzeX(res.x), enumerable: false });
   return res._ax;
 }
@@ -4742,7 +5116,8 @@ function onCurveEditorEvent(e) {
     if (t.tagName === 'SELECT') { const m = t.querySelector('option[value="__mixed__"]'); if (m) m.remove(); }
     if (k === 'start' || k === 'end') for (const row of sel) if (row.file) { const [a, b] = rowRange(row.file, g.curves[row.id]); syncRangeWidgets(row.id, a, b); }
     if ((k === 'start' || k === 'end') && sel.length > 1) { const m = $('curveEditor').querySelector('[data-rs-multi]'); if (m) m.parentElement.replaceWith(multiRangeControl(g, sel)); }
-    if (['use', 'color', 'line', 'lineWidth', 'marker', 'legend', 'xConv', 'xScale', 'xOffset'].includes(k)) buildCurveList();
+    if (['use', 'color', 'line', 'lineWidth', 'marker', 'legend', 'xConv', 'xScale', 'xOffset', 'xChan', 'yChan'].includes(k)) buildCurveList();
+    if (k === 'xChan' || k === 'yChan') { renderChannelBoxes(); buildCurveEditor(); }
     if (k === 'xOffset' || k === 'yOffset') { const rs = $('curveEditor').querySelector(`[data-ofs="${k}"]`); if (rs && rs._recentre) rs._recentre(); }
     if (k === 'filterType') buildCurveEditor();                                // cutoff/order enable state
     if (k === 'legend' || k === 'inLegend') rebuildCursorCurveOptions();
@@ -4778,7 +5153,7 @@ function curveEditorAction(act) {
     setStatus(`Applied ${keys.join(', ')} of "${src.legend}" to all ${rows.length} file(s) on this graph.`, 'ok');
   }
   else if (act === 'copyGraphs') { change(null, () => { for (const h of S.graphs) if (h !== g) for (const r of sel) h.curves[r.id] = Util.deepCopy(g.curves[r.id]); }); setStatus(`Copied ${sel.length} curve setting(s) to ${S.graphs.length - 1} other graph(s).`, 'ok'); }
-  else if (act === 'reset') { change(null, () => { for (const r of sel) g.curves[r.id] = Model.defaultCurve(Math.max(0, S.files.findIndex(f => f.id === r.id)), r.name); }); }
+  else if (act === 'reset') { change(null, () => { for (const r of sel) g.curves[r.id] = Model.defaultCurve(Math.max(0, S.files.findIndex(f => f.id === r.id)), r.name, g); }); }
   else if (act === 'relink') { openRelink(); return; }
   buildCurveList(); buildCurveEditor(); rebuildCursorCurveOptions(); scheduleRender();
 }
@@ -4789,7 +5164,7 @@ function setPlotMode(m) {
   for (const b of document.querySelectorAll('.seg [data-mode]')) { const on = b.dataset.mode === m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
   const host = $('plotHost'); host.classList.remove('mode-pan', 'mode-cursor', 'mode-vline', 'mode-hline'); host.classList.add('mode-' + m);
   $('guideLine').hidden = true;
-  setStatus({ pan: 'Pan/zoom mode: drag to pan, wheel to zoom, Ctrl+drag for box zoom.', cursor: 'Cursor mode: click to place cursor A, then B (snaps to the nearest data point).', vline: 'V-line mode: click to add a vertical reference line. Right-click a line to remove it.', hline: 'H-line mode: click to add a horizontal reference line. Right-click a line to remove it.' }[m]);
+  setStatus({ pan: 'Pan/zoom mode: drag to pan, wheel to zoom, Ctrl+drag for box zoom.', cursor: 'Cursor mode: click to place cursor A, then B (snaps to the nearest data point).', vline: 'V-line mode: click to add a vertical reference line; click on an existing line to remove it (Alt+click always adds).', hline: 'H-line mode: click to add a horizontal reference line; click on an existing line to remove it (Alt+click always adds).' }[m]);
 }
 /* Nearest plotted sample within the snap radius (respects "Snap to" curve). */
 function snapPoint(info, p, cssPerPt, radiusCss) {
@@ -4826,13 +5201,27 @@ function addRefLine(g, axis, value, sp) {
   if (g[key] === before) { setStatus(`A ${axis === 'v' ? 'vertical' : 'horizontal'} line at ${Util.fmtNum(value)} already exists.`); return; }
   if (g.id === S.activeGraphId) loadGraphFields();
   scheduleRender();
-  setStatus(`${axis === 'v' ? 'Vertical' : 'Horizontal'} line added at ${axis === 'v' ? 'x' : 'y'} = ${Util.fmtNum(Number(Number(value).toPrecision(6)))}${sp ? ` (snapped to ${sp.label}, row ${sp.row})` : ''}. Right-click near it to remove it; values are listed in Advanced → Reference lines.`, 'ok');
+  setStatus(`${axis === 'v' ? 'Vertical' : 'Horizontal'} line added at ${axis === 'v' ? 'x' : 'y'} = ${Util.fmtNum(Number(Number(value).toPrecision(6)))}${sp ? ` (snapped to ${sp.label}, row ${sp.row})` : ''}. Click on it again (or right-click) to remove it; values are listed in Advanced → Reference lines.`, 'ok');
 }
-function nearestRefLine(g, info, p, cssPerPt) {
-  const M = info.mappers, lim = 12 / cssPerPt; let best = null;
-  Util.parseNumberList(g.vLines).values.forEach((v, i) => { const d = Math.abs(M.tx(v) - p.x); if (d <= lim && (!best || d < best.d)) best = { axis: 'v', i, v, d }; });
-  Util.parseNumberList(g.hLines).values.forEach((v, i) => { const d = Math.abs(M.ty(v) - p.y); if (d <= lim && (!best || d < best.d)) best = { axis: 'h', i, v, d }; });
+/* In V-/H-line mode a click within this many CSS pixels of a line of that kind removes it. */
+const REF_REMOVE_PX = 6;
+function nearestRefLine(g, info, p, cssPerPt, only, px) {
+  const M = info.mappers, lim = (px || 12) / cssPerPt; let best = null;
+  if (only !== 'h') Util.parseNumberList(g.vLines).values.forEach((v, i) => { const d = Math.abs(M.tx(v) - p.x); if (d <= lim && (!best || d < best.d)) best = { axis: 'v', i, v, d }; });
+  if (only !== 'v') Util.parseNumberList(g.hLines).values.forEach((v, i) => { const d = Math.abs(M.ty(v) - p.y); if (d <= lim && (!best || d < best.d)) best = { axis: 'h', i, v, d }; });
   return best;
+}
+/* Advanced → Reference lines: one chip per line with a remove button. */
+function renderRefChips() {
+  const box = $('refChips'), g = Model.active(S); if (!box || !g) return;
+  const sig = g.id + '\u0001' + g.vLines + '\u0001' + g.hLines; if (box._sig === sig) return; box._sig = sig;
+  const chips = [];
+  for (const axis of ['v', 'h']) Util.parseNumberList(axis === 'v' ? g.vLines : g.hLines).values.forEach((v, i) => {
+    const what = `${axis === 'v' ? 'vertical line at x' : 'horizontal line at y'} = ${Util.fmtNum(v)}`;
+    chips.push(el('span', { class: 'cname', role: 'listitem', title: what }, el('span', { class: 'anm', text: (axis === 'v' ? '│ x = ' : '─ y = ') + Util.fmtNum(v) }),
+      el('button', { type: 'button', text: '✕', title: 'Remove this line', 'aria-label': 'Remove ' + what, onclick: () => { flushPendingEdits(); removeRefLine(g, { axis, i, v }); } })));
+  });
+  box.hidden = !chips.length; box.replaceChildren(...chips);
 }
 function removeRefLine(g, ref) {
   const key = ref.axis === 'v' ? 'vLines' : 'hLines';
@@ -4869,7 +5258,10 @@ function plotContextMenu(e, cv, gid) {
 function showGuide(cv, info, p, cssPerPt, noSnap) {
   const gl = $('guideLine'), mode = UI.plotMode, ax = info.layout.ax, r = cv.getBoundingClientRect();
   if (mode !== 'vline' && mode !== 'hline') { gl.hidden = true; return; }
-  const axis = mode === 'vline' ? 'v' : 'h', rv = refValueAt(info, p, cssPerPt, axis, noSnap), M = info.mappers;
+  const axis = mode === 'vline' ? 'v' : 'h', M = info.mappers;
+  const near = noSnap ? null : nearestRefLine(cv._info.g, info, p, cssPerPt, axis, REF_REMOVE_PX);
+  if (near) { gl.hidden = true; $('hoverReadout').textContent = `click: remove ${axis === 'v' ? '│ x' : '─ y'} = ${Util.fmtNum(near.v, 6)}  (Alt+click adds a line instead)`; return; }
+  const rv = refValueAt(info, p, cssPerPt, axis, noSnap);
   gl.hidden = false; gl.className = 'guide ' + axis;
   if (axis === 'v') { const x = r.left + M.tx(rv.value) * cssPerPt; Object.assign(gl.style, { left: x + 'px', top: (r.top + ax.t * cssPerPt) + 'px', height: (ax.h * cssPerPt) + 'px', width: '0' }); }
   else { const y = r.top + M.ty(rv.value) * cssPerPt; Object.assign(gl.style, { top: y + 'px', left: (r.left + ax.l * cssPerPt) + 'px', width: (ax.w * cssPerPt) + 'px', height: '0' }); }
@@ -4919,6 +5311,7 @@ function selectedGraphs() {
 }
 function targetsText(gs) { return gs.length === 1 ? `"${gs[0].name}"` : `${gs.length} selected graphs`; }
 function updateStyleTargets() {
+  updateRecolorButton();
   const b = $('styleTargets'); if (!b) return;
   const gs = selectedGraphs();
   b.textContent = gs.length > 1 ? `Reset, paste and import apply to the ${gs.length} selected graphs. Copy and export use the active graph ("${Model.active(S).name}").` : 'Ctrl/Shift-click graphs in the Graphs list to reset, paste or import a style on several at once.';
@@ -4953,7 +5346,7 @@ async function importProfileFile(file) {
   let prof;
   try { prof = Profile.parse(await file.text()); } catch (e) { Modal.open('Cannot import style', `"${file.name}": ${friendly(e)}`); return; }
   const gs = selectedGraphs();
-  const body = el('div', null, el('p', { text: `Style "${prof.name}"${prof.savedAt ? ' (saved ' + new Date(prof.savedAt).toLocaleString() + ')' : ''}: ${Object.keys(prof.graph).length} graph setting(s), ${prof.curve ? 'curve line settings' : 'no curve settings'}, ${prof.prefs ? 'palette & export settings' : 'no palette or export settings'}.` }),
+  const body = el('div', null, el('p', { text: `Style "${prof.name}"${prof.savedAt ? ' (saved ' + new Date(prof.savedAt).toLocaleString() + ')' : ''}: ${Object.keys(prof.graph).length} graph setting(s), ${prof.curve ? 'curve line settings' : 'no curve settings'}, ${prof.graph.palette ? 'curve palette, ' : ''}${prof.prefs ? 'export settings' : 'no export settings'}.` }),
     prof.problems.length ? el('ul', null, prof.problems.slice(0, 20).map(p => el('li', { class: 'dim', text: p }))) : null,
     el('p', { text: `It will be applied to ${targetsText(gs)}.` + (gs.length === 1 ? ' (Ctrl/Shift-click in the Graphs list to select several.)' : '') }));
   const ok = await Modal.open('Import style', body, [{ label: 'Cancel', value: false }, { label: 'Apply', value: true, cls: 'primary' }], { width: '560px' });
@@ -4984,7 +5377,8 @@ function pickerRows(cur) {
   const activeName = Palette.id === 'custom' ? 'Custom palette' : (PALETTES.find(p => p.id === Palette.id) || PALETTES[0]).name;
   const rows = [row('Active: ' + activeName, Palette.active, true)];
   for (const p of PALETTES) if (p.id !== Palette.id) rows.push(row(p.name, p.colors));
-  if (Palette.id !== 'custom' && S.prefs.customPalette && S.prefs.customPalette.join() !== MATLAB_COLORS.join()) rows.push(row('Custom palette', S.prefs.customPalette));
+  const ag = Model.active(S), cp = ag && ag.customPalette;
+  if (Palette.id !== 'custom' && cp && cp.join() !== MATLAB_COLORS.join()) rows.push(row('Custom palette', cp));
   rows.push(row('Neutrals (text, axes, backgrounds)', NEUTRAL_SHADES));
   return rows;
 }
@@ -4997,6 +5391,14 @@ function placeColorPopup(pop, btn) {
   pop.style.left = Math.max(6, x) + 'px'; pop.style.top = y + 'px';
   UI.cpopOutside = e => { if (!pop.contains(e.target) && e.target !== btn) closeColorPicker(); };
   document.addEventListener('mousedown', UI.cpopOutside, true);
+  // Tab / Shift+Tab stay inside the popup
+  pop.addEventListener('keydown', e => {
+    if (e.key !== 'Tab') return;
+    const f = [...pop.querySelectorAll('button,input,select,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
+    if (!f.length) return;
+    const i = f.indexOf(document.activeElement), j = e.shiftKey ? (i <= 0 ? f.length - 1 : i - 1) : (i < 0 || i === f.length - 1 ? 0 : i + 1);
+    e.preventDefault(); f[j].focus();
+  });
 }
 /* Full-spectrum HSV selector: saturation/brightness square plus hue strip,
    pointer and keyboard driven.  onChange(hex, source) fires on every change. */
@@ -5108,28 +5510,41 @@ function renderPaletteEditor() {
   $('paletteEdit').replaceChildren(...Palette.active.map((c, i) => makeColorButton(c, { dataset: { pi: String(i), tip: `Palette colour ${i + 1} (file ${i + 1}, ${i + 1 + Palette.active.length}, …)` } })));
   $('paletteNote').textContent = `${Palette.active.length} colours; file ${Palette.active.length + 1} reuses colour 1.`;
 }
+/* The Advanced palette shows the active graph's palette. */
+function syncPalette() {
+  Palette.set(Model.active(S) || S.prefs); renderPaletteEditor();
+}
+function updateRecolorButton() {
+  const gs = selectedGraphs(), b = $('btnRecolorGraph');
+  if (b) { b.textContent = gs.length > 1 ? `Recolour ${gs.length} selected graphs` : 'Recolour this graph'; b.title = `Give every curve on ${gs.length > 1 ? 'the selected graphs' : 'this graph'} the palette colour for its file order (replaces colours picked in Curves)`; }
+}
+/* Palette changes apply to the selected graphs only (the active graph, or the
+   Ctrl/Shift-click selection).  Curves still on their default colour follow
+   the new palette; colours picked in Curves are kept. */
 function setPalette(id, customColors) {
-  const old = Palette.active.slice();
+  const gs = selectedGraphs(), act = Model.active(S); if (!gs.length) return;
+  const custom = customColors || (id === 'custom' ? (act.customPalette || MATLAB_COLORS).slice() : null);
   let n = 0;
-  change(null, () => {
-    S.prefs.palette = id;
-    if (customColors) S.prefs.customPalette = customColors.map(c => String(c).toUpperCase());
-    Palette.set(S.prefs);
-    n = Model.recolorDefaults(S, S.graphs, old, Palette.active, false);
-  });
-  renderPaletteEditor(); buildCurvesUI(); rebuildCursorCurveOptions(); scheduleRender();
-  setStatus(`Palette: ${id === 'custom' ? 'Custom' : PALETTES.find(p => p.id === id).name}. ${n} curve colour(s) updated; customised colours kept.`, 'ok');
+  change(null, () => { for (const g of gs) n += Model.setGraphPalette(S, g, id, custom, false); });
+  syncPalette(); buildCurvesUI(); rebuildCursorCurveOptions(); scheduleRender();
+  setStatus(`Palette of ${targetsText(gs)}: ${Palette.nameOf(id)}. ${n} curve colour(s) updated; colours picked in Curves kept.`, 'ok');
 }
-/* Every curve on the given graphs gets the active palette colour for its file
-   order (hidden curves included).  Markers and all other settings are kept. */
+/* The given graphs take the active graph's palette and every curve on them gets
+   its palette colour by file order (hidden curves included), replacing colours
+   picked in Curves.  Markers and all other settings are kept. */
 function recolor(graphs) {
-  const pal = Palette.active, rows = Model.curveRows(S), where = graphs.length === 1 ? 'this graph' : `all ${graphs.length} graphs`;
-  const needed = graphs.some(g => rows.some((r, i) => g.curves[r.id] && g.curves[r.id].color !== pal[i % pal.length]));
-  if (!needed) { setStatus(`Every curve on ${where} already uses the active palette colours.`, 'ok'); return; }
+  const pal = Palette.active, id = Palette.id, custom = id === 'custom' ? pal.slice() : null, rows = Model.curveRows(S);
+  const where = graphs.length === 1 ? `"${graphs[0].name}"` : graphs.length === S.graphs.length ? `all ${graphs.length} graphs` : `${graphs.length} selected graphs`;
+  const needed = graphs.some(g => g.palette !== id || (id === 'custom' && String(g.customPalette) !== String(pal)) || rows.some((r, i) => g.curves[r.id] && g.curves[r.id].color !== pal[i % pal.length]));
+  if (!needed) { setStatus(`Every curve on ${where} already uses the ${Palette.nameOf(id)} colours.`, 'ok'); return; }
   let n = 0;
-  change(null, () => { n = Model.recolorDefaults(S, graphs, pal, pal, true); });
-  buildCurvesUI(); scheduleRender(); setStatus(`${n} curve colour(s) on ${where} set from the active palette.`, 'ok');
+  change(null, () => { for (const g of graphs) n += Model.setGraphPalette(S, g, id, custom, true); });
+  syncPalette(); buildCurvesUI(); rebuildCursorCurveOptions(); scheduleRender(); setStatus(`${where}: ${Palette.nameOf(id)} palette, ${n} curve colour(s) reset in palette order.`, 'ok');
 }
+
+/* Automation/debug handle (local only). */
+window.CSVPlotStudio = { S, UI, Model, Project, Renderer, Pipeline, FilterEngine, AxisCalc, Bin, Util, cache, addFiles, selectGraph, setView, resetView, exportPngBlob, exportSvgString, buildBatchZip, processedCsv, saveProjectObject: () => Project.serialize(S), openProjectFile, refreshAll, renderNow, runTests: () => TestRunner.run(), cursorText };
+document.addEventListener('DOMContentLoaded', init);
 
 /* ==========================================================================
    Section 4: built-in self tests.  Every test builds its own isolated state;
@@ -5674,7 +6089,7 @@ T('Profiles', 'applying a profile recolours default colours to its palette, keep
   A.eq(g1.curves[fa.id].color, MATLAB_COLORS[0]); g1.curves[fb.id].color = '#123456';                    // picked by hand
   const prof = Profile.parse(JSON.stringify({ schema: Profile.schema, version: 1, name: 'P', graph: { fontSize: 20 }, curve: { lineWidth: 3 }, prefs: { palette: 'okabeIto', dpi: 300 } }));
   const n = Profile.apply(st, [g1], prof), ok = PALETTES.find(p => p.id === 'okabeIto').colors;
-  A.eq(st.prefs.palette, 'okabeIto'); A.eq(st.prefs.dpi, 300); A.eq(g1.fontSize, 20); A.eq(g1.curves[fa.id].lineWidth, 3);
+  A.eq(g1.palette, 'okabeIto', 'old profile palette (in prefs) goes to the graph'); A.eq(g2.palette, 'matlab'); A.eq(st.prefs.dpi, 300); A.eq(g1.fontSize, 20); A.eq(g1.curves[fa.id].lineWidth, 3);
   A.eq(g1.curves[fa.id].color, ok[0], 'default colour follows the palette'); A.eq(g1.curves[st.files[2].id].color, ok[2]);
   A.eq(g1.curves[fb.id].color, '#123456', 'picked colour kept'); A.eq(n, 2);
   A.eq(g2.curves[fa.id].color, MATLAB_COLORS[0], 'graphs not targeted are untouched'); A.eq(g2.fontSize, 14);
@@ -5688,20 +6103,34 @@ T('Palettes', 'built-in palettes and neutral shades are valid #RRGGBB', () => {
   A.ok(NEUTRAL_SHADES.includes('#000000') && NEUTRAL_SHADES.includes('#FFFFFF') && NEUTRAL_SHADES.includes('#262626'));
   A.ok(validateField(PREF_SPECS.find(f => f.k === 'customPalette'), ['#00ff00', '#123456']).ok); A.ok(!validateField(PREF_SPECS.find(f => f.k === 'customPalette'), ['red']).ok); A.ok(!validateField(PREF_SPECS.find(f => f.k === 'customPalette'), []).ok);
 });
-T('Palettes', 'active palette sets default curve colours; recolour keeps user colours', () => {
-  const saved = { id: Palette.id, active: Palette.active };
-  try {
-    Palette.set({ palette: 'okabeIto' });
-    const st = tState(STD); const g = st.graphs[0];
-    A.eq(g.curves[st.files[0].id].color, '#E69F00'); A.eq(g.curves[st.files[2].id].color, '#009E73');
-    g.curves[st.files[1].id].color = '#123456';                      // user-chosen colour
-    const old = Palette.active; Palette.set({ palette: 'custom', customPalette: ['#111111', '#222222'] });
-    const n = Model.recolorDefaults(st, st.graphs, old, Palette.active, false);
-    A.eq(n, 2); A.eq(g.curves[st.files[0].id].color, '#111111'); A.eq(g.curves[st.files[1].id].color, '#123456', 'custom kept'); A.eq(g.curves[st.files[2].id].color, '#111111', 'cycles');
-    Model.recolorDefaults(st, st.graphs, Palette.active, Palette.active, true); A.eq(g.curves[st.files[1].id].color, '#222222', 'forced');
-    const pr = Project.parse(JSON.stringify(Object.assign(Project.serialize(st), { prefs: { palette: 'custom', customPalette: ['#ABCDEF'] } })));
-    A.eq(pr.prefs.customPalette[0], '#ABCDEF');
-  } finally { Palette.id = saved.id; Palette.active = saved.active; }
+T('Palettes', 'each graph has its own palette; changing one keeps picked colours and leaves other graphs alone', () => {
+  const st = tState(STD), g1 = st.graphs[0], g2 = Model.addGraph(st), ids = st.files.map(f => f.id), ok = PALETTES.find(p => p.id === 'okabeIto').colors;
+  A.eq(g2.palette, 'matlab', 'new graph takes the active graph palette');
+  Model.setGraphPalette(st, g2, 'tableau10', null, false);
+  const g3 = Model.addGraph(st); A.eq(g3.palette, 'tableau10', 'new graph inherits the active graph palette'); A.eq(g3.curves[ids[0]].color, PALETTES[2].colors[0]);
+  g1.curves[ids[1]].color = '#123456';                                            // picked in Curves
+  const n = Model.setGraphPalette(st, g1, 'okabeIto', null, false);
+  A.eq(n, 2); A.eq(g1.curves[ids[0]].color, ok[0]); A.eq(g1.curves[ids[1]].color, '#123456', 'picked colour kept'); A.eq(g1.curves[ids[2]].color, ok[2]);
+  A.ok(ids.every((id, i) => g2.curves[id].color === PALETTES[2].colors[i]), 'other graph untouched');
+  Model.setGraphPalette(st, g2, 'okabeIto', null, false);                          // same palette on another graph: g1 unaffected
+  A.eq(g1.curves[ids[1]].color, '#123456'); A.eq(g2.curves[ids[1]].color, ok[1]);
+  Model.setGraphPalette(st, g1, 'custom', ['#111111', '#222222'], false);
+  A.eq(g1.curves[ids[0]].color, '#111111'); A.eq(g1.curves[ids[2]].color, '#111111', 'cycles'); A.eq(g1.curves[ids[1]].color, '#123456');
+  Model.setGraphPalette(st, g1, 'custom', null, true); A.eq(g1.curves[ids[1]].color, '#222222', 'recolour resets picked colours');
+  A.eq(g2.palette, 'okabeIto'); A.eq(g2.curves[ids[0]].color, ok[0]);
+  const pr = Project.parse(JSON.stringify(Project.serialize(st)));
+  A.eq(pr.graphs[0].palette, 'custom'); A.eq(pr.graphs[0].customPalette.join(), '#111111,#222222'); A.eq(pr.graphs[1].palette, 'okabeIto', 'palette saved per graph');
+});
+T('Palettes', 'projects saved with one global palette: each graph gets the palette its colours match', () => {
+  const st = tState(STD), g1 = st.graphs[0], g2 = Model.addGraph(st), g3 = Model.addGraph(st), ids = st.files.map(f => f.id);
+  Model.setGraphPalette(st, g2, 'dark2', null, true); g2.curves[ids[2]].color = MATLAB_COLORS[2];
+  ids.forEach(id => { g3.curves[id].color = '#ABCDEF'; });
+  const raw = Project.serialize(st); for (const g of raw.graphs) { delete g.palette; delete g.customPalette; }
+  raw.prefs.palette = 'matlab';
+  const pr = Project.parse(JSON.stringify(raw));
+  A.eq(pr.graphs[0].palette, 'matlab'); A.eq(pr.graphs[1].palette, 'dark2', 'best match by file order'); A.eq(pr.graphs[2].palette, 'matlab', 'no match: project palette');
+  A.eq(pr.graphs[1].customPalette.join(), MATLAB_COLORS.join());
+  const sc = Project.normalizeStyle({ graph: { fontSize: 10 }, curves: {} }, new Set()); A.ok(!('palette' in sc.graph), 'old copied style has no palette');
 });
 T('Palettes', 'forced recolour: only the given graphs, every curve, markers untouched', () => {
   const st = tState(STD), g1 = st.graphs[0], g2 = Model.addGraph(st), ids = st.files.map(f => f.id);
@@ -5748,8 +6177,15 @@ T('Plot', 'block-index M4 (fast path) gives exactly the plain M4 points', () => 
   for (let k = 0; k < 500; k++) {
     const s = Math.floor(rnd() * (n - 1)), e = Math.min(n - 1, s + Math.floor(rnd() * (rnd() < 0.5 ? 200 : 50000)));
     let mn = s, mx = s; for (let i = s + 1; i <= e; i++) { if (y[i] < y[mn]) mn = i; if (y[i] > y[mx]) mx = i; }
-    A.eq(Decimator.rangeArg(y, blk, s, e, false), mn, `argmin ${s}–${e}`); A.eq(Decimator.rangeArg(y, blk, s, e, true), mx, `argmax ${s}–${e}`);
+    Decimator.rangeMinMax(y, blk, s, e); A.eq(Decimator._mn, mn, `argmin ${s}–${e}`); A.eq(Decimator._mx, mx, `argmax ${s}–${e}`);
   }
+  // log axes: the fast path gives the plain M4 points of the drawable samples
+  const yp = Float64Array.from(y, v => v + 2000), resp = { y: yp }, X0 = 0.5, X1 = x[n - 1], Y0 = 1000, Y1 = 4000;
+  const lx = v => v > 0 ? 50 + (Math.log10(v) - Math.log10(X0)) * 900 / (Math.log10(X1) - Math.log10(X0)) : NaN, ly = v => v > 0 ? 420 - (Math.log10(v) - 3) * 400 / Math.log10(4) : NaN, lin = v => 50 + (v - X0) * 0.2;
+  const first = Decimator.lowerBound(x, Number.MIN_VALUE, 0, n);
+  A.ok(same(Decimator.m4Screen(x, yp, first, n - 1, lx, ly, 1800).pts, Decimator.build(x, yp, 0, n - 1, true, lx, ly, 1800, 15000, resp).pts), 'log X and log Y');
+  A.ok(same(Decimator.m4Screen(x, yp, 0, n - 1, lin, ly, 1800).pts, Decimator.build(x, yp, 0, n - 1, true, lin, ly, 1800, 15000, resp).pts), 'log Y');
+  A.ok(Decimator.build(x, yp, 0, n - 1, true, lx, ly, 1800, 15000, resp).pts.length > 4 * 1800, 'log X starting at X = 0 keeps the whole curve');
 });
 T('Legend', "'best' location does not depend on export resolution", () => {
   const dense = 'x,y\n' + Array.from({ length: 60000 }, (_, i) => { const x = i / 6000; return x + ',' + (x < 5 ? 9.5 + 0.4 * Math.sin(i) : 0.5 + 0.4 * Math.sin(i)); }).join('\n') + '\n';
@@ -5798,6 +6234,87 @@ T('Curves', 'windowed cursor snapping equals a full scan', () => {
   const saved = UI.cursorSnap; UI.cursorSnap = '';
   try { for (let k = 0; k < 200; k++) { const p = { x: 30 + k * 2.1, y: 60 + (k * 37) % 180 }; const a = snapPoint(mk(true), p, 1), b = snapPoint(mk(false), p, 1); A.eq(a ? a.idx : null, b ? b.idx : null, 'point ' + k); } }
   finally { UI.cursorSnap = saved; }
+});
+
+
+/* ---- performance-work regressions ---- */
+T('CSV', 'fast decimal path gives exactly Number(s)', () => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const cells = ['0', '-0', '0.1', '0.3', '1e5', '2.5E-3', '123456789012345', '1234567890123456', '0.000000000000000000001', '9007199254740993', '.5', '-.25', '5.', '+3'];
+  for (let i = 0; i < 3000; i++) { const d = Math.floor(rnd() * 16) + 1; let m = ''; for (let k = 0; k < d; k++) m += Math.floor(rnd() * 10); const f = Math.floor(rnd() * (d + 1)); cells.push((rnd() < 0.3 ? '-' : '') + (f ? m.slice(0, d - f) + '.' + m.slice(d - f) : m)); }
+  const r = parseCsvText('v\n' + cells.join('\n') + '\n');
+  cells.forEach((c, i) => A.ok(Object.is(r.cols[0][i], Number(c)), `"${c}": ${r.cols[0][i]} vs ${Number(c)}`));
+});
+T('CSV', 'sep= and # preamble, BOM, timestamps, hex as text', () => {
+  let r = parseCsvText('﻿sep=;\n# exported by logger\nt;v\n0;1\n1;2\n');
+  A.eq(r.headers.join('|'), 't|v'); A.eq(r.delimiter, ';'); A.eq(r.n, 2);
+  r = parseCsvText('time,v\n2024-05-01T12:00:00Z,1\n2024-05-01T12:00:01.5Z,2\n2024-05-01T14:00:03+02:00,3\n');
+  A.arr(Array.from(r.cols[0]), [0, 1.5, 3], 1e-9, 'ISO');
+  r = parseCsvText('clock,v\n23:59:59,1\n00:00:01,2\n');
+  A.arr(Array.from(r.cols[0]), [0, 2], 1e-9, 'midnight wrap');
+  r = parseCsvText('a,b\n0x1F,1\n2,2\n'); A.ok(isNaN(r.cols[0][0]), 'hex is text'); A.eq(r.cols[0][1], 2);
+});
+T('CSV', 'UTF-16 files are decoded', async () => {
+  const text = 'x,y\n1,2\n3,4\n', le = new Uint8Array(2 + text.length * 2), be = new Uint8Array(le.length);
+  le[0] = 0xFF; le[1] = 0xFE; be[0] = 0xFE; be[1] = 0xFF;
+  for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); le[2 + 2 * i] = c; be[3 + 2 * i] = c; }
+  for (const b of [le, be]) { const r = await readCsvFileCore(new Blob([b]), {}, null, null); A.eq(r.headers.join('|'), 'x|y'); A.arr(Array.from(r.cols[1]), [2, 4], 0); }
+});
+T('CSV', 'background parser runs on its own (no outside references)', async () => {
+  const w = new Worker(workerUrl());
+  try {
+    const r = await new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('worker timed out')), 5000);
+      w.onmessage = ev => { if (ev.data.type === 'done') { clearTimeout(t); res(ev.data.result); } else if (ev.data.type === 'error') { clearTimeout(t); rej(new Error(ev.data.message)); } };
+      w.onerror = e => { clearTimeout(t); rej(new Error(e.message || 'worker error')); };
+      w.postMessage({ file: new Blob(['sep=;\nt;v\n2024-01-01T00:00:00Z;0,5\n2024-01-01T00:00:02Z;1\n']), opts: { detectUnits: true, delimiter: 'auto' } });
+    });
+    A.arr(Array.from(r.cols[0]), [0, 2], 1e-9, 'time'); A.arr(Array.from(r.cols[1]), [0.5, 1], 0, 'decimal comma');
+  } finally { w.terminate(); }
+});
+T('CSV', 'single-column file gets a Row column to plot against', () => {
+  const st = Model.createState(); Model.addGraph(st); const f = tFile(st, 'S.csv', 'v\n5\n6\n7\n');
+  A.eq(f.headers.join('|'), 'Row|v'); A.arr(Array.from(f.cols[0]), [1, 2, 3], 0);
+  const g = st.graphs[0]; g.x = 'Row'; g.y = 'v'; A.arr(Array.from(Pipeline.compute(f, g, g.curves[f.id]).x), [1, 2, 3], 0);
+  const f2 = tFile(st, 'T.csv', 'a,b\n1,2\n'); A.eq(f2.headers.join('|'), 'a|b', 'two numeric columns: no Row');
+});
+T('Curves', 'a curve can read its own X / Y channel', () => {
+  const st = tState([['A.csv', 'x,p,q\n0,1,5\n1,2,6\n'], ['B.csv', 'x,p\n0,7\n1,8\n']]); const g = st.graphs[0], [fa, fb] = st.files; g.x = 'x'; g.y = 'p';
+  const ca = g.curves[fa.id], k0 = Pipeline.contentKey(fa, g, ca);
+  ca.yChan = 'q'; A.ok(Pipeline.contentKey(fa, g, ca) !== k0, 'key changes');
+  A.arr(Array.from(Pipeline.compute(fa, g, ca).y), [5, 6], 0, 'own Y'); A.arr(Array.from(Pipeline.compute(fb, g, g.curves[fb.id]).y), [7, 8], 0, 'others unchanged');
+  g.curves[fb.id].yChan = 'q'; const r = Pipeline.compute(fb, g, g.curves[fb.id]); A.ok(!r.ok && r.missing, 'missing own channel is skipped, no fallback');
+  Model.swapAxes(g); A.eq(ca.xChan, 'q'); A.eq(ca.yChan, '');
+  const back = Project.parse(JSON.stringify(Project.serialize(st))); A.eq(back.graphs[0].curves[Object.keys(back.graphs[0].curves)[0]].xChan, 'q', 'saved in projects');
+});
+T('Curves', 'offsets after the filter equal offsets before it; filter shared across offsets', () => {
+  const rows = []; for (let i = 0; i < 400; i++) rows.push([i * 0.01, Math.sin(i / 9) + 0.3 * Math.sin(i * 1.7)].join(','));
+  const st = tState([['A.csv', 'x,y\n' + rows.join('\n') + '\n']]); const g = st.graphs[0], f = st.files[0], c = g.curves[f.id]; g.x = 'x'; g.y = 'y';
+  for (const ft of ['auto', 'butter', 'legacy']) {
+    Object.assign(c, { filter: true, filterType: ft, cutoff: 5, xOffset: 0, yOffset: 0 });
+    const base = Pipeline.compute(f, g, c); Object.assign(c, { xOffset: 2.5, yOffset: -40 });
+    const sh = Pipeline.compute(f, g, c);
+    // reference: offsets applied to the raw data before filtering
+    const f2 = Object.assign({}, f, { cols: [f.cols[0].map(v => v + 2.5), f.cols[1].map(v => v - 40)] }), c2 = Object.assign({}, c, { xOffset: 0, yOffset: 0 });
+    const ref = Pipeline.computeBase(f2, g, c2);
+    A.arr(Array.from(sh.y), Array.from(ref.y), 1e-9, ft + ' y'); A.arr(Array.from(sh.x), Array.from(base.x).map(v => v + 2.5), 1e-12, ft + ' x');
+    A.near(sh.stats.ymin, base.stats.ymin - 40, 1e-12, ft + ' stats');
+  }
+  const cc = new CurveCache(); c.yOffset = 1; const r1 = cc.get(f, g, c); c.yOffset = 2; const r2 = cc.get(f, g, c);
+  A.ok(r1._base && r1._base === r2._base, 'filtered base reused when only the offset changes');
+});
+T('UI', 'rebuilding the plot area drops old canvases and interactions', () => {
+  if (!$('plotHost')) return 'skipped (no plot area)';
+  buildPlotHost(); const n = UI.interactions.size; buildPlotHost(); buildPlotHost();
+  A.ok(UI.interactions.size <= Math.max(1, n), `interactions ${UI.interactions.size} after rebuilds (was ${n})`);
+  buildPlotHost(); scheduleRender();
+});
+
+T('Spectrum', 'bin 0 is exactly 0 so log axes ignore it', () => {
+  const rows = []; for (let i = 0; i < 512; i++) rows.push(`${i * 0.01},${3 + 0.2 * i * 0.01 + Math.sin(2 * Math.PI * 5 * i * 0.01)}`);
+  const st = tState([['A.csv', 'x,y\n' + rows.join('\n') + '\n']]); const g = st.graphs[0], f = st.files[0]; g.x = 'x'; g.y = 'y'; g.domain = 'fft';
+  const r = Pipeline.compute(f, g, g.curves[f.id]); A.ok(r.ok && r.spectrum, 'spectrum'); A.eq(r.y[0], 0);
+  A.ok(r.stats.yminPos > 1e-8, 'smallest positive amplitude ' + r.stats.yminPos);
 });
 
 </script>

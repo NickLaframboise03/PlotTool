@@ -16,12 +16,12 @@ An offline tool for comparing CSV data logs, such as simulation or test runs, an
 
 - **Compare many runs:** every loaded file is plotted on every graph, with its own legend name, colour, line and marker.
 - **Many graphs per project:** create, duplicate, reorder and delete graphs in the left rail, and view one at a time or all as tiles.
-- **Mixed file formats:** comma, semicolon or tab delimiters, optional units row, and decimal commas. If formats name the same signal differently (`Speed` vs `vCar`), add the other name as an **alt channel** (**+ X alt** / **+ Y alt**) and both plot together.
-- **Per-curve processing:** trim start/end rows, convert units, scale, offset (typed, then fine-tuned with a slider spanning 25% of the signal), and apply a low-pass filter (automatic noise removal or zero-phase Butterworth). Switch **Show → Spectrum (FFT)** in the Curves tab to see frequency content.
+- **Mixed file formats:** `.csv`, `.tsv`, `.txt` or `.dat`; comma, semicolon or tab delimiters; an optional units row; decimal commas; `#` comment lines and Excel's `sep=;` line at the top; UTF-8 or UTF-16. ISO 8601 date-times and times of day are read as seconds from the first row, and a file with a single column gets a **Row** column to plot it against. If formats name the same signal differently (`Speed` vs `vCar`), add the other name as an **alt channel** (**+ X alt** / **+ Y alt**) and both plot together.
+- **Per-curve processing:** trim start/end rows, convert units, scale, offset (typed, then fine-tuned with a slider spanning 25% of the signal), apply a low-pass filter (automatic noise removal or zero-phase Butterworth), or read X or Y from a different column for just that curve (**Channel** in the curve editor). Switch **Show → Spectrum (FFT)** in the Curves tab to see frequency content.
 - **Axes:** auto, tight or manual limits, log scales, tick steps, and a ⇅ button that swaps X and Y along with all their settings.
 - **Measuring:** cursors A/B give ΔX, ΔY and slope, and you can add vertical or horizontal reference lines.
-- **Styles:** fonts, figure size, grid, ticks, legend and colour palettes. Copy and paste a style between graphs, or save it as a style file to reuse. Ctrl- or Shift-click graphs to restyle several at once.
-- **Export:** PNG at any DPI, vector SVG, copy PNG to the clipboard, the processed data as CSV, or **Export All** graphs in one ZIP.
+- **Styles:** fonts, figure size, grid, ticks, legend and colour palettes (each graph keeps its own palette). Copy and paste a style between graphs, or save it as a style file to reuse. Ctrl- or Shift-click graphs to restyle several at once.
+- **Export:** PNG at any DPI, vector SVG, copy PNG to the clipboard, the processed data as CSV, or **Export All** graphs in one ZIP. Exports are decimated by default (visually the same, far smaller and faster); turn off **Decimate exports** in the Advanced tab for every data point, and the tool asks before a very large full-resolution export.
 
 ## The screen
 
@@ -33,12 +33,14 @@ An offline tool for comparing CSV data logs, such as simulation or test runs, an
 | **Curves tab** | Per-file settings: visibility, name, colour, line, rows, units, scale, offset, filter, FFT. |
 | **Advanced tab** | Light or dark interface theme, reference lines, palettes, cursors, X-zoom sync across graphs, export DPI, CSV parsing options, session restore. |
 | **Messages button** (top right, next to Compare) | Warnings, such as a file missing a channel, plus the activity log. |
+| **◧ Files / ◨ Properties** (toolbar) | Hide or show the left rail or the properties pane to give the plot more room (Ctrl+Alt+1 / Ctrl+Alt+2). |
 
 ## Mouse and keyboard
 
 - **Wheel** zooms (Shift for X only, Alt for Y only), **drag** pans, **Ctrl+drag** box-zooms, **double-click** resets the view.
 - **Ctrl+Z / Ctrl+Y** undo and redo, **Ctrl+O** loads CSVs, **Ctrl+S** saves the project.
-- Right-click near a reference line to remove it.
+- In **V-line** / **H-line** mode, click on an existing line to remove it (Alt+click always adds). Right-click also offers removal, and Advanced → Reference lines lists every line with a ✕.
+- **←/→** switch between the property tabs when a tab has focus.
 
 ## Projects and data
 
@@ -48,4 +50,4 @@ An offline tool for comparing CSV data logs, such as simulation or test runs, an
 ## Good to know
 
 - **Help** (top right) explains filters, FFT, limit modes and all shortcuts. **Self Tests** checks the maths, and **Compare** overlays a MATLAB-exported PNG on the tool's own render.
-- Date/time text columns are read as empty, decimal commas need `;` or tab delimiters, and all data must fit in browser memory.
+- Date formats other than ISO 8601 and time of day are read as empty, decimal commas need `;` or tab delimiters, and all data must fit in browser memory.

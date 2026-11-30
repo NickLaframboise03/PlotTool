@@ -16,7 +16,7 @@
    "#A2142F"
   ],
   "dpi": 150,
-  "decimateExport": false,
+  "decimateExport": true,
   "previewMode": "fit",
   "viewMode": "single",
   "gridCols": 2,
@@ -250,7 +250,17 @@
      "lineWidth": 2
     }
    },
-   "order": []
+   "order": [],
+   "palette": "matlab",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Lateral accel (raw) · engineering notebook",
@@ -433,7 +443,17 @@
      "lineWidth": 1
     }
    },
-   "order": []
+   "order": [],
+   "palette": "dark2",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Lateral accel (filtered) · grey panel",
@@ -616,7 +636,17 @@
      "lineWidth": 2
     }
    },
-   "order": []
+   "order": [],
+   "palette": "set1",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "g-g diagram · filled markers",
@@ -799,7 +829,17 @@
      "lineWidth": 2
     }
    },
-   "order": []
+   "order": [],
+   "palette": "viridis",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Steering angle · wide strip chart",
@@ -982,7 +1022,17 @@
      "lineWidth": 2
     }
    },
-   "order": []
+   "order": [],
+   "palette": "tableau10",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Vertical accel spectrum · oscilloscope",
@@ -1165,7 +1215,17 @@
      "lineWidth": 2
     }
    },
-   "order": []
+   "order": [],
+   "palette": "matlab",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Battery temperature · minimal",
@@ -1346,7 +1406,17 @@
      "lineWidth": 2
     }
    },
-   "order": []
+   "order": [],
+   "palette": "okabeIto",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Suspension transmissibility · black & white print",
@@ -1525,7 +1595,17 @@
      "lineWidth": 2
     }
    },
-   "order": []
+   "order": [],
+   "palette": "matlab",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Style: presentation (dark)",
@@ -1708,7 +1788,17 @@
      "lineWidth": 2.5
     }
    },
-   "order": []
+   "order": [],
+   "palette": "tableau10",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Style: journal (greyscale)",
@@ -1891,7 +1981,17 @@
      "lineWidth": 1
     }
    },
-   "order": []
+   "order": [],
+   "palette": "grey",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   },
   {
    "name": "Style: report (colour-blind safe)",
@@ -2074,7 +2174,17 @@
      "lineWidth": 1.8
     }
    },
-   "order": []
+   "order": [],
+   "palette": "okabeIto",
+   "customPalette": [
+    "#0072BD",
+    "#D95319",
+    "#EDB120",
+    "#7E2F8E",
+    "#77AC30",
+    "#4DBEEE",
+    "#A2142F"
+   ]
   }
  ],
  "styleClipboard": null
