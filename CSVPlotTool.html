@@ -156,6 +156,13 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .dbody th,.dbody td{border:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
 .dbody th{background:var(--pane2)}
 .dbody h4{margin:10px 0 4px;font-size:12px}
+.relink .rl-acts{display:grid;grid-template-columns:max-content 1fr;gap:6px 10px;align-items:center;margin:8px 0 12px;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--pane2)}
+.relink .rl-acts button{min-width:150px}
+.relink .rl-list{display:flex;flex-direction:column;gap:2px;max-height:45vh;overflow:auto}
+.relink .rl-row{display:flex;gap:6px;align-items:center;padding:4px 6px;border-radius:3px;background:var(--pane3)}
+.relink .rl-name{flex:1;min-width:0;display:flex;flex-direction:column}
+.relink .rl-name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.relink details{margin-top:10px}
 .dbody code{font-family:var(--mono);background:var(--input);padding:0 3px}
 .pass{color:var(--ok);font-weight:600}.fail{color:var(--err);font-weight:600}
 .msg{padding:3px 6px;border-bottom:1px solid var(--line);display:flex;gap:6px}
@@ -311,7 +318,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
   <div class="tgroup">
     <button id="btnSaveProj" title="Save graph and curve settings as a project file (Ctrl+S): choose the folder and name in a Save dialog. CSV data is not embedded.">Save Project…</button>
     <button id="btnOpenProj" title="Open a saved project; settings are matched to CSVs by name, size and header signature">Open Project</button>
-    <button id="btnRelink" title="Link project settings to loaded CSV files">Relink Files</button>
+    <button id="btnRelink" title="Bring back the project's missing CSV files: reconnect them where they were last opened, or choose their folder">Relink Files</button>
   </div>
   <div class="tgroup">
     <button id="btnPng" title="Export the active graph as PNG at the DPI set in Advanced">Export PNG</button>
@@ -334,9 +341,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
     <button id="btnTests" title="Run the built-in self tests">Self Tests</button>
     <button id="btnHelp" title="Processing order, style preset, filter details and shortcuts">Help</button>
   </div>
-  <input id="fileInput" type="file" multiple accept=".csv,.tsv,.txt,.dat,text/csv" hidden>
   <input id="projectInput" type="file" accept=".json,application/json" hidden>
-  <input id="relinkInput" type="file" accept=".csv,.tsv,.txt,.dat,text/csv" hidden>
 </header>
 
 <div id="app" class="app">
@@ -347,6 +352,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
       <div id="fileList" class="list" role="listbox" aria-label="Loaded CSV files" tabindex="0"></div>
       <div class="row">
         <button id="btnFileInfo" title="Show details and warnings for the selected file">Details</button>
+        <button id="btnReloadFile" title="Reload the selected file from disk after it changed: new rows and channels appear and its curve settings on every graph are kept (Shift-click reloads all files)">Reload</button>
         <button id="btnRemoveFile" title="Remove the selected file (asks first)">Remove</button>
         <button id="btnClearFiles" title="Remove all files (asks first)">Clear all</button>
       </div>
@@ -374,6 +380,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
         <button id="btnSetY" title="Use the selected channel as Y for the active graph (Enter or double-click)">Set Y</button>
         <button id="btnAltX" title="Add the selected channel as an alt (alternative) X channel. Files that do not contain the X channel use the first alt they do contain (for CSV formats that name the same signal differently).">+ X alt</button>
         <button id="btnAltY" title="Add the selected channel as an alt (alternative) Y channel. Files that do not contain the Y channel use the first alt they do contain, so differently named channels plot as one curve per file on the same graph.">+ Y alt</button>
+        <button id="btnAddY" title="Plot the selected channel as another Y curve on the active graph, next to the Y channel: every file that has it gets its own curve (Ctrl+Enter). Turn on the secondary Y axis in the Graph tab to put curves on a right-hand axis.">+ Y curve</button>
         <span class="dim small" id="chanLegend"><span class="pres all">all</span> <span class="pres some">k/N</span> <span class="pres one">1</span></span>
       </div>
     </section>
@@ -397,8 +404,10 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label title="Alternative names for the X channel in other CSV formats: a file without the X channel uses the first alt it has">X alt</label><div id="altX" class="chanbox" role="list" aria-label="X alt channels"></div>
           <label>Y channel</label><div id="chanY" class="chanbox" role="list" aria-label="Y channel"></div>
           <label title="Alternative names for the Y channel in other CSV formats: a file without the Y channel uses the first alt it has">Y alt</label><div id="altY" class="chanbox" role="list" aria-label="Y alt channels"></div>
+          <label title="Secondary Y channels: more Y channels, each plotted as its own curve for every file that has it (+ Y curve in the Channels list)">Secondary Y</label><div id="extraY" class="chanbox" role="list" aria-label="Secondary Y channels"></div>
           <label for="g_xLabel">X label</label><input id="g_xLabel" data-g="xLabel" placeholder="auto: channel [unit]">
           <label for="g_yLabel">Y label</label><input id="g_yLabel" data-g="yLabel" placeholder="auto: channel [unit]">
+          <label for="g_y2Label" class="y2only">Right Y label</label><input id="g_y2Label" class="y2only" data-g="y2Label" placeholder="auto: channel [unit]">
         </div>
       </fieldset>
       <fieldset><legend>Axis limits &amp; ticks</legend>
@@ -409,6 +418,8 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           </select>
           <label for="g_xScaleType">X scale</label><select id="g_xScaleType" data-g="xScaleType"><option value="linear">Linear</option><option value="log">Logarithmic</option></select>
           <label for="g_yScaleType">Y scale</label><select id="g_yScaleType" data-g="yScaleType"><option value="linear">Linear</option><option value="log">Logarithmic</option></select>
+          <label class="chk" title="A second Y axis on the right with its own limits. Curves whose Y axis is set to Right (Curves tab, or the L/R button next to a Secondary Y channel) use it."><input id="g_y2" data-g="y2" type="checkbox"> Secondary Y axis (right)</label>
+          <label for="g_y2ScaleType" class="y2only">Right Y scale</label><select id="g_y2ScaleType" class="y2only" data-g="y2ScaleType"><option value="linear">Linear</option><option value="log">Logarithmic</option></select>
         </div>
         <div id="manualBox" class="manual">
           <div class="dim small" id="manualNote">Manual values are used only in Manual mode. Tick step 0 = automatic; ticks fall on multiples of the step.</div>
@@ -419,6 +430,9 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
             <label for="g_yMin">Y min</label><input id="g_yMin" data-g="yMin" type="number" step="any">
             <label for="g_yMax">Y max</label><input id="g_yMax" data-g="yMax" type="number" step="any">
             <label for="g_yStep">Y step</label><input id="g_yStep" data-g="yStep" type="number" step="any" min="0">
+            <label for="g_y2Min" class="y2only" title="Right Y axis">R min</label><input id="g_y2Min" class="y2only" data-g="y2Min" type="number" step="any">
+            <label for="g_y2Max" class="y2only" title="Right Y axis">R max</label><input id="g_y2Max" class="y2only" data-g="y2Max" type="number" step="any">
+            <label for="g_y2Step" class="y2only" title="Right Y axis">R step</label><input id="g_y2Step" class="y2only" data-g="y2Step" type="number" step="any" min="0">
           </div>
         </div>
         <div class="row wrap">
@@ -591,7 +605,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
         </div>
       </fieldset>
       <fieldset><legend>Session</legend>
-        <div class="row wrap"><button id="btnRestoreSession" title="Bring back the graphs as they were when this app was last used in this browser, including changes not saved to a project file">Restore last session</button><button id="btnClearAutosave">Clear autosave</button></div>
+        <div class="row wrap"><button id="btnRestoreSession" title="Bring back the graphs as they were when this app was last used in this browser, including changes not saved to a project file">Restore last session</button><button id="btnClearAutosave">Clear autosave</button><button id="btnForgetLocations" title="Forget the folders and files this browser remembers for reopening projects. Projects then ask for their CSVs again.">Forget file locations</button></div>
         <div class="dim small" id="autosaveInfo"></div>
       </fieldset>
     </div>
@@ -1357,6 +1371,22 @@ const FilterEngine = {
     if (y.length <= 3 * N) { w.push({ level: 'error', msg: `Filter skipped: ${y.length} samples; zero-phase order-${N} filtering needs more than ${3 * N}.` }); return { y, applied: false, warnings: w }; }
     const sos = FilterEngine.butterSOS(N, fc / nyq);
     return { y: FilterEngine.filtfilt(sos, N, y), applied: true, warnings: w, fs: ax.fs };
+  },
+  /* Denoise X itself (noisy X still used as the X axis).  X is filtered as a
+     signal in sample order.  Automatic needs nothing else; Butterworth and the
+     legacy cascade take the sample rate from X's mean step (span / (n - 1)),
+     which noise in the individual steps does not disturb. */
+  applyX(x, curve) {
+    const p = { filterType: curve.xFilterType, cutoff: curve.xCutoff, order: curve.xOrder };
+    const tag = r => Object.assign(r, { warnings: r.warnings.map(w => Object.assign({}, w, { msg: 'X filter: ' + w.msg.replace(/^Filter skipped: /, 'skipped, ').replace(/^Automatic smoothing: /, '') })) });
+    if (p.filterType === 'auto') return tag(FilterEngine.autoSmooth(x));
+    const n = x.length, span = n > 1 ? x[n - 1] - x[0] : 0;
+    let lo = Infinity, hi = -Infinity; for (let i = 0; i < n; i++) { if (x[i] < lo) lo = x[i]; if (x[i] > hi) hi = x[i]; }
+    if (!(Math.abs(span) > 1e-9 * Math.max(Math.abs(lo), Math.abs(hi), 1e-300)) || !Number.isFinite(span))
+      return tag({ y: x, applied: false, warnings: [{ level: 'error', msg: 'Filter skipped: X does not progress from first to last row, so its sample rate is undefined; use the Automatic type.' }] });
+    const step = Math.abs(span) / (n - 1), t = new Float64Array(n);
+    for (let i = 0; i < n; i++) t[i] = i * step;
+    return tag(FilterEngine.apply(t, x, p));
   }
 };
 
@@ -1418,7 +1448,7 @@ const Spectrum = {
 /* ==========================================================================
    Transform pipeline (documented order):
    1 raw X/Y  2 common length  3 start/end  4 drop non-finite pairs
-   5 conversions  6 scales  7 offsets  8 validate X  9 filter Y
+   5 conversions  6 scales  7 offsets  8 optional X filter  9 validate X, filter Y
    (10 preview decimation happens in the renderer; full data is kept here.)
    ========================================================================== */
 /* Channel names of a graph axis in priority order: the channel, then its alt
@@ -1451,6 +1481,7 @@ const Pipeline = {
   baseKey(file, g, c) {
     return [file.id, resolveChannel(file, g, 'x', c), resolveChannel(file, g, 'y', c), c.start, c.end, c.xConv, c.xScale, c.yConv, c.yScale,
       c.filter ? 1 : 0, c.filter ? c.filterType : '', c.filter ? c.cutoff : '', c.filter ? c.order : '',
+      c.xFilter ? 1 : 0, c.xFilter ? c.xFilterType : '', c.xFilter ? c.xCutoff : '', c.xFilter ? c.xOrder : '',
       g.domain === 'fft' ? 'fft:' + g.fftWindow : ''].join('\u0001');
   },
   contentKey(file, g, c) { return Pipeline.baseKey(file, g, c) + '\u0001' + (g.domain === 'fft' ? '' : c.xOffset + '\u0001' + c.yOffset); },
@@ -1517,20 +1548,24 @@ const Pipeline = {
     }
     const dropped = (b - a + 1) - cnt;
     if (dropped) warnings.push({ level: 'info', msg: `${dropped} row(s) with non-finite X or Y removed.` });
+    let xOut = x, xFilterApplied = false;
+    if (c.xFilter && cnt > 0) {                                                 // step 8: denoise X (still the X axis)
+      const r = FilterEngine.applyX(x, c); xOut = r.y; xFilterApplied = r.applied; warnings.push(...r.warnings);
+    }
     let yOut = y, filterApplied = false, fs = NaN;
     if (c.filter) {                                                             // steps 8-9
       if (cnt === 0) warnings.push({ level: 'error', msg: 'Filter skipped: no samples.' });
-      else { const r = FilterEngine.apply(x, y, c); yOut = r.y; filterApplied = r.applied; fs = r.fs; warnings.push(...r.warnings); }
+      else { const r = FilterEngine.apply(xOut, y, c); yOut = r.y; filterApplied = r.applied; fs = r.fs; warnings.push(...r.warnings); }
     }
     if (cnt === 0) warnings.push({ level: 'warn', msg: 'No finite samples in the selected range.' });
     if (g.domain === 'fft' && cnt > 0) {                                        // step 10: spectrum of the processed curve
-      const sp = Spectrum.compute(x, yOut, g.fftWindow);
+      const sp = Spectrum.compute(xOut, yOut, g.fftWindow);
       warnings.push(...sp.warnings);
       if (!sp.ok) return { ok: false, warnings, range: [a, b] };
-      return { ok: true, x: sp.x, y: sp.y, rows: sp.rows, n: sp.n, stats: Pipeline.stats(sp.x, sp.y), warnings, filterApplied, fs: sp.fs, range: [a, b], spectrum: true, samples: cnt };
+      return { ok: true, x: sp.x, y: sp.y, rows: sp.rows, n: sp.n, stats: Pipeline.stats(sp.x, sp.y), warnings, filterApplied, xFilterApplied, fs: sp.fs, range: [a, b], spectrum: true, samples: cnt };
     }
-    const st = Pipeline.stats(x, yOut);
-    return { ok: cnt > 0, x, y: yOut, rows, n: cnt, stats: st, warnings, filterApplied, fs, range: [a, b] };
+    const st = Pipeline.stats(xOut, yOut);
+    return { ok: cnt > 0, x: xOut, y: yOut, rows, n: cnt, stats: st, warnings, filterApplied, xFilterApplied, fs, range: [a, b] };
   },
   /* Loop-based statistics; never spreads large arrays into Math.min/max. */
   stats(x, y) {
@@ -1871,13 +1906,20 @@ const GRAPH_FIELDS = [
   // A file without the X/Y channel uses the first alt it contains.
   F('xAlt', 'strs', [], { g: 'channels', max: 1000 }),
   F('yAlt', 'strs', [], { g: 'channels', max: 1000 }),
+  // More Y channels plotted as their own curves (one per file that has the channel).
+  F('yExtra', 'strs', [], { g: 'channels', max: 1000 }),
   F('xLabel', 'str', '', { g: 'labels', max: 500 }),
   F('yLabel', 'str', '', { g: 'labels', max: 500 }),
+  F('y2Label', 'str', '', { g: 'labels', max: 500 }),
   F('limitMode', 'enum', 'native', { g: 'axes', opts: Object.keys(LIMIT_MODES), alias: { 'auto padded': 'padded', 'auto tight': 'tight', manual: 'manual', native: 'native' } }),
   F('xMin', 'num', 0, { g: 'axes' }), F('xMax', 'num', 1, { g: 'axes' }), F('xStep', 'num', 0, { g: 'axes', min: 0 }),
   F('yMin', 'num', 0, { g: 'axes' }), F('yMax', 'num', 1, { g: 'axes' }), F('yStep', 'num', 0, { g: 'axes', min: 0 }),
   F('xScaleType', 'enum', 'linear', { g: 'axes', opts: ['linear', 'log'] }),
   F('yScaleType', 'enum', 'linear', { g: 'axes', opts: ['linear', 'log'] }),
+  // Secondary (right) Y axis for curves whose "Y axis" is Right.  Off: every curve uses the left axis.
+  F('y2', 'bool', false, { g: 'axes' }),
+  F('y2ScaleType', 'enum', 'linear', { g: 'axes', opts: ['linear', 'log'] }),
+  F('y2Min', 'num', 0, { g: 'axes' }), F('y2Max', 'num', 1, { g: 'axes' }), F('y2Step', 'num', 0, { g: 'axes', min: 0 }),
   F('exponent', 'enum', 'auto', { g: 'axes', opts: ['auto', 'off'] }),
   F('fontFamily', 'enum', 'arial', { g: 'style', opts: Object.keys(FONT_FAMILIES) }),
   F('fontSize', 'num', 14, { g: 'style', min: 4, max: 96 }),
@@ -1933,18 +1975,23 @@ const CURVE_FIELDS = [
   F('yScale', 'num', 1), F('yOffset', 'num', 0), F('yConv', 'enum', 'none', { opts: CONVERSION_IDS }),
   F('filter', 'bool', false), F('filterType', 'enum', 'auto', { opts: Object.keys(FILTER_TYPES) }),
   F('cutoff', 'num', 5, { gt: 0 }), F('order', 'int', 4, { min: 1, max: 12 }),
+  // denoising of X itself (X stays the X axis)
+  F('xFilter', 'bool', false), F('xFilterType', 'enum', 'auto', { opts: Object.keys(FILTER_TYPES) }),
+  F('xCutoff', 'num', 5, { gt: 0 }), F('xOrder', 'int', 4, { min: 1, max: 12 }),
   F('color', 'color', MATLAB_COLORS[0]), F('line', 'enum', 'solid', { opts: LINE_STYLES }),
   F('marker', 'enum', 'circle', { opts: MARKER_TYPES }), F('markerSpacing', 'int', 0, { min: 0, max: 1e9 }),
   F('lineWidth', 'num', 2, { min: 0.05, max: 30 }),
   // this curve's own X / Y channel ('' = the graph's channel and alts)
-  F('xChan', 'str', '', { max: 300 }), F('yChan', 'str', '', { max: 300 })
+  F('xChan', 'str', '', { max: 300 }), F('yChan', 'str', '', { max: 300 }),
+  // which Y axis the curve uses when the graph's secondary axis is on
+  F('yAxis', 'enum', 'left', { opts: ['left', 'right'] })
 ];
 /* Per-graph identity: never part of styles, profiles or start-up defaults. */
-const GRAPH_IDENTITY_KEYS = Object.freeze(['name', 'x', 'y', 'xAlt', 'yAlt']);
+const GRAPH_IDENTITY_KEYS = Object.freeze(['name', 'x', 'y', 'xAlt', 'yAlt', 'yExtra']);
 const GRAPH_FIELD_MAP = new Map(GRAPH_FIELDS.map(f => [f.k, f]));
 const CURVE_FIELD_MAP = new Map(CURVE_FIELDS.map(f => [f.k, f]));
 const CURVE_STYLE_KEYS = ['color', 'line', 'marker', 'markerSpacing', 'lineWidth'];
-const CURVE_TRANSFORM_KEYS = ['start', 'end', 'xScale', 'xOffset', 'xConv', 'yScale', 'yOffset', 'yConv', 'filter', 'filterType', 'cutoff', 'order'];
+const CURVE_TRANSFORM_KEYS = ['start', 'end', 'xScale', 'xOffset', 'xConv', 'yScale', 'yOffset', 'yConv', 'filter', 'filterType', 'cutoff', 'order', 'xFilter', 'xFilterType', 'xCutoff', 'xOrder'];
 
 /* Validate one value against a field spec.  Returns {ok, value, msg}. */
 function validateField(spec, raw) {
@@ -2021,13 +2068,52 @@ const Model = {
   uid(state, prefix) { return prefix + (state.nextId++).toString(36); },
   /* Default curve for file `index`; its colour comes from graph g's palette
      (the active palette when no graph is given). */
+  defaultLegend(fileName) { return String(fileName || '').replace(/\.csv$/i, ''); },
   defaultCurve(index, fileName, g) {
     const c = {}, pal = Palette.ofGraph(g);
     for (const f of CURVE_FIELDS) c[f.k] = f.d;
-    c.legend = String(fileName || '').replace(/\.csv$/i, '');
+    c.legend = Model.defaultLegend(fileName);
     c.color = pal[index % pal.length];
     c.marker = MARKER_TYPES[1 + (index % 6)];
     return c;
+  },
+  /* Curve for row `row` (index i in the graph's rows): an extra Y channel's
+     curve reads that channel and names it in its legend. */
+  newCurve(g, row, i) {
+    const c = Model.defaultCurve(i, row.name, g);
+    if (row.chan) { c.yChan = row.chan; c.legend = c.legend + ' · ' + row.chan; }
+    return c;
+  },
+  /* Extra Y curves (g.yExtra): file `fid` plotting channel `ch` has its curve
+     under fid + '__y' + hash(ch), so every extra channel keeps its own settings. */
+  extraKey(fid, ch) { return fid + '__y' + Util.fnv1a(String(ch)); },
+  baseId(key) { const i = String(key).indexOf('__'); return i < 0 ? key : key.slice(0, i); },
+  isExtraKey(key) { return String(key).indexOf('__') >= 0; },
+  /* The same curve key for another file id, via a map of old → new file ids (null when unmapped). */
+  remapKey(key, map) { const b = Model.baseId(key); return map.has(b) ? map.get(b) + key.slice(b.length) : null; },
+  /* Add an extra Y channel (its own curve for every file that has it).  Returns
+     'set' (no Y channel yet, so it became Y), 'exists' (already Y, a Y alt or
+     an extra) or 'added'. */
+  addExtra(state, g, name) {
+    if (!g.y) { g.y = name; return 'set'; }
+    if (axisChannels(g, 'y').includes(name) || (g.yExtra || []).includes(name)) return 'exists';
+    g.yExtra = (Array.isArray(g.yExtra) ? g.yExtra : []).concat([name]);
+    Model.ensureGraphCurves(state, g);
+    return 'added';
+  },
+  removeExtra(g, name) {
+    g.yExtra = (g.yExtra || []).filter(n => n !== name);
+    const suffix = Model.extraKey('', name);
+    for (const k of Object.keys(g.curves)) if (k.endsWith(suffix) && Model.isExtraKey(k)) delete g.curves[k];
+    if (Array.isArray(g.order)) g.order = g.order.filter(k => !(k.endsWith(suffix) && Model.isExtraKey(k)));
+  },
+  /* Every row of graph g gets a curve; extra curves keep reading their channel. */
+  ensureGraphCurves(state, g) {
+    Model.curveRows(state, g).forEach((r, i) => {
+      if (!r.file) return;
+      if (!g.curves[r.id]) g.curves[r.id] = Model.newCurve(g, r, i);
+      else if (r.chan && !g.curves[r.id].yChan) g.curves[r.id].yChan = r.chan;
+    });
   },
   defaultGraph(state, n) {
     const g = {};
@@ -2054,7 +2140,7 @@ const Model = {
   file(state, id) { return state.files.find(f => f.id === id) || null; },
   /* Ensures every graph has a curve entry for every loaded file. */
   ensureCurves(state) {
-    for (const g of state.graphs) state.files.forEach((f, i) => { if (!g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name, g); });
+    for (const g of state.graphs) Model.ensureGraphCurves(state, g);
   },
   addGraph(state) { const g = Model.defaultGraph(state); state.graphs.push(g); state.activeGraphId = g.id; return g; },
   duplicateGraph(state, id) {
@@ -2075,6 +2161,7 @@ const Model = {
   /* Set an axis channel.  Picking one of the axis's own names (the channel or
      an alt) keeps the group; any other channel starts a new group. */
   setChannel(g, axis, name) {
+    if (axis === 'y' && (g.yExtra || []).includes(name)) Model.removeExtra(g, name);      // an extra that becomes Y is no longer extra
     const group = axisChannels(g, axis), k = axis + 'Alt';
     g[k] = name && group.includes(name) ? group.filter(n => n !== name) : [];
     g[axis] = name;
@@ -2090,11 +2177,12 @@ const Model = {
   removeAlt(g, axis, name) { g[axis + 'Alt'] = (g[axis + 'Alt'] || []).filter(n => n !== name); },
   /* Swap X and Y together with everything tied to each axis: alt channels, labels,
      manual limits/steps, scale type, reference lines and every curve's
-     conversion, scale and offset.  Filter settings stay with Y. */
+     conversion, scale, offset and filter. */
   swapAxes(g) {
     const sw = (o, a, b) => { const t = o[a]; o[a] = o[b]; o[b] = t; };
     for (const [a, b] of [['x', 'y'], ['xAlt', 'yAlt'], ['xLabel', 'yLabel'], ['xMin', 'yMin'], ['xMax', 'yMax'], ['xStep', 'yStep'], ['xScaleType', 'yScaleType'], ['vLines', 'hLines']]) sw(g, a, b);
-    for (const c of Object.values(g.curves || {})) for (const [a, b] of [['xChan', 'yChan'], ['xConv', 'yConv'], ['xScale', 'yScale'], ['xOffset', 'yOffset']]) sw(c, a, b);
+    // extra Y curves stay as they are: they keep plotting their channel as Y
+    for (const [key, c] of Object.entries(g.curves || {})) if (!Model.isExtraKey(key)) for (const [a, b] of [['xChan', 'yChan'], ['xConv', 'yConv'], ['xScale', 'yScale'], ['xOffset', 'yOffset'], ['xFilter', 'filter'], ['xFilterType', 'filterType'], ['xCutoff', 'cutoff'], ['xOrder', 'order']]) sw(c, a, b);
   },
   moveGraph(state, id, delta) {
     const i = state.graphs.findIndex(g => g.id === id), j = i + delta;
@@ -2124,9 +2212,24 @@ const Model = {
     let linked = null;
     const cand = opt && opt.noAutoLink ? null : Model.bestExpectedMatch(state, rec);
     if (cand && cand.auto) { Model.linkExpected(state, cand.entry, rec); linked = cand.entry; }
-    for (const g of state.graphs) if (!g.curves[rec.id]) g.curves[rec.id] = Model.defaultCurve(index, rec.name, g);
+    for (const g of state.graphs) { if (!g.curves[rec.id]) g.curves[rec.id] = Model.defaultCurve(index, rec.name, g); Model.ensureGraphCurves(state, g); }
     return linked;
   },
+  /* Swap freshly parsed data into a loaded file (Reload).  The file keeps its id,
+     so every graph's curve settings, legend order and project link stay as they
+     are; new rows and channels simply show up.  Cursors on rows that no longer
+     exist are dropped. */
+  replaceFileData(state, f, rec) {
+    Model.addRowIndex(rec);
+    delete f.rowIndexCol;
+    for (const k of Model.DATA_KEYS) if (k in rec) f[k] = rec[k];
+    f.colIndex = new Map(f.headers.map((h, i) => [h, i]));
+    f.headerSig = Util.headerSignature(f.headers);
+    for (const k of Object.keys(state.temp.cursors)) { const c = state.temp.cursors[k]; if (c) state.temp.cursors[k] = c.filter(p => p.fileId !== f.id || p.row === undefined || p.row < f.n); }
+    Model.ensureCurves(state);                                          // a new channel may be one of a graph's extra Y channels
+    return f;
+  },
+  DATA_KEYS: ['name', 'size', 'lastModified', 'headers', 'units', 'cols', 'n', 'delimiter', 'encoding', 'warnings', 'finiteCounts', 'colMin', 'colMax', 'numericCols', 'rowIndexCol'],
   removeFile(state, id) {
     const i = state.files.findIndex(f => f.id === id); if (i < 0) return false;
     state.files.splice(i, 1);
@@ -2137,13 +2240,19 @@ const Model = {
   /* Drop a file's curve settings and project link from settings ({graphs, expected});
      also used on undo snapshots. */
   forgetFile(st, id) {
-    for (const g of st.graphs) { delete g.curves[id]; if (Array.isArray(g.order)) g.order = g.order.filter(x => x !== id); }
+    for (const g of st.graphs) {
+      for (const k of Object.keys(g.curves)) if (Model.baseId(k) === id) delete g.curves[k];
+      if (Array.isArray(g.order)) g.order = g.order.filter(x => Model.baseId(x) !== id);
+    }
     st.expected = (st.expected || []).filter(e => e.linkedId !== id);
   },
   /* Remove curve settings that belong to no loaded file and no unlinked project file. */
   pruneCurves(state) {
     const valid = new Set(state.files.map(f => f.id).concat(Model.unlinkedExpected(state).map(e => e.id)));
-    for (const g of state.graphs) for (const k of Object.keys(g.curves)) if (!valid.has(k)) delete g.curves[k];
+    for (const g of state.graphs) {
+      const extra = new Set((g.yExtra || []).map(ch => Model.extraKey('', ch)));
+      for (const k of Object.keys(g.curves)) if (!valid.has(Model.baseId(k)) || (Model.isExtraKey(k) && !extra.has(k.slice(Model.baseId(k).length)))) delete g.curves[k];
+    }
   },
   clearFiles(state) { for (const f of [...state.files]) Model.removeFile(state, f.id); },
   /* File matching for projects: name, size and header signature. */
@@ -2163,8 +2272,9 @@ const Model = {
   },
   linkExpected(state, e, f) {
     for (const g of state.graphs) {
-      if (g.curves[e.id]) { g.curves[f.id] = g.curves[e.id]; delete g.curves[e.id]; }
-      if (Array.isArray(g.order)) g.order = g.order.filter(x => x !== f.id).map(x => x === e.id ? f.id : x);
+      const m = new Map([[e.id, f.id]]);
+      for (const k of Object.keys(g.curves)) if (Model.baseId(k) === e.id) { g.curves[Model.remapKey(k, m)] = g.curves[k]; delete g.curves[k]; }
+      if (Array.isArray(g.order)) g.order = g.order.filter(x => Model.baseId(x) !== f.id).map(x => Model.baseId(x) === e.id ? Model.remapKey(x, m) : x);
     }
     e.linkedId = f.id; e.pendingCurves = false;
   },
@@ -2172,7 +2282,7 @@ const Model = {
      first (in that order), then any others (e.g. newly loaded files) in file
      order.  Colours stay tied to file order, not to this order. */
   orderedRows(state, g) {
-    const rows = Model.curveRows(state), ord = g && Array.isArray(g.order) ? g.order : [];
+    const rows = Model.curveRows(state, g), ord = g && Array.isArray(g.order) ? g.order : [];
     if (!ord.length) return rows;
     const rank = new Map(ord.map((id, i) => [id, i]));
     return rows.map((r, i) => [r, rank.has(r.id) ? rank.get(r.id) : ord.length + i]).sort((a, b) => a[1] - b[1]).map(p => p[0]);
@@ -2185,10 +2295,14 @@ const Model = {
     g.order = ids; return from !== to;
   },
   unlinkedExpected(state) { return state.expected.filter(e => !e.linkedId); },
-  /* Curve rows shown in the table: loaded files, then missing project files. */
-  curveRows(state) {
-    return state.files.map(f => ({ id: f.id, name: f.name, file: f, missing: false }))
+  /* Curve rows shown in the table: loaded files, then missing project files,
+     then (with a graph) one row per extra Y channel and loaded file that has it
+     (row.chan = the channel). */
+  curveRows(state, g) {
+    const rows = state.files.map(f => ({ id: f.id, name: f.name, file: f, missing: false }))
       .concat(Model.unlinkedExpected(state).map(e => ({ id: e.id, name: e.name, file: null, missing: true, expected: e })));
+    if (g && Array.isArray(g.yExtra)) for (const ch of g.yExtra) for (const f of state.files) if (f.colIndex.has(ch)) rows.push({ id: Model.extraKey(f.id, ch), name: f.name, file: f, missing: false, chan: ch });
+    return rows;
   },
   /* Copy groups of settings from a style template into a graph. */
   pasteStyle(state, g, tpl, groups) {
@@ -2208,7 +2322,7 @@ const Model = {
      lines and curve transforms/filters are not touched. */
   resetStyle(state, g) {
     for (const f of GRAPH_FIELDS) if (f.g === 'style') g[f.k] = Util.deepCopy(f.d);
-    Model.curveRows(state).forEach((r, i) => { const c = g.curves[r.id]; if (!c) return; const d = Model.defaultCurve(i, r.name, g); for (const k of CURVE_STYLE_KEYS) c[k] = d[k]; });
+    Model.curveRows(state, g).forEach((r, i) => { const c = g.curves[r.id]; if (!c) return; const d = Model.defaultCurve(i, r.name, g); for (const k of CURVE_STYLE_KEYS) c[k] = d[k]; });
   },
   copyStyle(g) {
     const graph = {};
@@ -2222,14 +2336,14 @@ const Model = {
     state.temp.views[g.id] = v;
     if (g.syncZoom) for (const h of state.graphs) if (h !== g && h.syncZoom) {
       const o = state.temp.views[h.id];
-      state.temp.views[h.id] = { x0: v.x0, x1: v.x1, y0: o ? o.y0 : null, y1: o ? o.y1 : null };
+      state.temp.views[h.id] = { x0: v.x0, x1: v.x1, y0: o ? o.y0 : null, y1: o ? o.y1 : null, y20: o ? o.y20 : null, y21: o ? o.y21 : null };
     }
   },
   resetView(state, g) {
     delete state.temp.views[g.id];
     if (g.syncZoom) for (const h of state.graphs) if (h !== g && h.syncZoom && state.temp.views[h.id]) {
       const o = state.temp.views[h.id];
-      if (o.y0 === null || o.y0 === undefined) delete state.temp.views[h.id]; else state.temp.views[h.id] = { x0: null, x1: null, y0: o.y0, y1: o.y1 };
+      if ((o.y0 === null || o.y0 === undefined) && (o.y20 === null || o.y20 === undefined)) delete state.temp.views[h.id]; else state.temp.views[h.id] = { x0: null, x1: null, y0: o.y0, y1: o.y1, y20: o.y20, y21: o.y21 };
     }
   },
   /* After a palette change: curves still using their default colour from the
@@ -2237,7 +2351,7 @@ const Model = {
      picked are kept.  force = recolour every curve. */
   recolorDefaults(state, graphs, oldColors, newColors, force) {
     let n = 0;
-    for (const g of graphs) Model.curveRows(state).forEach((r, i) => {
+    for (const g of graphs) Model.curveRows(state, g).forEach((r, i) => {
       const c = g.curves[r.id]; if (!c) return;
       if (force || String(c.color).toUpperCase() === String(oldColors[i % oldColors.length]).toUpperCase()) { const nc = newColors[i % newColors.length]; if (c.color !== nc) { c.color = nc; n++; } }
     });
@@ -2279,8 +2393,8 @@ const Project = {
     const graphs = state.graphs.map(g => {
       const o = {}; for (const f of GRAPH_FIELDS) o[f.k] = g[f.k];
       o.id = g.id; o.curves = {};
-      for (const [fid, c] of Object.entries(g.curves)) if (validIds.has(fid)) o.curves[fid] = Util.deepCopy(c);
-      o.order = (Array.isArray(g.order) ? g.order : []).filter(id => validIds.has(id));
+      for (const [fid, c] of Object.entries(g.curves)) if (validIds.has(Model.baseId(fid))) o.curves[fid] = Util.deepCopy(c);
+      o.order = (Array.isArray(g.order) ? g.order : []).filter(id => validIds.has(Model.baseId(id)));
       return o;
     });
     const prefs = {}; for (const f of PREF_SPECS) prefs[f.k] = state.prefs[f.k];
@@ -2309,8 +2423,8 @@ const Project = {
       g.id = idOk(rg && rg.id) ? rg.id : null;
       g.curves = {};
       const rc = rg && rg.curves && typeof rg.curves === 'object' ? rg.curves : {};
-      for (const fid of Object.keys(rc)) if (idOk(fid) && fileIds.has(fid)) g.curves[fid] = normalizeBySpec(CURVE_FIELDS, rc[fid], null, problems, `Graph ${gi + 1} / ${fid}`);
-      g.order = [...new Set((rg && Array.isArray(rg.order) ? rg.order : []).filter(id => idOk(id) && fileIds.has(id)))];
+      for (const fid of Object.keys(rc)) if (idOk(fid) && fileIds.has(Model.baseId(fid))) g.curves[fid] = normalizeBySpec(CURVE_FIELDS, rc[fid], null, problems, `Graph ${gi + 1} / ${fid}`);
+      g.order = [...new Set((rg && Array.isArray(rg.order) ? rg.order : []).filter(id => idOk(id) && fileIds.has(Model.baseId(id))))];
       Project.legacyPalette(g, rg, files.map(f => f.id), prefs);
       return g;
     });
@@ -2328,7 +2442,7 @@ const Project = {
     const graph = normalizeBySpec(GRAPH_FIELDS.filter(f => !GRAPH_IDENTITY_KEYS.includes(f.k)), s.graph, null, null, '');
     for (const k of ['palette', 'customPalette']) if (!(k in s.graph)) delete graph[k];          // copied before palettes were per graph
     const curves = {};
-    if (s.curves && typeof s.curves === 'object') for (const fid of Object.keys(s.curves)) if (fileIds.has(fid)) { const c = normalizeBySpec(CURVE_FIELDS.filter(f => CURVE_STYLE_KEYS.includes(f.k)), s.curves[fid], null, null, ''); curves[fid] = c; }
+    if (s.curves && typeof s.curves === 'object') for (const fid of Object.keys(s.curves)) if (fileIds.has(Model.baseId(fid))) { const c = normalizeBySpec(CURVE_FIELDS.filter(f => CURVE_STYLE_KEYS.includes(f.k)), s.curves[fid], null, null, ''); curves[fid] = c; }
     return { graph, curves };
   },
   /* v1 = the original application: curves were positional arrays. */
@@ -2364,16 +2478,16 @@ const Project = {
       const g = Util.deepCopy(pg);
       const nid = Model.uid(state, 'g'); if (pg.id) gidMap.set(pg.id, nid); g.id = nid;
       const curves = {};
-      for (const [fid, c] of Object.entries(pg.curves)) if (idMap.has(fid)) curves[idMap.get(fid)] = c;
+      for (const [fid, c] of Object.entries(pg.curves)) { const k = Model.remapKey(fid, idMap); if (k) curves[k] = c; }
       g.curves = curves;
-      g.order = (pg.order || []).filter(fid => idMap.has(fid)).map(fid => idMap.get(fid));
+      g.order = (pg.order || []).map(fid => Model.remapKey(fid, idMap)).filter(Boolean);
       return g;
     });
     state.activeGraphId = gidMap.get(proj.activeGraphId) || state.graphs[0].id;
     state.prefs = Object.assign(Util.deepCopy(DEFAULT_PREFS), proj.prefs || {});
     if (proj.styleClipboard) {
       const sc = Util.deepCopy(proj.styleClipboard), curves = {};
-      for (const [fid, c] of Object.entries(sc.curves || {})) if (idMap.has(fid)) curves[idMap.get(fid)] = c;
+      for (const [fid, c] of Object.entries(sc.curves || {})) { const k = Model.remapKey(fid, idMap); if (k) curves[k] = c; }
       sc.curves = curves; state.styleClipboard = sc;
     }
     state.temp.views = {}; state.temp.cursors = {}; state.temp.graphWarnings = {};
@@ -2391,6 +2505,7 @@ const Project = {
     }
     state.files.forEach((f, i) => { if (!usedF.has(f.id)) report.extraLoaded.push(f.name); for (const g of state.graphs) if (!g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name, g); });
     for (const g of state.graphs) for (const e of Model.unlinkedExpected(state)) if (!g.curves[e.id]) g.curves[e.id] = Model.defaultCurve(0, e.name, g);
+    Model.ensureCurves(state);
     return report;
   }
 };
@@ -2409,9 +2524,9 @@ const PROFILE_GROUPS = Object.freeze({
   curve: ['Curve defaults (line width/style, marker spacing, legend, filter)', true],
   prefs: ['Export & preview preferences (DPI, preview mode, batch formats)', true]
 });
-const PROFILE_CURVE_KEYS = ['lineWidth', 'line', 'markerSpacing', 'inLegend', 'filterType', 'cutoff', 'order'];
+const PROFILE_CURVE_KEYS = ['lineWidth', 'line', 'markerSpacing', 'inLegend', 'filterType', 'cutoff', 'order', 'xFilterType', 'xCutoff', 'xOrder'];
 const PROFILE_PREF_KEYS = ['dpi', 'previewMode', 'decimateExport', 'exportCursors', 'batchFormats', 'zipCompress', 'detectUnits', 'delimiter'];
-const LIMIT_KEYS = ['xMin', 'xMax', 'xStep', 'yMin', 'yMax', 'yStep'];
+const LIMIT_KEYS = ['xMin', 'xMax', 'xStep', 'yMin', 'yMax', 'yStep', 'y2Min', 'y2Max', 'y2Step'];
 const Profile = {
   schema: 'CSVPlotStudio.profile',
   groupOf(f) { return LIMIT_KEYS.includes(f.k) ? 'limits' : f.g; },
@@ -2770,14 +2885,18 @@ const Renderer = {
   gather(state, cache, g) {
     const series = [], warn = [];
     // the graph's curve order sets drawing order (later on top) and legend order
+    const extras = (g.yExtra || []).length > 0;
     for (const row of Model.orderedRows(state, g)) {
       if (!row.file) continue;
-      const f = row.file, i = state.files.indexOf(f), c = g.curves[f.id];
+      const f = row.file, i = state.files.indexOf(f), c = g.curves[row.id], id = row.id;
       if (!c) continue;
-      if (!c.use) { warn.push({ fileId: f.id, level: 'hidden', msg: 'Hidden (Use unchecked).' }); continue; }
+      if (!c.use) { warn.push({ fileId: f.id, curveId: id, level: 'hidden', msg: 'Hidden (Use unchecked).' }); continue; }
       const res = cache.get(f, g, c);
-      for (const w of res.warnings) warn.push({ fileId: f.id, level: w.level, msg: w.msg });
-      if (res.ok) series.push({ file: f, fileId: f.id, curve: c, res, label: c.legend || f.name, index: i });
+      for (const w of res.warnings) warn.push({ fileId: f.id, curveId: id, level: w.level, msg: w.msg });
+      let label = c.legend || f.name;
+      // with extra Y channels, a file's main curve keeping its default legend also names its channel
+      if (extras && !row.chan && c.legend === Model.defaultLegend(f.name)) { const yn = resolveChannel(f, g, 'y', c); if (yn) label += ' · ' + yn; }
+      if (res.ok) series.push({ file: f, fileId: f.id, curveId: id, curve: c, res, label, index: i, right: !!(g.y2 && c.yAxis === 'right') });
     }
     return { series, warnings: warn };
   },
@@ -2790,12 +2909,13 @@ const Renderer = {
   /* Axis limits from data + mode + viewport override. */
   limits(state, g, series, Wpt, Hpt) {
     const warnings = [];
-    const xlog = g.xScaleType === 'log', ylog = g.yScaleType === 'log';
-    let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity;
+    const xlog = g.xScaleType === 'log', ylog = g.yScaleType === 'log', hasY2 = !!g.y2, y2log = hasY2 && g.y2ScaleType === 'log';
+    let xmin = Infinity, xmax = -Infinity, ymin = Infinity, ymax = -Infinity, y2min = Infinity, y2max = -Infinity;
     for (const s of series) {
       const st = s.res.stats;
       xmin = Math.min(xmin, xlog ? st.xminPos : st.xmin); xmax = Math.max(xmax, st.xmax);
-      ymin = Math.min(ymin, ylog ? st.yminPos : st.ymin); ymax = Math.max(ymax, st.ymax);
+      if (s.right) { y2min = Math.min(y2min, y2log ? st.yminPos : st.ymin); y2max = Math.max(y2max, st.ymax); }
+      else { ymin = Math.min(ymin, ylog ? st.yminPos : st.ymin); ymax = Math.max(ymax, st.ymax); }
     }
     const fs = g.fontSize;
     const tx = Util.clamp(Math.round(Wpt * 0.75 / (fs * 4)), 3, 10), ty = Util.clamp(Math.round(Hpt * 0.7 / (fs * 2.2)), 2, 8);
@@ -2811,21 +2931,28 @@ const Renderer = {
       return AxisCalc.autoLimits(lo, hi, mode, pad, log, target) || (log ? [1, 10] : [0, 1]);
     };
     let X = auto(xmin, xmax, 0.03, xlog, tx, lenX, false), Y = auto(ymin, ymax, 0.05, ylog, ty, lenY, true);
-    let manualX = false, manualY = false;
+    let Y2 = hasY2 ? auto(y2min, y2max, 0.05, y2log, ty, lenY, true) : null;
+    let manualX = false, manualY = false, manualY2 = false;
     if (g.limitMode === 'manual') {
       if (Number.isFinite(g.xMin) && Number.isFinite(g.xMax) && g.xMin < g.xMax && (!xlog || g.xMin > 0)) { X = [g.xMin, g.xMax]; manualX = true; }
       else warnings.push({ level: 'warn', msg: 'Manual X limits invalid (need X min < X max' + (xlog ? ', both > 0 for log' : '') + '); automatic X limits used.' });
       if (Number.isFinite(g.yMin) && Number.isFinite(g.yMax) && g.yMin < g.yMax && (!ylog || g.yMin > 0)) { Y = [g.yMin, g.yMax]; manualY = true; }
       else warnings.push({ level: 'warn', msg: 'Manual Y limits invalid (need Y min < Y max' + (ylog ? ', both > 0 for log' : '') + '); automatic Y limits used.' });
+      if (hasY2) {
+        if (Number.isFinite(g.y2Min) && Number.isFinite(g.y2Max) && g.y2Min < g.y2Max && (!y2log || g.y2Min > 0)) { Y2 = [g.y2Min, g.y2Max]; manualY2 = true; }
+        else warnings.push({ level: 'warn', msg: 'Manual right Y limits invalid (need Y2 min < Y2 max' + (y2log ? ', both > 0 for log' : '') + '); automatic right Y limits used.' });
+      }
     }
-    if ((xlog && series.length && !(xmin > 0 && xmin < Infinity)) || (ylog && series.length && !(ymin > 0 && ymin < Infinity))) warnings.push({ level: 'warn', msg: 'Log axis: no positive values to show.' });
+    const nL = series.filter(s => !s.right).length, nR = series.length - nL;
+    if ((xlog && series.length && !(xmin > 0 && xmin < Infinity)) || (ylog && nL && !(ymin > 0 && ymin < Infinity)) || (y2log && nR && !(y2min > 0 && y2min < Infinity))) warnings.push({ level: 'warn', msg: 'Log axis: no positive values to show.' });
     const v = state.temp.views[g.id];
     let zoomed = false;
     if (v) {
       if (Number.isFinite(v.x0) && Number.isFinite(v.x1) && v.x1 > v.x0 && (!xlog || v.x0 > 0)) { X = [v.x0, v.x1]; zoomed = true; }
       if (v.y0 !== null && v.y0 !== undefined && Number.isFinite(v.y0) && Number.isFinite(v.y1) && v.y1 > v.y0 && (!ylog || v.y0 > 0)) { Y = [v.y0, v.y1]; zoomed = true; }
+      if (hasY2 && v.y20 !== null && v.y20 !== undefined && Number.isFinite(v.y20) && Number.isFinite(v.y21) && v.y21 > v.y20 && (!y2log || v.y20 > 0)) { Y2 = [v.y20, v.y21]; zoomed = true; }
     }
-    return { X, Y, xlog, ylog, manualX: manualX && !zoomed, manualY: manualY && !zoomed, zoomed, warnings, dataRange: { xmin, xmax, ymin, ymax } };
+    return { X, Y, Y2, xlog, ylog, y2log, hasY2, manualX: manualX && !zoomed, manualY: manualY && !zoomed, manualY2: manualY2 && !zoomed, zoomed, warnings, dataRange: { xmin, xmax, ymin, ymax, y2min, y2max } };
   },
 
   /* Ticks for one axis.  Returns {major, minor, labels, exponent, step, log, decade}. */
@@ -2902,6 +3029,7 @@ const Renderer = {
     const warnings = lim.warnings.slice();
     const C = FONT_METRICS.CAP, D = FONT_METRICS.DESC;
     const xLabel = g.xLabel || Renderer.axisAutoLabel(state, g, 'x'), yLabel = g.yLabel || Renderer.axisAutoLabel(state, g, 'y');
+    const y2Label = lim.hasY2 ? g.y2Label || Renderer.axisAutoLabel(state, g, 'y2') : '';
     const entries = Renderer.legendEntries(g, series);
     const pad = 0.3 * fs + 1;
     let legend = null;
@@ -2909,11 +3037,12 @@ const Renderer = {
     if (legendOutside) legend = Renderer.legendBox(g, entries, fonts, Wpt - 2 * pad);
     const ML = MLAYOUT, LS = ML.loose;
     let ax = { l: LS[0] * Wpt, t: LS[3] * Hpt, w: Math.max(10, Wpt * (1 - LS[0] - LS[2])), h: Math.max(10, Hpt * (1 - LS[1] - LS[3])) };
-    let xt, yt;
+    let xt, yt, y2t = null;
     const tickLenOf = a => g.tickLen * Math.max(a.w, a.h);
     const computeTicks = a => {
       const tw = [];
       yt = Renderer.axisTicks(lim.Y[0], lim.Y[1], lim.ylog, a.h, fonts.tick, g.yStep, lim.manualY, g.minorTicks || g.minorGrid, g.exponent, tw, 'Y');
+      if (lim.hasY2) y2t = Renderer.axisTicks(lim.Y2[0], lim.Y2[1], lim.y2log, a.h, fonts.tick, g.y2Step, lim.manualY2, g.minorTicks, g.exponent, tw, 'Y');
       xt = Renderer.axisTicks(lim.X[0], lim.X[1], lim.xlog, a.w, fonts.tick, g.xStep, lim.manualX, g.minorTicks || g.minorGrid, g.exponent, tw, 'X');
       if (!lim.manualX && !lim.xlog && xt.major.length > 1) {                    // never let X tick labels collide
         let mw = 0; for (const l of xt.labels) mw = Math.max(mw, Renderer.labelWidth(l, fonts.tick, fam));
@@ -2929,6 +3058,11 @@ const Renderer = {
       let B = ML.tickBandB(fs) + tl + (xt.exponent ? fonts.tick * 1.15 : 0) + (xLabel ? ML.xLabelBand(fonts.label) : 0);
       let L = maxYW + ML.yTickBandExtra(fs) + tl + (yLabel ? ML.yLabelBand(fonts.label) : 0);
       let R = boxOut, T = boxOut;
+      if (y2t) {                                                                  // right axis: tick labels and label, mirrored
+        let maxW2 = 0; for (const l of y2t.labels) maxW2 = Math.max(maxW2, Renderer.labelWidth(l, fonts.tick, fam));
+        R = Math.max(R, maxW2 + ML.yTickBandExtra(fs) + tl + (y2Label ? ML.yLabelBand(fonts.label) : 0));
+        if (y2t.exponent) T = Math.max(T, Math.max(ML.expGap(fs), g.box ? ML.outClear(tl) : 0) + fonts.tick * (ML.expSup.raise + ML.expSup.size * C) + 1);
+      }
       const span = lim.X[1] - lim.X[0];
       xt.major.forEach((v, i) => {                                              // first/last X labels may stick out sideways
         const p = lim.xlog ? (Math.log10(v) - Math.log10(lim.X[0])) / (Math.log10(lim.X[1]) - Math.log10(lim.X[0])) * a.w : (v - lim.X[0]) / span * a.w, hw = Renderer.labelWidth(xt.labels[i], fonts.tick, fam) / 2;
@@ -2967,19 +3101,19 @@ const Renderer = {
     }
     if (legend && legend.truncated) warnings.push({ level: 'info', msg: 'Long legend labels were shortened with "…" to fit.' });
     if (legend && legend.reducedCols) warnings.push({ level: 'info', msg: `Legend columns reduced to ${legend.cols} to fit the available width.` });
-    return { W: Wpt, H: Hpt, ax, lim, xt, yt, fonts, legend, entries, xLabel, yLabel, warnings, tickLen: tickLenOf(ax) };
+    return { W: Wpt, H: Hpt, ax, lim, xt, yt, y2t, fonts, legend, entries, xLabel, yLabel, y2Label, warnings, tickLen: tickLenOf(ax) };
   },
 
   /* Channel name plus unit.  If every plotted curve applies the same unit
      conversion, the conversion's target unit is shown instead of the file unit. */
-  autoLabel(state, ch, g, axis) {
+  autoLabel(state, ch, g, axis, extra) {
     if (!ch) return '';
-    // with a graph axis, each file's own column (the channel or an alt) counts
-    const colOf = f => g && axis && ch === g[axis] ? resolveChannel(f, g, axis, g.curves[f.id]) : (f.colIndex.has(ch) ? ch : null);
+    // with a graph axis, each file's own column (the channel or an alt) counts; an extra Y channel uses its own curves
+    const colOf = f => g && axis && !extra && ch === g[axis] ? resolveChannel(f, g, axis, g.curves[f.id]) : (f.colIndex.has(ch) ? ch : null);
     if (g && axis) {
       const convs = new Set(), units = new Set();
       for (const f of state.files) {
-        const c = g.curves[f.id], n = c && c.use ? colOf(f) : null; if (n === null) continue;
+        const c = g.curves[extra ? Model.extraKey(f.id, ch) : f.id], n = c && c.use ? colOf(f) : null; if (n === null) continue;
         const conv = c[axis + 'Conv']; convs.add(conv);
         // the unit each curve ends up in: the conversion target, else the file's units row (unknown units are ignored)
         const u = conv !== 'none' ? conv.split(' to ')[1] : f.units ? f.units[f.colIndex.get(n)] : '';
@@ -2994,7 +3128,24 @@ const Renderer = {
   /* Automatic axis label for a graph axis; in spectrum view X is frequency
      (cycles per X unit) and Y is the amplitude of the Y channel. */
   axisAutoLabel(state, g, axis) {
-    const base = Renderer.autoLabel(state, axis === 'x' ? g.x : g.y, g, axis);
+    if (axis === 'y2' || (axis === 'y' && (g.y2 || (g.yExtra || []).length))) {
+      // Y channels plotted on this side (main Y and extras), each with its unit
+      const names = Renderer.yAxisChannels(state, g, axis === 'y2');
+      return names.map(([n, extra]) => Renderer.fftLabel(g, 'y', Renderer.autoLabel(state, n, g, 'y', extra))).join(', ');
+    }
+    return Renderer.fftLabel(g, axis, Renderer.autoLabel(state, axis === 'x' ? g.x : g.y, g, axis));
+  },
+  /* [channel, isExtra] pairs with a used curve on the right (or left) Y axis.
+     With no files the left axis lists the Y channel and its extras. */
+  yAxisChannels(state, g, right) {
+    const side = c => !!(g.y2 && c.yAxis === 'right') === right, out = [];
+    const used = (ch, extra) => state.files.some(f => { const c = g.curves[extra ? Model.extraKey(f.id, ch) : f.id]; return c && c.use && side(c) && (!extra || f.colIndex.has(ch)); });
+    const none = !state.files.length && !right;
+    if (g.y && (none || used(g.y, false))) out.push([g.y, false]);
+    for (const ch of g.yExtra || []) if (none || used(ch, true)) out.push([ch, true]);
+    return out;
+  },
+  fftLabel(g, axis, base) {
     if (g.domain !== 'fft' || !base) return base;
     const m = /^(.*) \[(.*)\]$/.exec(base), name = m ? m[1] : base, unit = m ? m[2] : '';
     if (axis === 'y') return name + ' amplitude' + (unit ? ' [' + unit + ']' : '');
@@ -3020,7 +3171,13 @@ const Renderer = {
       const ky = ax.h / (Y[1] - Y[0]);
       ty = v => ax.t + ax.h - (v - Y[0]) * ky; iy = p => Y[0] + (ax.t + ax.h - p) / ky;
     }
-    return { tx, ty, ix, iy, linear: !L.lim.xlog && !L.lim.ylog };
+    let ty2 = ty, iy2 = iy;
+    if (L.lim.hasY2) {
+      const Y2 = L.lim.Y2;
+      if (L.lim.y2log) { const l0 = Math.log10(Y2[0]), k = ax.h / (Math.log10(Y2[1]) - l0); ty2 = v => v > 0 ? ax.t + ax.h - (Math.log10(v) - l0) * k : NaN; iy2 = p => Math.pow(10, l0 + (ax.t + ax.h - p) / k); }
+      else { const k = ax.h / (Y2[1] - Y2[0]); ty2 = v => ax.t + ax.h - (v - Y2[0]) * k; iy2 = p => Y2[0] + (ax.t + ax.h - p) / k; }
+    }
+    return { tx, ty, ix, iy, ty2, iy2, tyOf: s => s && s.right ? ty2 : ty, linear: !L.lim.xlog && !L.lim.ylog };
   },
 
   /* Marker spacing: the curve's value, or 0 = automatic (about 12 markers per curve). */
@@ -3070,14 +3227,14 @@ const Renderer = {
       const r = d.s.res, ln = d.line;
       if (d.s.curve.line === 'none' || (!ln.decimated && ln.count <= g.maxPoints)) return d;      // every sample: same at any resolution
       if (ln.decimated && maxPts === g.maxPoints && (bucketCount === buckets || !r.stats.monotonic)) return d;
-      return { line: Decimator.build(r.x, r.y, d.i0, d.i1, r.stats.monotonic, M.tx, M.ty, buckets, g.maxPoints, Renderer.blockSource(L, r)), mk: d.mk };
+      return { line: Decimator.build(r.x, r.y, d.i0, d.i1, r.stats.monotonic, M.tx, M.tyOf(d.s), buckets, g.maxPoints, Renderer.blockSource(L, r, d.s.right)), mk: d.mk };
     });
   },
 
   /* The block-index fast path needs a screen Y that is finite and monotone in y:
      linear Y, or log Y when every sample is positive (log X is handled by
      skipping the X ≤ 0 prefix). */
-  blockSource(L, r) { return !L.lim.ylog || r.stats.ymin > 0 ? r : null; },
+  blockSource(L, r, right) { return !(right ? L.lim.y2log : L.lim.ylog) || r.stats.ymin > 0 ? r : null; },
 
   strokeFor(c) {
     const pat = DASH_PATTERNS[c.line];
@@ -3101,9 +3258,9 @@ const Renderer = {
     const maxPts = opts.fullRes ? Infinity : g.maxPoints;
     let markersTotal = 0, drawnPts = 0, decimatedAny = false;
     for (const s of series) {
-      const r = s.res, c = s.curve;
+      const r = s.res, c = s.curve, ty = M.tyOf(s);
       const [i0, i1] = Decimator.visibleRange(r.x, r.stats.monotonic, L.lim.X[0], L.lim.X[1]);
-      const line = c.line !== 'none' ? Decimator.build(r.x, r.y, i0, i1, r.stats.monotonic, M.tx, M.ty, bucketCount, maxPts, Renderer.blockSource(L, r)) : { pts: new Float64Array(0), count: 0 };
+      const line = c.line !== 'none' ? Decimator.build(r.x, r.y, i0, i1, r.stats.monotonic, M.tx, ty, bucketCount, maxPts, Renderer.blockSource(L, r, s.right)) : { pts: new Float64Array(0), count: 0 };
       if (line.decimated) decimatedAny = true;
       drawnPts += line.count;
       let mk = null;
@@ -3111,7 +3268,7 @@ const Renderer = {
         const sp = Renderer.markerStep(c, r.n), first = Math.ceil(i0 / sp) * sp;
         const cnt = first <= i1 ? Math.floor((i1 - first) / sp) + 1 : 0;
         mk = new Float64Array(cnt * 2);
-        for (let i = first, k = 0; i <= i1; i += sp, k += 2) { mk[k] = M.tx(r.x[i]); mk[k + 1] = M.ty(r.y[i]); }
+        for (let i = first, k = 0; i <= i1; i += sp, k += 2) { mk[k] = M.tx(r.x[i]); mk[k + 1] = ty(r.y[i]); }
         markersTotal += cnt;
       }
       drawInfo.push({ s, line, mk, i0, i1 });
@@ -3148,15 +3305,16 @@ const Renderer = {
     if (cursors.length) {
       const cst = { color: '#555555', width: 0.75, dash: [3, 3] };
       const segs = [];
-      for (const p of cursors) { const x = M.tx(p.x), y = M.ty(p.y); if (x === x) segs.push(x, ax.t, x, ax.t + ax.h); if (y === y) segs.push(ax.l, y, ax.l + ax.w, y); }
+      for (const p of cursors) { const x = M.tx(p.x), y = M.tyOf(p)(p.y); if (x === x) segs.push(x, ax.t, x, ax.t + ax.h); if (y === y) segs.push(ax.l, y, ax.l + ax.w, y); }
       painter.segments(segs, cst);
     }
     painter.restore();
 
     // axes lines & ticks (above data)
     const ast = { color: g.axesColor, width: g.axesLineWidth, dash: null, cap: 'square' };
+    const y2t = L.y2t;
     if (g.box) painter.strokeRect(ax.l, ax.t, ax.w, ax.h, ast);
-    else painter.segments([ax.l, ax.t, ax.l, ax.t + ax.h, ax.l, ax.t + ax.h, ax.l + ax.w, ax.t + ax.h], ast);
+    else painter.segments([ax.l, ax.t, ax.l, ax.t + ax.h, ax.l, ax.t + ax.h, ax.l + ax.w, ax.t + ax.h].concat(y2t ? [ax.l + ax.w, ax.t, ax.l + ax.w, ax.t + ax.h] : []), ast);
     const tl = L.tickLen, dir = g.tickDir === 'out' ? -1 : 1;
     const tickSegs = (vals, len) => {
       const a = [];
@@ -3170,13 +3328,19 @@ const Renderer = {
       const a = [];
       for (const v of vals) {
         const y = M.ty(v);
-        if (y === y && y >= ax.t - 0.01 && y <= ax.t + ax.h + 0.01) { a.push(ax.l, y, ax.l + dir * len, y); if (g.box) a.push(ax.l + ax.w, y, ax.l + ax.w - dir * len, y); }
+        if (y === y && y >= ax.t - 0.01 && y <= ax.t + ax.h + 0.01) { a.push(ax.l, y, ax.l + dir * len, y); if (g.box && !y2t) a.push(ax.l + ax.w, y, ax.l + ax.w - dir * len, y); }
       }
       return a;
     };
+    // right axis ticks: its own values when the secondary axis is on (else the box mirrors the left ticks)
+    const tickSegsY2 = (vals, len) => {
+      const a = [];
+      if (y2t) for (const v of vals) { const y = M.ty2(v); if (y === y && y >= ax.t - 0.01 && y <= ax.t + ax.h + 0.01) a.push(ax.l + ax.w, y, ax.l + ax.w - dir * len, y); }
+      return a;
+    };
     const tst = { color: g.axesColor, width: g.axesLineWidth, dash: null };
-    painter.segments(tickSegs(L.xt.major, tl).concat(tickSegsY(L.yt.major, tl)), tst);
-    if (g.minorTicks) painter.segments(tickSegs(L.xt.minor, tl / 2).concat(tickSegsY(L.yt.minor, tl / 2)), tst);
+    painter.segments(tickSegs(L.xt.major, tl).concat(tickSegsY(L.yt.major, tl), y2t ? tickSegsY2(y2t.major, tl) : []), tst);
+    if (g.minorTicks) painter.segments(tickSegs(L.xt.minor, tl / 2).concat(tickSegsY(L.yt.minor, tl / 2), y2t ? tickSegsY2(y2t.minor, tl / 2) : []), tst);
     // tick labels
     // tick labels (positions measured from MATLAB output, see MLAYOUT)
     const ML = MLAYOUT, f0 = fonts.fs;
@@ -3201,6 +3365,11 @@ const Renderer = {
     // exponent labels (×10ⁿ): Y above the top-left corner, X below the right end of the tick labels
     const expLabel = (e, x, y, align, baseline) => drawLabel({ base: '×10', sup: String(e) }, x, y, align, baseline);
     if (L.yt.exponent) expLabel(L.yt.exponent, ax.l + 0.07 * f0, ax.t - Math.max(ML.expGap(f0), boxClear), 'left', 'alphabetic');
+    const y2LabX = ax.l + ax.w + ML.yTickGap(f0) + outLen;
+    if (y2t) {
+      y2t.major.forEach((v, i) => { const y = M.ty2(v); if (y === y) drawLabel(y2t.labels[i], y2LabX, y, 'left', 'middle'); });
+      if (y2t.exponent) expLabel(y2t.exponent, ax.l + ax.w - 0.07 * f0, ax.t - Math.max(ML.expGap(f0), boxClear), 'right', 'alphabetic');
+    }
     const xExpBase = xTickBase + fonts.tick * (FONT_METRICS.DESC + 0.15 + SUP.raise + SUP.size * FONT_METRICS.CAP);
     if (L.xt.exponent) expLabel(L.xt.exponent, ax.l + ax.w, xExpBase, 'right', 'alphabetic');
     // axis labels and title
@@ -3225,6 +3394,12 @@ const Renderer = {
     // MATLAB placement next to the tick labels / axes; kept inside the figure if the axes leave no room
     const D = FONT_METRICS.DESC;
     if (L.xLabel) { const t = fitLabel(L.xLabel, fonts.label, false, Wpt - 2 * pad, 'X label'); painter.text(t.str, centred(ax.l + ax.w / 2, t.w, pad, Wpt - pad), Math.min(xLabelBase, Hpt - 0.5 - D * t.size), { size: t.size, family: fam, color: g.textColor, align: 'center', baseline: 'alphabetic' }); }
+    if (y2t && L.y2Label) {
+      let maxW2 = 0; for (const l of y2t.labels) maxW2 = Math.max(maxW2, Renderer.labelWidth(l, fonts.tick, fam));
+      const t = fitLabel(L.y2Label, fonts.label, false, Hpt - 2 * pad, 'Right Y label');
+      const xb = y2LabX + maxW2 + ML.yLabelGap(f0) + ML.devPad.yLabel * px + 0.905 * t.size;      // reads bottom to top like the left label
+      painter.text(t.str, Math.min(xb, Wpt - 0.5 - D * t.size), centred(ax.t + ax.h / 2, t.w, pad, Hpt - pad), { size: t.size, family: fam, color: g.textColor, align: 'center', baseline: 'alphabetic', rotate: -90 });
+    }
     if (L.yLabel) { const t = fitLabel(L.yLabel, fonts.label, false, Hpt - 2 * pad, 'Y label'); painter.text(t.str, Math.max(yLabelBase, 0.5 + 0.905 * t.size), centred(ax.t + ax.h / 2, t.w, pad, Hpt - pad), { size: t.size, family: fam, color: g.textColor, align: 'center', baseline: 'alphabetic', rotate: -90 }); }
     if (g.title) { const t = fitLabel(g.title, fonts.title, g.titleBold, Wpt - 2 * pad, 'Title'); painter.text(t.str, centred(ax.l + ax.w / 2, t.w, pad, Wpt - pad), Math.max(titleBase, 0.5 + 0.905 * t.size), { size: t.size, family: fam, color: strongText, bold: g.titleBold, align: 'center', baseline: 'alphabetic' }); }
     // legend (MATLAB geometry: 8 pt from the axes corner, see legendBox)
@@ -3259,7 +3434,7 @@ const Renderer = {
     // cursor point markers and tags
     if (cursors.length) {
       cursors.forEach((p, i) => {
-        const x = M.tx(p.x), y = M.ty(p.y);
+        const x = M.tx(p.x), y = M.tyOf(p)(p.y);
         if (!(x === x && y === y)) return;
         painter.markers(new Float64Array([x, y]), 'square', 5, { color: '#000000', width: 0.75, fill: p.color || '#FFFF00' });
         painter.text(i ? 'B' : 'A', x + 4, y - 4, { size: Math.max(7, fonts.tick * 0.6), family: fam, color: '#000000', bold: true, align: 'left', baseline: 'bottom' });
@@ -3298,12 +3473,14 @@ const S = Model.createState();
 const cache = new CurveCache();
 let channelIndex = { list: [], map: new Map() };
 const UI = {
+  fileHandles: new WeakMap(),                                      // File -> FileSystemFileHandle, for Reload
+  fileFolders: new WeakMap(),                                      // File -> { folderId, relPath } when found in a remembered folder
   selectedFileId: null, selectedChannel: null, filtered: [], currentOp: null, dirty: false,
   undo: [], redo: [], undoBytes: 0, last: { key: null, t: 0 }, renderQueued: false, lastInfo: null,
   interactions: new Set(), log: [], cursorSnap: '', workerBroken: false, workerUrl: null, fieldTimers: new Map(),
   graphErrFlags: '', tileObserver: null, autosaveTimer: 0, uiPrefs: { railW: 280, propsW: 540, theme: 'dark', hideRail: false, hideProps: false },
   plotMode: 'pan', curveSel: new Set(), curveAnchor: null, defaultProfile: null,
-  graphSel: null, graphAnchor: null, projectName: '', relinkTarget: null, multiRangeMode: 'x',
+  graphSel: null, graphAnchor: null, projectName: '', multiRangeMode: 'x',
   cpopOutside: null, worker: null, fullResConfirmed: false
 };
 
@@ -3447,6 +3624,329 @@ function parseFile(file, op, onFrac) {
     w.postMessage({ file, opts: parseOpts() });
   });
 }
+function fileRecord(f, res) {
+  return { name: f.name, size: f.size, lastModified: f.lastModified, headers: res.headers, units: res.units, cols: res.cols, n: res.n,
+    delimiter: res.delimiter, encoding: res.encoding, warnings: res.warnings, finiteCounts: res.finiteCounts, colMin: res.colMin, colMax: res.colMax, numericCols: res.numericCols,
+    handle: UI.fileHandles.get(f) || null };
+}
+/* Open CSV files.  Where the browser has the File System Access API (Chrome, Edge) the
+   picked files keep a handle, so Reload can read their current contents later without
+   asking again.  Other browsers use the plain file input. */
+const CSV_PICKER_TYPES = [{ description: 'CSV / text data', accept: { 'text/plain': ['.csv', '.tsv', '.txt', '.dat'] } }];
+async function pickCsvFiles(multiple) {
+  if (window.showOpenFilePicker) {
+    try {
+      const out = [];
+      for (const h of await window.showOpenFilePicker({ multiple: !!multiple, types: CSV_PICKER_TYPES })) { const f = await h.getFile(); UI.fileHandles.set(f, h); out.push(f); }
+      return out;
+    } catch (e) { if (e && e.name === 'AbortError') return []; /* e.g. blocked in a frame: fall back to the input */ }
+  }
+  return new Promise(resolve => {
+    const inp = el('input', { type: 'file', accept: '.csv,.tsv,.txt,.dat,text/csv', hidden: true });
+    if (multiple) inp.multiple = true;
+    inp.addEventListener('change', () => { resolve([...inp.files]); inp.remove(); });
+    inp.addEventListener('cancel', () => { resolve([]); inp.remove(); });
+    document.body.append(inp); inp.click();
+  });
+}
+async function relinkPick(t) { const f = (await pickCsvFiles(false))[0]; if (f) return addFiles([f], { linkTo: Model.unlinkedExpected(S).includes(t) ? t : null }); return 0; }
+async function openCsvFiles() { const fl = await pickCsvFiles(true); if (fl.length) return addFiles(fl); return 0; }
+/* ==========================================================================
+   Remembered file locations, so reopening a project finds its CSVs again.
+   Browsers never reveal real paths, but Chrome and Edge let a page keep the
+   handles of files and folders the user picked (in IndexedDB).  On reopening,
+   each project file is looked up by name: its own remembered handle, or a
+   remembered folder that holds it.  Reading needs the user's permission again
+   in each browser session unless they chose "Allow on every visit"; one click
+   on Reconnect asks for it (one prompt per folder, or per file picked alone).
+   Other browsers keep nothing; there, Choose folder finds every missing file
+   of a folder in one pick.
+   ========================================================================== */
+const FileMemory = {
+  ok: typeof indexedDB !== 'undefined' && typeof window.FileSystemHandle === 'function',
+  dbp: null, MAX_FOLDERS: 12, MAX_FILES: 2000,
+  db() {
+    if (!FileMemory.ok) return Promise.resolve(null);
+    if (!FileMemory.dbp) FileMemory.dbp = new Promise(res => {
+      try {
+        const rq = indexedDB.open('CSVPlotStudio.files', 1);
+        rq.onupgradeneeded = () => { const d = rq.result; d.createObjectStore('files', { keyPath: 'key' }); d.createObjectStore('folders', { keyPath: 'id' }); };
+        rq.onsuccess = () => res(rq.result); rq.onerror = () => res(null); rq.onblocked = () => res(null);
+      } catch (e) { res(null); }
+    });
+    return FileMemory.dbp;
+  },
+  async tx(store, mode, fn) {
+    const d = await FileMemory.db(); if (!d) return null;
+    return new Promise(res => {
+      try {
+        const t = d.transaction(store, mode), s = t.objectStore(store); let out = null;
+        const r = fn(s); if (r) r.onsuccess = () => { out = r.result; };
+        t.oncomplete = () => res(out); t.onerror = () => res(null); t.onabort = () => res(null);
+      } catch (e) { res(null); }
+    });
+  },
+  key: name => String(name).toLowerCase(),
+  async lookup(name) { return FileMemory.tx('files', 'readonly', s => s.get(FileMemory.key(name))); },
+  async folders() { const l = await FileMemory.tx('folders', 'readonly', s => s.getAll()); return (l || []).sort((a, b) => b.at - a.at); },
+  async folder(id) { return id ? FileMemory.tx('folders', 'readonly', s => s.get(id)) : null; },
+  /* Remember a file's location: its own handle and/or the folder + relative path it came from. */
+  async rememberFile(name, info) {
+    if (!FileMemory.ok || !(info.handle || info.folderId)) return;
+    const old = await FileMemory.lookup(name) || {};
+    const rec = { key: FileMemory.key(name), name, at: Date.now(), handle: info.handle || null, folderId: info.folderId || null, relPath: info.relPath || null };
+    if (!rec.folderId && old.folderId && old.relPath && old.relPath.split('/').pop() === name) { rec.folderId = old.folderId; rec.relPath = old.relPath; }  // keep the folder hint
+    await FileMemory.tx('files', 'readwrite', s => s.put(rec));
+    if (Math.random() < 0.05) FileMemory.trim();
+  },
+  async trim() {
+    const all = await FileMemory.tx('files', 'readonly', s => s.getAll());
+    if (!all || all.length <= FileMemory.MAX_FILES) return;
+    all.sort((a, b) => a.at - b.at);
+    await FileMemory.tx('files', 'readwrite', s => { for (const r of all.slice(0, all.length - FileMemory.MAX_FILES)) s.delete(r.key); });
+  },
+  /* Remember a picked folder (the same folder picked again keeps its id). */
+  async rememberFolder(handle) {
+    if (!FileMemory.ok) return null;
+    const list = await FileMemory.folders();
+    let rec = null;
+    for (const f of list) { try { if (await f.handle.isSameEntry(handle)) { rec = f; break; } } catch (e) { /* stale */ } }
+    rec = rec || { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
+    rec.handle = handle; rec.name = handle.name; rec.at = Date.now();
+    await FileMemory.tx('folders', 'readwrite', s => s.put(rec));
+    const old = list.filter(f => f.id !== rec.id).slice(FileMemory.MAX_FOLDERS - 1);
+    if (old.length) await FileMemory.tx('folders', 'readwrite', s => { for (const f of old) s.delete(f.id); });
+    return rec.id;
+  },
+  async forgetAll() { await FileMemory.tx('files', 'readwrite', s => s.clear()); await FileMemory.tx('folders', 'readwrite', s => s.clear()); }
+};
+/* Permission state of a handle: 'granted', 'prompt' or 'denied'. */
+async function handlePermission(h, ask) {
+  try {
+    if (!h.queryPermission) return 'granted';
+    let p = await h.queryPermission({ mode: 'read' });
+    if (p === 'prompt' && ask) p = await h.requestPermission({ mode: 'read' });
+    return p;
+  } catch (e) { return ask ? 'error' : 'prompt'; }
+}
+/* Find files by name (case-insensitive) in a folder and its subfolders.
+   Returns Map(lower name -> [{ handle, relPath }]), shallowest first. */
+async function findInFolder(dir, names, maxDepth, budget) {
+  const out = new Map(); budget = { left: budget || 20000 };
+  const walk = async (d, prefix, depth) => {
+    const subs = [];
+    for await (const h of d.values()) {
+      if (--budget.left < 0) return;
+      if (h.kind === 'file') { const k = h.name.toLowerCase(); if (names.has(k)) { if (!out.has(k)) out.set(k, []); out.get(k).push({ handle: h, relPath: prefix + h.name }); } }
+      else if (depth < maxDepth && !h.name.startsWith('.') && h.name !== 'node_modules') subs.push(h);
+    }
+    for (const s of subs) await walk(s, prefix + s.name + '/', depth + 1);
+  };
+  try { await walk(dir, '', 0); } catch (e) { /* unreadable subfolder: keep what was found */ }
+  return out;
+}
+/* Pick the best candidate for a project file among same-named files: the remembered
+   relative path first, then the shallowest. */
+function pickCandidate(cands, relPath, used) {
+  const free = (cands || []).filter(c => !used.has(c.relPath));
+  return free.find(c => relPath && c.relPath.toLowerCase() === relPath.toLowerCase()) || free[0] || null;
+}
+/* Where each missing project file was last seen.  Returns
+   { ready: [{e, file, handle, folderId, relPath}], ask: [{handle, label, kind, count}], hints: Map(e -> text) }.
+   `ready` files can be read now; `ask` lists the handles that need the user's permission first. */
+async function locateMissing() {
+  const pend = Model.unlinkedExpected(S), res = { ready: [], ask: [], hints: new Map() };
+  if (!pend.length || !FileMemory.ok) return res;
+  const folders = await FileMemory.folders(), fById = new Map(folders.map(f => [f.id, f]));
+  const perm = new Map(), permOf = async h => { if (!perm.has(h)) perm.set(h, await handlePermission(h, false)); return perm.get(h); };
+  const askMap = new Map(), used = new Set();
+  const wantAsk = (h, label, kind) => { const a = askMap.get(h) || { handle: h, label, kind, count: 0 }; a.count++; askMap.set(h, a); };
+  const leftover = [];
+  for (const e of pend) {
+    const m = await FileMemory.lookup(e.name), fold = m && fById.get(m.folderId);
+    if (m && fold) res.hints.set(e, 'last opened from ' + fold.name + '/' + (m.relPath || e.name));
+    else if (m && m.handle) res.hints.set(e, 'opened before in this browser');
+    let got = null;
+    if (m && fold && (await permOf(fold.handle)) === 'granted') got = { folder: fold };
+    if (!got && m && m.handle) {
+      const p = await permOf(m.handle);
+      if (p === 'granted') { try { const file = await m.handle.getFile(); res.ready.push({ e, file, handle: m.handle, folderId: m.folderId, relPath: m.relPath }); used.add(m.handle); continue; } catch (err) { /* moved or deleted */ } }
+      else if (p === 'prompt' && !fold) { wantAsk(m.handle, e.name, 'file'); continue; }
+    }
+    if (got) { leftover.push({ e, m, preferred: got.folder }); continue; }
+    if (m && fold && (await permOf(fold.handle)) === 'prompt') { wantAsk(fold.handle, fold.name, 'folder'); continue; }
+    leftover.push({ e, m, preferred: null });
+  }
+  // search granted folders (the remembered one first, then recent ones) for what is still missing
+  const granted = []; for (const f of folders) if ((await permOf(f.handle)) === 'granted') granted.push(f);
+  const searched = new Map();
+  for (const it of leftover) {
+    const order = (it.preferred ? [it.preferred] : []).concat(granted.filter(f => f !== it.preferred));
+    for (const f of order) {
+      if (!searched.has(f.id)) searched.set(f.id, await findInFolder(f.handle, new Set(leftover.map(x => x.e.name.toLowerCase())), 4));
+      const c = pickCandidate(searched.get(f.id).get(it.e.name.toLowerCase()), it.m && it.m.folderId === f.id ? it.m.relPath : null, used);
+      if (!c) continue;
+      try { const file = await c.handle.getFile(); used.add(c.relPath); res.ready.push({ e: it.e, file, handle: c.handle, folderId: f.id, relPath: c.relPath }); break; } catch (err) { /* unreadable */ }
+    }
+  }
+  res.ask = [...askMap.values()].sort((a, b) => (a.kind === 'folder' ? 0 : 1) - (b.kind === 'folder' ? 0 : 1) || b.count - a.count);
+  return res;
+}
+/* Load located files, each linked to its project file. */
+async function loadLocated(ready) {
+  if (!ready.length) return 0;
+  const linkMap = new Map(), files = [];
+  for (const r of ready) { UI.fileHandles.set(r.file, r.handle); if (r.folderId) UI.fileFolders.set(r.file, { folderId: r.folderId, relPath: r.relPath }); linkMap.set(r.file, r.e); files.push(r.file); }
+  return addFiles(files, { linkMap });
+}
+/* Silent step after a project opens: load every missing file that is readable without asking. */
+async function autoRelink() {
+  const loc = await locateMissing();
+  const n = await loadLocated(loc.ready);
+  if (n) log('info', '', `${n} project file(s) reloaded from where they were last opened.`);
+  return n;
+}
+/* Reconnect (a click): ask permission for the remembered folders and files, then load what they hold.
+   Browsers allow a permission prompt only shortly after a click, so if some are left a second click continues. */
+async function reconnectFiles(ask) {
+  let refused = 0;
+  for (const a of ask) {
+    const p = await handlePermission(a.handle, true);
+    if (p === 'denied') refused++;
+    else if (p !== 'granted') break;                                        // the click no longer counts: stop, keep the rest for the next click
+  }
+  const loc = await locateMissing();
+  const n = await loadLocated(loc.ready);
+  if (refused) log('warn', '', `Reading was refused for ${refused} remembered location(s).`);
+  return n;
+}
+/* Choose a folder: every missing project file in it (or its subfolders) is found by name and loaded. */
+async function chooseFolderForMissing() {
+  const pend = Model.unlinkedExpected(S);
+  if (!pend.length) return 0;
+  const names = new Set(pend.map(e => e.name.toLowerCase()));
+  if (typeof window.showDirectoryPicker === 'function') {
+    let startIn;
+    for (const e of pend) { const m = await FileMemory.lookup(e.name); if (m && m.handle) { startIn = m.handle; break; } if (m && m.folderId) { const f = await FileMemory.folder(m.folderId); if (f) { startIn = f.handle; break; } } }
+    let dir;
+    try { dir = await window.showDirectoryPicker(Object.assign({ id: 'csvplot-data', mode: 'read' }, startIn ? { startIn } : {})); }
+    catch (e) {
+      if (e && e.name === 'AbortError') return 0;
+      try { dir = await window.showDirectoryPicker({ id: 'csvplot-data', mode: 'read' }); } catch (e2) { if (e2 && e2.name === 'AbortError') return 0; dir = null; }
+    }
+    if (dir) {
+      const folderId = await FileMemory.rememberFolder(dir);
+      const found = await findInFolder(dir, names, 6, 50000), used = new Set(), ready = [];
+      for (const e of pend) {
+        const m = await FileMemory.lookup(e.name);
+        const c = pickCandidate(found.get(e.name.toLowerCase()), m && m.folderId === folderId ? m.relPath : null, used);
+        if (!c) continue;
+        try { ready.push({ e, file: await c.handle.getFile(), handle: c.handle, folderId, relPath: c.relPath }); used.add(c.relPath); } catch (err) { /* unreadable */ }
+      }
+      const n = await loadLocated(ready);
+      setStatus(ready.length ? `Found ${ready.length} of ${pend.length} missing file(s) in "${dir.name}".` : `None of the missing files are in "${dir.name}" or its subfolders.`, ready.length === pend.length ? 'ok' : 'warn');
+      return n;
+    }
+  }
+  // other browsers: a folder upload input lists every file of the folder; only the missing ones are read
+  const fl = await new Promise(resolve => {
+    const inp = el('input', { type: 'file', hidden: true }); inp.webkitdirectory = true;
+    inp.addEventListener('change', () => { resolve([...inp.files]); inp.remove(); });
+    inp.addEventListener('cancel', () => { resolve([]); inp.remove(); });
+    document.body.append(inp); inp.click();
+  });
+  if (!fl.length) return 0;
+  const byName = new Map();
+  for (const f of fl) { const k = f.name.toLowerCase(); if (names.has(k)) { if (!byName.has(k)) byName.set(k, []); byName.get(k).push({ file: f, relPath: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name }); } }
+  const linkMap = new Map(), files = [];
+  for (const e of pend) {
+    const list = (byName.get(e.name.toLowerCase()) || []).sort((a, b) => a.relPath.split('/').length - b.relPath.split('/').length);
+    const c = list.find(x => !files.includes(x.file)); if (!c) continue;
+    linkMap.set(c.file, e); files.push(c.file);
+  }
+  setStatus(files.length ? `Found ${files.length} of ${pend.length} missing file(s) in the folder.` : 'None of the missing files are in that folder or its subfolders.', files.length === pend.length ? 'ok' : 'warn');
+  return files.length ? addFiles(files, { linkMap }) : 0;
+}
+/* Choose files: picked files go to the missing project file with the same name; others are matched as usual. */
+async function chooseFilesForMissing() {
+  const fl = await pickCsvFiles(true);
+  if (!fl.length) return 0;
+  const linkMap = new Map(), taken = new Set();
+  for (const f of fl) {
+    const e = Model.unlinkedExpected(S).find(x => !taken.has(x) && x.name.toLowerCase() === f.name.toLowerCase());
+    if (e) { linkMap.set(f, e); taken.add(e); }
+  }
+  return addFiles(fl, { linkMap });
+}
+/* Current contents of a loaded file through its handle; null if there is no handle, the
+   file was moved or deleted, or read permission was refused. */
+async function readFromHandle(h) {
+  if (!h) return null;
+  try {
+    if (h.queryPermission && (await h.queryPermission({ mode: 'read' })) !== 'granted' && (await h.requestPermission({ mode: 'read' })) !== 'granted') return null;
+    const f = await h.getFile(); UI.fileHandles.set(f, h); return f;
+  } catch (e) { return null; }
+}
+/* Reload: read loaded files again from disk and swap in the new data, keeping each file's
+   curve settings on every graph (Model.replaceFileData).  Files without a usable handle
+   (other browsers, or loaded through a project relink) are picked again once; a File object
+   from an <input> is a snapshot and cannot see later changes. */
+async function reloadFiles(ids) {
+  if (UI.currentOp) { setStatus('Another operation is still running; wait or cancel it first.', 'warn'); return 0; }
+  const targets = ids.map(id => Model.file(S, id)).filter(Boolean);
+  if (!targets.length) { setStatus('Select a file in the list first.', 'warn'); return 0; }
+  const jobs = [];
+  for (const f of targets) {
+    let src = await readFromHandle(f.handle);
+    if (!src) {
+      const why = f.handle ? `"${f.name}" could not be read from its original location (moved, renamed or permission refused).` : `This browser cannot re-read "${f.name}" by itself.`;
+      if (!(await confirmBox('Reload file', `${why} Choose the updated file to reload it. Its curve settings on every graph are kept.`, 'Choose file…'))) continue;
+      src = (await pickCsvFiles(false))[0];
+      if (!src) continue;
+      if (src.name !== f.name) log('info', f.name, `Reloaded from "${src.name}".`);
+    }
+    jobs.push({ f, src });
+  }
+  if (!jobs.length) return 0;
+  const op = startOp('Reloading CSV files');
+  let done = 0;
+  try {
+    for (let i = 0; i < jobs.length; i++) {
+      if (op.cancelled) break;
+      const { f, src } = jobs[i], N = jobs.length;
+      let res;
+      try { res = await parseFile(src, op, frac => op.progress((i + frac) / N, `Reloading ${i + 1}/${N}: ${src.name} (${Math.round(frac * 100)}%)`)); }
+      catch (e) { if (op.cancelled) break; log('error', f.name, 'Could not reload file (previous data kept): ' + friendly(e)); continue; }
+      const oldN = f.n, oldCh = new Set(f.headers);
+      Model.replaceFileData(S, f, fileRecord(src, res));
+      if (UI.fileHandles.get(src)) { f.handle = UI.fileHandles.get(src); rememberLocation(src); }  // a re-picked file: next Reload needs no picking
+      cache.purgeFile(f.id);
+      const added = f.headers.filter(h => !oldCh.has(h)), gone = [...oldCh].filter(h => !f.colIndex.has(h)), dn = f.n - oldN;
+      const parts = [dn ? `${dn > 0 ? '+' : ''}${dn.toLocaleString()} rows (${f.n.toLocaleString()} now)` : `${f.n.toLocaleString()} rows, unchanged`];
+      if (added.length) parts.push(`new channel(s): ${added.slice(0, 8).join(', ')}${added.length > 8 ? ', …' : ''}`);
+      if (gone.length) parts.push(`channel(s) no longer in the file: ${gone.slice(0, 8).join(', ')}${gone.length > 8 ? ', …' : ''}`);
+      log(gone.length ? 'warn' : 'info', f.name, 'Reloaded: ' + parts.join('; ') + '.');
+      for (const w of f.warnings) if (w.level !== 'info') log(w.level, f.name, w.msg);
+      done++;
+    }
+  } finally { closeParseWorker(); endOp(op); }
+  if (done) { UI.lastInfo = null; autoPickChannels(); markDirty(); refreshAll(); }
+  setStatus(op.cancelled ? `Reload cancelled; ${done} file(s) reloaded.` : jobs.length === 1 && done === 1 ? `Reloaded ${jobs[0].f.name}.` : `${done} of ${jobs.length} file(s) reloaded.`, done === jobs.length ? 'ok' : 'warn');
+  return done;
+}
+function reloadSelected(all) {
+  if (all) return reloadFiles(S.files.map(f => f.id));
+  const id = UI.selectedFileId && Model.file(S, UI.selectedFileId) ? UI.selectedFileId : S.files.length === 1 ? S.files[0].id : null;
+  return reloadFiles(id ? [id] : []);
+}
+/* Remember where a loaded file came from, for the next time its project is opened. */
+function rememberLocation(f, e) {
+  const h = UI.fileHandles.get(f), loc = UI.fileFolders.get(f);
+  if (!h && !loc) return;
+  const info = { handle: h, folderId: loc && loc.folderId, relPath: loc && loc.relPath };
+  FileMemory.rememberFile(f.name, info);
+  if (e && e.name.toLowerCase() !== f.name.toLowerCase()) FileMemory.rememberFile(e.name, info);   // linked under another name
+}
 async function addFiles(fileList, opts) {
   opts = opts || {};
   const files = [...(fileList || [])];
@@ -3469,14 +3969,17 @@ async function addFiles(fileList, opts) {
       let res;
       try { res = await parseFile(f, op, frac => op.progress((i + frac) / N, `Reading ${i + 1}/${N}: ${f.name} (${Math.round(frac * 100)}%)`)); }
       catch (e) { if (op.cancelled) break; log('error', f.name, 'Could not read file: ' + friendly(e)); continue; }
-      const rec = { name: f.name, size: f.size, lastModified: f.lastModified, headers: res.headers, units: res.units, cols: res.cols, n: res.n,
-        delimiter: res.delimiter, encoding: res.encoding, warnings: res.warnings, finiteCounts: res.finiteCounts, colMin: res.colMin, colMax: res.colMax, numericCols: res.numericCols };
+      const rec = fileRecord(f, res);
       if (S.files.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) rec.warnings.push({ level: 'info', code: 'dup', msg: 'The same file is loaded more than once; each copy has independent curve settings.' });
-      const linked = Model.addFile(S, rec, opts.linkTo ? { noAutoLink: true } : undefined);
-      if (opts.linkTo) {
-        const m = Model.matchScore(opts.linkTo, rec);
-        Model.linkExpected(S, opts.linkTo, rec); links.push([opts.linkTo.id, rec.id]);
-        log(m.name && m.size && m.sig ? 'info' : 'warn', f.name, `Linked to project file "${opts.linkTo.name}"` + (m.name && m.size && m.sig ? '.' : ` although ${[!m.name && 'name', !m.size && 'size', !m.sig && 'header signature'].filter(Boolean).join(', ')} differ.`));
+      let linkTo = opts.linkTo || (opts.linkMap && opts.linkMap.get(f)) || null;
+      if (linkTo && !Model.unlinkedExpected(S).includes(linkTo)) linkTo = null;
+      const linked = Model.addFile(S, rec, linkTo ? { noAutoLink: true } : undefined);
+      rememberLocation(f, linkTo || linked);
+      if (linkTo) {
+        const m = Model.matchScore(linkTo, rec), diff = [!m.name && 'name', !m.size && 'size', !m.sig && 'header signature'].filter(Boolean);
+        Model.linkExpected(S, linkTo, rec); links.push([linkTo.id, rec.id]);
+        // a log that grew keeps its name and headers: only a name or header change deserves a warning
+        log(m.name && (m.sig || !linkTo.headerSig) ? 'info' : 'warn', f.name, `Linked to project file "${linkTo.name}"` + (diff.length ? ` (${diff.join(', ')} changed).` : '.'));
       } else if (linked) { links.push([linked.id, rec.id]); const m = Model.matchScore(linked, rec); log('info', f.name, `Project settings for "${linked.name}" applied (matched by ${[m.name && 'name', m.size && 'size', m.sig && 'header signature'].filter(Boolean).join(', ')}).`); }
       for (const w of rec.warnings) if (w.level !== 'info' || w.code === 'unitsRow') log(w.level === 'info' ? 'info' : w.level, f.name, w.msg);
       loaded++;
@@ -3606,6 +4109,7 @@ function renderChannelWindow() {
     g && g.x === c.name ? el('span', { class: 'tag', text: 'X' }) : null, g && g.y === c.name ? el('span', { class: 'tag', text: 'Y' }) : null,
     g && g.x && (g.xAlt || []).includes(c.name) ? el('span', { class: 'tag alt', text: 'X alt', title: 'Alt (alternative) of X channel ' + g.x }) : null,
     g && g.y && (g.yAlt || []).includes(c.name) ? el('span', { class: 'tag alt', text: 'Y alt', title: 'Alt (alternative) of Y channel ' + g.y }) : null,
+    g && (g.yExtra || []).includes(c.name) ? el('span', { class: 'tag', text: 'Y+', title: 'Plotted as another Y curve' + (g.y2 && yExtraSide(g, c.name) === 'right' ? ' (right axis)' : '') }) : null,
     el('span', { class: 'pres ' + pres, text: pres === 'all' ? 'all' : pres === 'one' ? '1' : `${c.count}/${N}` })));
   }
   box.querySelector('.vwin').replaceChildren(...rows);
@@ -3646,6 +4150,37 @@ function removeAlt(axis, name) {
   afterGraphChange(g, axis);
   setStatus(`Removed ${axis.toUpperCase()} alt ${name}.`);
 }
+/* Plot the selected channel as another Y curve (one per file that has it). */
+function addExtraY() {
+  const g = Model.active(S), ch = UI.selectedChannel;
+  if (!g) return;
+  if (!ch) { setStatus('Select a channel in the list first.', 'warn'); return; }
+  if (ch === g.x) { setStatus(`${ch} is the X channel of "${g.name}".`, 'warn'); return; }
+  if (g.y && (axisChannels(g, 'y').includes(ch) || (g.yExtra || []).includes(ch))) { setStatus(`${ch} is already ${ch === g.y ? 'the Y channel' : (g.yExtra || []).includes(ch) ? 'a Y curve' : 'a Y alt'} of "${g.name}".`, 'warn'); return; }
+  let r;
+  change(null, () => { r = Model.addExtra(S, g, ch); });
+  afterGraphChange(g, r === 'set' ? 'y' : 'yExtra');
+  const n = S.files.filter(f => f.colIndex.has(ch)).length;
+  setStatus(r === 'set' ? `Y channel of "${g.name}" set to ${ch} (it had none).` : `${ch} added to "${g.name}" as another Y curve (${n} file${n === 1 ? '' : 's'} with it).` + (g.y2 ? ' Use the L/R button in the Graph tab to put it on the right axis.' : ''), 'ok');
+}
+function removeExtraY(name) {
+  const g = Model.active(S); if (!g) return;
+  change(null, () => Model.removeExtra(g, name));
+  afterGraphChange(g, 'yExtra');
+  setStatus(`Removed Y curve ${name}.`);
+}
+/* Side of an extra Y channel's curves: 'right', 'left' or 'mixed'. */
+function yExtraSide(g, name) {
+  const sides = new Set(S.files.filter(f => f.colIndex.has(name)).map(f => g.curves[Model.extraKey(f.id, name)]).filter(Boolean).map(c => c.yAxis));
+  return sides.size > 1 ? 'mixed' : sides.has('right') ? 'right' : 'left';
+}
+function toggleExtraSide(name) {
+  const g = Model.active(S); if (!g) return;
+  const to = yExtraSide(g, name) === 'right' ? 'left' : 'right';
+  change(null, () => { for (const f of S.files) { const c = g.curves[Model.extraKey(f.id, name)]; if (c) c.yAxis = to; } });
+  afterGraphChange(g, 'yExtra');
+  setStatus(`${name} now uses the ${to} Y axis.`);
+}
 /* Graph tab: the X/Y channels and their alt channels, read-only (set them in
    the Channels list), all shown as the same kind of chip box. */
 function renderChannelBoxes() {
@@ -3666,6 +4201,15 @@ function renderChannelBoxes() {
     const alts = names.slice(1);
     $('alt' + AX).replaceChildren(...(alts.length ? alts.map((n, i) => item(n, axis, true, i === alts.length - 1)) : [el('span', { class: 'dim', text: `none (+ ${AX} alt in the Channels list)` })]));
   }
+  const ex = g.yExtra || [];
+  $('extraY').replaceChildren(...(ex.length ? ex.map((name, i) => {
+    const inFiles = S.files.filter(f => f.colIndex.has(name)).length, miss = N > 0 && inFiles === 0, side = yExtraSide(g, name);
+    return el('span', { class: 'cname' + (miss ? ' miss' : ''), role: 'listitem', title: miss ? `${name} is not in any loaded file` : `${name}: its own curve in ${inFiles} of ${N} file(s)` },
+      el('span', { class: 'anm', text: (miss ? '⚠ ' : '') + name }),
+      g.y2 ? el('button', { type: 'button', class: 'side', text: side === 'right' ? 'R' : side === 'left' ? 'L' : 'L/R', title: `On the ${side === 'mixed' ? 'left and right' : side} Y axis: click to move it to the ${side === 'right' ? 'left' : 'right'}`, 'aria-label': `Move ${name} to the ${side === 'right' ? 'left' : 'right'} Y axis`, onclick: () => toggleExtraSide(name) }) : null,
+      el('button', { type: 'button', text: '✕', title: 'Remove this Y curve', 'aria-label': `Remove Y curve ${name}`, onclick: () => removeExtraY(name) }),
+      i < ex.length - 1 ? el('span', { class: 'sep', text: ',' }) : null);
+  }) : [el('span', { class: 'dim', text: 'none (+ Y curve in the Channels list)' })]));
 }
 
 /* =============================== graphs ================================= */
@@ -3755,6 +4299,7 @@ function loadGraphFields() {
   }
   $('g_xLabel').placeholder = 'auto: ' + (Renderer.axisAutoLabel(S, g, 'x') || 'channel [unit]');
   $('g_yLabel').placeholder = 'auto: ' + (Renderer.axisAutoLabel(S, g, 'y') || 'channel [unit]');
+  $('g_y2Label').placeholder = 'auto: ' + (Renderer.axisAutoLabel(S, g, 'y2') || 'channel [unit]');
   renderChannelBoxes();
   updateFieldStates(); updatePxInfo();
 }
@@ -3765,6 +4310,7 @@ function updateFieldStates() {
   $('manualNote').textContent = g.limitMode === 'manual' ? 'Manual limits are active. Tick step 0 = automatic; ticks fall on multiples of the step.' : `Not used in "${LIMIT_MODES[g.limitMode]}" mode (values are kept). Tick step 0 = automatic.`;
   $('posBox').classList.toggle('deemph', g.positionMode !== 'manual');
   $('fftWinBox').hidden = g.domain !== 'fft';
+  for (const e of document.querySelectorAll('#props .y2only')) e.hidden = !g.y2;
 }
 function updatePxInfo() {
   const g = Model.active(S); if (!g) return;
@@ -3792,7 +4338,9 @@ function commitGraphField(t) {
 }
 function afterGraphChange(g, k) {
   if (k === 'domain') { updateFieldStates(); renderGraphList(); }
-  if (k === 'x' || k === 'y' || k === 'xScaleType' || k === 'yScaleType' || k === 'domain' || k === 'fftWindow') { delete S.temp.views[g.id]; S.temp.cursors[g.id] = []; updateCursorReadout(); renderChannelWindow(); renderGraphList(); loadGraphFields(); }
+  if (k === 'yExtra') { Model.ensureGraphCurves(S, g); renderChannelWindow(); renderGraphList(); loadGraphFields(); buildCurvesUI(); rebuildCursorCurveOptions(); }
+  if (k === 'y2') { Model.ensureGraphCurves(S, g); updateFieldStates(); renderChannelBoxes(); buildCurveEditor(); }
+  if (k === 'x' || k === 'y' || k === 'xScaleType' || k === 'yScaleType' || k === 'y2' || k === 'y2ScaleType' || k === 'domain' || k === 'fftWindow') { delete S.temp.views[g.id]; S.temp.cursors[g.id] = []; updateCursorReadout(); renderChannelWindow(); renderGraphList(); loadGraphFields(); }
   if (k === 'name') { renderGraphList(); const t = document.querySelector(`.tile[data-gid="${g.id}"] .nm`); if (t) t.textContent = g.name; }
   if (k === 'limitMode' || k === 'positionMode') updateFieldStates();
   if (k === 'widthCm' || k === 'heightCm') updatePxInfo();
@@ -3841,12 +4389,12 @@ function refreshCursors(g) {
   const list = S.temp.cursors[g.id]; if (!list || !list.length) return;
   for (const p of list) {
     if (!p.fileId) continue;
-    const f = Model.file(S, p.fileId), c = g.curves[p.fileId];
+    const f = Model.file(S, p.fileId), c = g.curves[p.curveId || p.fileId];
     if (!f || !c || !c.use) { p.stale = true; continue; }
     const res = cache.get(f, g, c);
     if (!res.ok) { p.stale = true; continue; }
     const i = Decimator.lowerBound(res.rows, p.row, 0, res.rows.length);
-    if (i < res.rows.length && res.rows[i] === p.row) { p.x = res.x[i]; p.y = res.y[i]; p.idx = i; p.stale = false; p.label = c.legend || f.name; p.color = c.color; }
+    if (i < res.rows.length && res.rows[i] === p.row) { p.x = res.x[i]; p.y = res.y[i]; p.idx = i; p.stale = false; p.label = c.legend || f.name; p.color = c.color; p.right = !!(g.y2 && c.yAxis === 'right'); }
     else p.stale = true;
   }
 }
@@ -3870,7 +4418,7 @@ function drawCanvas(cv, g, size) {
 /* Everything a tile's picture depends on: graph and curve settings, loaded
    files, zoom, cursors, size and device pixel ratio. */
 function tileSignature(g, size) {
-  const cur = (S.temp.cursors[g.id] || []).map(p => [p.fileId, p.row, p.x, p.y]);
+  const cur = (S.temp.cursors[g.id] || []).map(p => [p.curveId || p.fileId, p.row, p.x, p.y]);
   return JSON.stringify([g, S.files.map(f => f.id), S.temp.views[g.id] || null, cur, size.Wpt, size.Hpt, size.cssPerPt, window.devicePixelRatio || 1]);
 }
 function renderNow() {
@@ -3914,7 +4462,7 @@ function renderNow() {
 
 /* =========================== plot interaction =========================== */
 function cancelInteractions() { for (const i of UI.interactions) i.cancel(); $('boxZoom').hidden = true; }
-function curView(info) { const L = info.layout.lim; return { x0: L.X[0], x1: L.X[1], y0: L.Y[0], y1: L.Y[1] }; }
+function curView(info) { const L = info.layout.lim; return { x0: L.X[0], x1: L.X[1], y0: L.Y[0], y1: L.Y[1], y20: L.Y2 ? L.Y2[0] : null, y21: L.Y2 ? L.Y2[1] : null }; }
 const Tf = (v, log) => log ? Math.log10(v) : v, Ti = (v, log) => log ? Math.pow(10, v) : v;
 function setView(g, v) { Model.applyView(S, g, v); scheduleRender(); }
 function resetView(g) { g = g || Model.active(S); if (!g) return; Model.resetView(S, g); scheduleRender(); setStatus('View reset.'); }
@@ -3946,7 +4494,7 @@ function attachInteractions(cv, getGid) {
     const info = cv._info.info, p = toPt(e), M = info.mappers;
     if (!drag) {
       const ax = info.layout.ax;
-      $('hoverReadout').textContent = inAx(p, ax) ? `x = ${Util.fmtNum(M.ix(p.x), 6)}   y = ${Util.fmtNum(M.iy(p.y), 6)}` : '';
+      $('hoverReadout').textContent = inAx(p, ax) ? `x = ${Util.fmtNum(M.ix(p.x), 6)}   y = ${Util.fmtNum(M.iy(p.y), 6)}` + (info.layout.lim.hasY2 ? `   y2 = ${Util.fmtNum(M.iy2(p.y), 6)}` : '') : '';
       if (inAx(p, ax)) showGuide(cv, info, p, cv._info.cssPerPt, e.altKey); else $('guideLine').hidden = true;
       return;
     }
@@ -3957,7 +4505,9 @@ function attachInteractions(cv, getGid) {
       const L = drag.lim, ax = drag.ax, v = drag.v0;
       const x0 = Tf(v.x0, L.xlog), x1 = Tf(v.x1, L.xlog), y0 = Tf(v.y0, L.ylog), y1 = Tf(v.y1, L.ylog);
       const dx = (p.x - drag.p0.x) / ax.w * (x1 - x0), dy = (p.y - drag.p0.y) / ax.h * (y1 - y0);
-      setView(g, { x0: Ti(x0 - dx, L.xlog), x1: Ti(x1 - dx, L.xlog), y0: Ti(y0 + dy, L.ylog), y1: Ti(y1 + dy, L.ylog) });
+      const nv = { x0: Ti(x0 - dx, L.xlog), x1: Ti(x1 - dx, L.xlog), y0: Ti(y0 + dy, L.ylog), y1: Ti(y1 + dy, L.ylog) };
+      if (L.hasY2) { const a = Tf(v.y20, L.y2log), b = Tf(v.y21, L.y2log), d2 = (p.y - drag.p0.y) / ax.h * (b - a); nv.y20 = Ti(a + d2, L.y2log); nv.y21 = Ti(b + d2, L.y2log); }
+      setView(g, nv);
     } else {
       const b = $('boxZoom'); b.hidden = false;
       b.style.left = Math.min(drag.c0.x, e.clientX) + 'px'; b.style.top = Math.min(drag.c0.y, e.clientY) + 'px';
@@ -3971,7 +4521,9 @@ function attachInteractions(cv, getGid) {
       const p = toPt(e), M = cv._info.info.mappers, g = Model.graph(S, d.gid);
       if (g && Math.abs(p.x - d.p0.x) * cv._info.cssPerPt > 5 && Math.abs(p.y - d.p0.y) * cv._info.cssPerPt > 5) {
         const xa = M.ix(Math.min(p.x, d.p0.x)), xb = M.ix(Math.max(p.x, d.p0.x)), ya = M.iy(Math.max(p.y, d.p0.y)), yb = M.iy(Math.min(p.y, d.p0.y));
-        setView(g, { x0: xa, x1: xb, y0: ya, y1: yb });
+        const nv = { x0: xa, x1: xb, y0: ya, y1: yb };
+        if (d.lim.hasY2) { nv.y20 = M.iy2(Math.max(p.y, d.p0.y)); nv.y21 = M.iy2(Math.min(p.y, d.p0.y)); }
+        setView(g, nv);
       }
     }
   };
@@ -3996,6 +4548,7 @@ function attachInteractions(cv, getGid) {
     const nv = Object.assign({}, v);
     if (zx) { nv.x0 = Ti(cx + (Tf(v.x0, L.xlog) - cx) * k, L.xlog); nv.x1 = Ti(cx + (Tf(v.x1, L.xlog) - cx) * k, L.xlog); }
     if (zy) { nv.y0 = Ti(cy + (Tf(v.y0, L.ylog) - cy) * k, L.ylog); nv.y1 = Ti(cy + (Tf(v.y1, L.ylog) - cy) * k, L.ylog); }
+    if (zy && L.hasY2) { const c2 = Tf(M.iy2(p.y), L.y2log); nv.y20 = Ti(c2 + (Tf(v.y20, L.y2log) - c2) * k, L.y2log); nv.y21 = Ti(c2 + (Tf(v.y21, L.y2log) - c2) * k, L.y2log); }
     if (Number.isFinite(nv.x0) && Number.isFinite(nv.x1) && nv.x1 > nv.x0 && Number.isFinite(nv.y0) && nv.y1 > nv.y0) setView(g, nv);
   }, { passive: false });
 }
@@ -4003,7 +4556,7 @@ function attachInteractions(cv, getGid) {
 /* ------------------------------- cursors -------------------------------- */
 function placeCursor(g, info, p, cssPerPt) {
   const M = info.mappers, best = snapPoint(info, p, cssPerPt);
-  const pt = best ? Object.assign(best, { snapped: true }) : { fileId: null, x: M.ix(p.x), y: M.iy(p.y), snapped: false, label: 'free position' };
+  const pt = best ? Object.assign(best, { snapped: true }) : { fileId: null, curveId: null, x: M.ix(p.x), y: M.iy(p.y), snapped: false, label: 'free position' };
   const list = S.temp.cursors[g.id] = (S.temp.cursors[g.id] || []);
   list.push(pt); if (list.length > 2) list.shift();
   updateCursorReadout(); scheduleRender();
@@ -4023,7 +4576,7 @@ function updateCursorReadout() { const g = Model.active(S); $('cursorReadout').t
 function rebuildCursorCurveOptions() {
   const sel = $('cursorCurve'), g = Model.active(S); if (!g) return;
   sel.replaceChildren(el('option', { value: '', text: 'Nearest curve' }));
-  for (const f of S.files) { const c = g.curves[f.id]; sel.append(el('option', { value: f.id, text: (c && c.legend) || f.name })); }
+  for (const r of Model.orderedRows(S, g)) { if (!r.file) continue; const c = g.curves[r.id]; sel.append(el('option', { value: r.id, text: (c && c.legend) || r.name })); }
   if (![...sel.options].some(o => o.value === UI.cursorSnap)) UI.cursorSnap = '';
   sel.value = UI.cursorSnap;
 }
@@ -4249,38 +4802,72 @@ async function openProjectFile(file) {
   const report = Project.apply(S, proj);
   cache.clear(); UI.undo = []; UI.redo = []; UI.undoBytes = 0;
   UI.projectName = file.name;                                  // "Save Project" suggests this name next time
-  markClean(); refreshAll(); showProjectReport(report, file.name);
+  markClean(); refreshAll(); await afterProjectOpen(report, file.name);
 }
-function showProjectReport(rep, name) {
-  const body = el('div');
-  body.append(el('p', { text: `Project "${name}" loaded with ${S.graphs.length} graph(s).` }));
-  if (rep.linked.length) body.append(el('h4', { text: 'Linked to loaded files' }), el('ul', null, rep.linked.map(l => el('li', { text: `${l.name} → ${l.file}${l.exact ? ' (name, size and header signature match)' : ' (partial match: check)'}` }))));
-  if (rep.missing.length) body.append(el('h4', { text: 'Not loaded yet' }), el('p', { class: 'dim', text: 'Load these CSVs (they are matched by name, size and header signature) or use Relink Files to choose a file manually. Their settings are kept meanwhile.' }), el('ul', null, rep.missing.map(m => el('li', { text: m }))));
-  if (rep.possible.length) body.append(el('h4', { text: 'Possible matches (not linked automatically)' }), el('ul', null, rep.possible.map(p => el('li', { text: `${p.name}: ${p.candidates.join(', ')}` }))));
-  if (rep.extraLoaded.length) body.append(el('h4', { text: 'Loaded files not in the project (default settings)' }), el('ul', null, rep.extraLoaded.map(m => el('li', { text: m }))));
-  if (rep.problems.length) body.append(el('h4', { text: 'Notes' }), el('ul', null, rep.problems.slice(0, 50).map(m => el('li', { text: m }))));
-  const btns = [{ label: 'Close', value: null }];
-  if (rep.missing.length) btns.unshift({ label: 'Relink files…', value: 'relink', cls: 'primary' });
-  Modal.open('Project opened', body, btns, { width: '640px' }).then(v => { if (v === 'relink') setTimeout(openRelink, 0); });
+/* After a project (or the last session) opens: load every file that can be found where it
+   was last opened without asking; if some are still missing, show Relink Files with a summary. */
+async function afterProjectOpen(rep, name) {
   for (const p of rep.problems) log('info', name, p);
+  const total = S.expected.length;
+  let auto = 0;
+  try { auto = await autoRelink(); } catch (e) { log('warn', name, 'Could not look for the project files: ' + friendly(e)); }
+  const left = Model.unlinkedExpected(S).length, linked = total - left;
+  const msg = `Opened ${name}: ${S.graphs.length} graph(s), ${linked} of ${total} file(s) linked` + (auto ? ` (${auto} reloaded from their last location)` : '') + '.';
+  if (!left) { setStatus(msg + (rep.problems.length ? ' Notes are in Messages.' : ''), 'ok'); return; }
+  setStatus(msg + ` ${left} still missing.`, 'warn');
+  openRelink({ intro: msg, report: rep, located: true });
 }
-function openRelink() {
-  const pend = Model.unlinkedExpected(S);
-  const body = el('div');
-  if (!pend.length) { body.append(el('p', { text: 'All project files are linked to loaded CSV files.' })); Modal.open('Relink files', body); return; }
-  body.append(el('p', { class: 'dim', text: 'Choose which loaded CSV receives each project file\'s settings, or load the file directly. ✓ marks matching name/size/header signature.' }));
-  const tbl = el('table', null, el('thead', null, el('tr', null, ['Project file', 'Size', 'Columns', 'Loaded file', '', '', ''].map(h => el('th', { text: h })))));
-  const tb = el('tbody');
-  for (const e of pend) {
-    const sel = el('select', { 'aria-label': 'Loaded file for ' + e.name }, el('option', { value: '', text: '(choose)' }));
-    for (const f of S.files) { const m = Model.matchScore(e, f); sel.append(el('option', { value: f.id, text: `${f.name}  ${m.name ? 'name✓' : ''} ${m.size ? 'size✓' : ''} ${m.sig ? 'header✓' : ''}`, selected: m.auto })); }
-    tb.append(el('tr', null, el('td', { text: e.name }), el('td', { text: e.size ? Util.fmtBytes(e.size) : '?' }), el('td', { text: String(e.headerCount || '?') }), el('td', null, sel),
-      el('td', null, el('button', { text: 'Link', onclick: async () => { const f = Model.file(S, sel.value); if (!f) return; await manualLink(e, f); openRelink(); } })),
-      el('td', null, el('button', { text: 'Load file…', onclick: () => { UI.relinkTarget = e; Modal.close(null); $('relinkInput').value = ''; $('relinkInput').click(); } })),
-      el('td', null, el('button', { class: 'danger', text: 'Discard', title: 'Forget this project file\'s settings', onclick: () => { beginChange(null); S.expected = S.expected.filter(x => x !== e); for (const g of S.graphs) delete g.curves[e.id]; markDirty(); refreshAll(); openRelink(); } }))));
+/* Relink Files: one place to bring back the project files that are not loaded.
+   The big actions handle every missing file at once (Reconnect, Choose folder,
+   Choose files); each row can still be picked or linked by hand. */
+async function openRelink(opt) {
+  opt = opt && opt.intro !== undefined ? opt : {};
+  const pend = Model.unlinkedExpected(S), total = S.expected.length;
+  const body = el('div', { class: 'relink' });
+  if (opt.intro) body.append(el('p', { text: opt.intro }));
+  if (!pend.length) { body.append(el('p', { text: total ? `All ${total} project file(s) are linked.` : 'This project has no files to link.' })); Modal.open('Relink files', body); return; }
+  const loc = await locateMissing().catch(() => ({ ready: [], ask: [], hints: new Map() }));
+  if (loc.ready.length && !opt.located) { await loadLocated(loc.ready); return openRelink(Object.assign({}, opt, { located: true })); }   // became readable meanwhile
+  const askCount = loc.ask.reduce((n, a) => n + a.count, 0);
+  const run = fn => async () => { Modal.close(null); await fn(); if (Model.unlinkedExpected(S).length) openRelink(); else setStatus(`All ${S.expected.length} project file(s) linked.`, 'ok'); };
+  body.append(el('p', { class: 'dim', text: `${pend.length} of ${total} project file(s) ${pend.length === 1 ? 'is' : 'are'} not loaded yet. Their curve settings are kept until you bring them back.` }));
+  const acts = el('div', { class: 'rl-acts' });
+  if (askCount) {
+    const where = loc.ask.filter(a => a.kind === 'folder').map(a => '"' + a.label + '"');
+    acts.append(el('button', { class: 'primary', text: `Reconnect ${askCount} file${askCount > 1 ? 's' : ''}`, onclick: run(() => reconnectFiles(loc.ask)) }),
+      el('span', { class: 'dim', text: (where.length ? `Found where you last opened them (${where.join(', ')}). ` : 'Found where you last opened them. ') + 'Your browser asks once to let the tool read them again' + (loc.ask.length > 1 ? ` (${loc.ask.length} prompts)` : '') + '.' }));
   }
-  tbl.append(tb); body.append(tbl);
-  Modal.open('Relink files', body, null, { width: '860px' });
+  acts.append(el('button', { class: askCount ? '' : 'primary', text: 'Choose folder…', onclick: run(chooseFolderForMissing) }),
+    el('span', { class: 'dim', text: 'Pick the folder that holds them: every missing file in it or its subfolders is found by name.' + (FileMemory.ok ? ' The folder is remembered for next time.' : '') }),
+    el('button', { text: 'Choose files…', onclick: run(chooseFilesForMissing) }),
+    el('span', { class: 'dim', text: 'Select one or more of the files; each goes to the project file with the same name.' }));
+  body.append(acts);
+  const spare = S.files.filter(f => !S.expected.some(x => x.linkedId === f.id));
+  const list = el('div', { class: 'rl-list' });
+  for (const e of pend) {
+    const hint = loc.hints.get(e) || 'not opened in this browser before';
+    const row = el('div', { class: 'rl-row' },
+      el('div', { class: 'rl-name' }, el('span', { text: e.name }), el('span', { class: 'dim small', text: [e.size ? Util.fmtBytes(e.size) : '', e.headerCount ? e.headerCount + ' columns' : '', hint].filter(Boolean).join(' · ') })));
+    if (spare.length) {
+      const sel = el('select', { 'aria-label': 'Loaded file for ' + e.name, title: 'Give this project file\'s settings to a CSV that is already loaded' }, el('option', { value: '', text: 'Use loaded file…' }));
+      for (const f of spare) { const m = Model.matchScore(e, f); sel.append(el('option', { value: f.id, text: f.name + (m.sig ? '  (same headers)' : '') })); }
+      sel.addEventListener('change', async () => { const f = Model.file(S, sel.value); if (!f) return; Modal.close(null); await manualLink(e, f); openRelink(); });
+      row.append(sel);
+    }
+    row.append(el('button', { text: 'Pick…', title: 'Choose the file for this project file (any name)', onclick: run(() => relinkPick(e)) }),
+      el('button', { class: 'danger', text: 'Forget', title: 'Drop this project file and its curve settings', onclick: () => { beginChange(null); S.expected = S.expected.filter(x => x !== e); for (const g of S.graphs) for (const k of Object.keys(g.curves)) if (Model.baseId(k) === e.id) delete g.curves[k]; markDirty(); refreshAll(); openRelink(); } }));
+    list.append(row);
+  }
+  body.append(list);
+  const rep = opt.report;
+  if (rep && (rep.possible.length || rep.extraLoaded.length || rep.problems.length)) {
+    const d = el('details', null, el('summary', { text: 'Details' }));
+    if (rep.possible.length) d.append(el('h4', { text: 'Possible matches (not linked automatically)' }), el('ul', null, rep.possible.map(p => el('li', { text: `${p.name}: ${p.candidates.join(', ')}` }))));
+    if (rep.extraLoaded.length) d.append(el('h4', { text: 'Loaded files not in the project (default settings)' }), el('ul', null, rep.extraLoaded.map(m => el('li', { text: m }))));
+    if (rep.problems.length) d.append(el('h4', { text: 'Notes' }), el('ul', null, rep.problems.slice(0, 50).map(m => el('li', { text: m }))));
+    body.append(d);
+  }
+  Modal.open('Relink files', body, [{ label: 'Later', value: null }], { width: '720px' });
 }
 async function manualLink(e, f) {
   const m = Model.matchScore(e, f);
@@ -4310,7 +4897,8 @@ async function restoreAutosave() {
   try {
     const proj = Project.parse(JSON.stringify(a.project));
     const rep = Project.apply(S, proj); cache.clear(); UI.undo = []; UI.redo = [];
-    refreshAll(); showProjectReport(rep, 'autosave from ' + new Date(a.savedAt).toLocaleString());
+    $('sessionBanner').hidden = true;
+    refreshAll(); await afterProjectOpen(rep, 'last session (' + new Date(a.savedAt).toLocaleString() + ')');
   } catch (e) { Modal.open('Restore failed', friendly(e)); }
   $('sessionBanner').hidden = true;
 }
@@ -4320,11 +4908,14 @@ function showHelp() {
   const presetRows = GRAPH_FIELDS.filter(f => f.g === 'style').map(f => `<tr><td><code>${Util.escapeHtml(f.k)}</code></td><td>${Util.escapeHtml(String(f.d))}</td></tr>`).join('');
   const div = el('div'); div.innerHTML = `
 <h4>Data processing order (per graph and file)</h4>
-<ol><li>Read the graph's X and Y channels from the file (or, if the file lacks one, the first of its alt channels that the file has).</li><li>Use the common length of both columns.</li><li>Apply start/end rows (1-based, inclusive; "end" or "end-N" allowed).</li><li>Remove rows where X or Y is NaN/±Inf.</li><li>Unit conversion (X and Y).</li><li>Scale factor.</li><li>Offset.</li><li>Validate X for filtering (sample rate = 1 / median positive ΔX).</li><li>Optional zero-phase low-pass filter on Y.</li><li>Preview only: min/max decimation when a curve exceeds "Preview max points". Cursors and exports use the full-resolution result (unless "Decimate exports" is ticked).</li></ol>
+<ol><li>Read the graph's X and Y channels from the file (or, if the file lacks one, the first of its alt channels that the file has).</li><li>Use the common length of both columns.</li><li>Apply start/end rows (1-based, inclusive; "end" or "end-N" allowed).</li><li>Remove rows where X or Y is NaN/±Inf.</li><li>Unit conversion (X and Y).</li><li>Scale factor.</li><li>Offset.</li><li>Optional X denoise: X is smoothed as a signal in row order and the result is used as the X axis.</li><li>Validate X for filtering (sample rate = 1 / median positive ΔX).</li><li>Optional zero-phase low-pass filter on Y.</li><li>Preview only: min/max decimation when a curve exceeds "Preview max points". Cursors and exports use the full-resolution result (unless "Decimate exports" is ticked).</li></ol>
 <h4>Alt channels (different CSV formats)</h4>
-<p>Channels are set only in the Channels list on the left: select one and click <b>Set X</b> / <b>Set Y</b> (or double-click for Y). When files name the same signal differently (e.g. <code>Speed</code> in one format, <code>vCar</code> in another), set Y to one of them, then select the other and click <b>+ Y alt</b> (<b>+ X alt</b> for X). Each file uses the channel if it has it, otherwise the first alt it has, so every file still gets one curve on the same graph. The Graph tab shows the X/Y channels and their alts (✕ removes an alt); the channel list tags them, and projects save them. Setting an unrelated channel with Set X/Y clears that axis's alts; setting one of its alts keeps the group. <b>⇅ Swap</b> moves alts, labels, manual limits, scale types, reference lines and each curve's conversion/scale/offset with their channel (filter settings stay on Y). Channel list → <b>Group by files</b> lists channels under each set of files that contains them.</p>
+<p>Channels are set only in the Channels list on the left: select one and click <b>Set X</b> / <b>Set Y</b> (or double-click for Y). When files name the same signal differently (e.g. <code>Speed</code> in one format, <code>vCar</code> in another), set Y to one of them, then select the other and click <b>+ Y alt</b> (<b>+ X alt</b> for X). Each file uses the channel if it has it, otherwise the first alt it has, so every file still gets one curve on the same graph. The Graph tab shows the X/Y channels and their alts (✕ removes an alt); the channel list tags them, and projects save them. Setting an unrelated channel with Set X/Y clears that axis's alts; setting one of its alts keeps the group. <b>⇅ Swap</b> moves alts, labels, manual limits, scale types, reference lines and each curve's conversion/scale/offset/filter with their channel. Channel list → <b>Group by files</b> lists channels under each set of files that contains them.</p>
+<h4>Several channels on one graph, secondary Y axis</h4>
+<p>To plot more channels of the same CSV on a graph, select a channel and click <b>+ Y curve</b> (or Ctrl+Enter in the channel list). Every file that has it gets its own curve next to its Y curve, with its own settings in the Curves tab; the Graph tab lists them under <b>Secondary Y</b> (✕ removes one). Tick <b>Secondary Y axis (right)</b> in the Graph tab for a right-hand axis with its own scale, limits (R min/max/step in Manual mode) and label; then click the L/R button next to a Secondary Y channel, or set <b>Y axis</b> in the curve editor, to move curves to it. The secondary axis is off by default, and turning it off puts every curve back on the left axis.</p>
 <h4>Filter</h4>
 <p><b>Automatic</b> (default type): estimates the noise level along the curve and removes it only where it is present, so a curve that is partly noisy and partly clean keeps its clean parts, steps and peaks. It works in sample order and needs no cutoff, order or X spacing. <b>Butterworth</b>: order-N Butterworth applied forward and backward (filtfilt, as MATLAB <code>butter</code> + <code>filtfilt</code>). Because it runs twice, the magnitude is −6 dB at the cutoff and the roll-off is 2N. It is <i>not</i> equivalent to MATLAB <code>lowpass()</code>, which designs a different filter. <b>Legacy 1-pole</b>: the original application's cascaded exponential smoother, kept so old projects reproduce. Cutoff is in cycles per transformed X unit.</p>
+<p><b>Low-pass filter (X)</b> (curve editor): smooths a noisy X channel (e.g. a measured position or a jittery time stamp) while it stays the X axis. It uses the same filter types; Butterworth and Legacy take the sample rate from X's mean step (span ÷ rows), so X must progress overall from the first to the last row, while Automatic works on any X. The denoised X is what is plotted, exported, used by cursors and used for the Y filter's sample rate and the FFT.</p>
 <h4>Spectrum (FFT)</h4>
 <p>Curves tab → Show → Spectrum plots the single-sided amplitude spectrum of each processed curve (after rows, transforms and filter). The mean is removed, the window is applied, and the data are zero-padded to a power of two; a sine of amplitude A shows a peak of about A. Frequency is in cycles per transformed X unit (Hz when X is in seconds) and needs X increasing with roughly uniform spacing. Use the start/end rows to analyse one segment.</p>
 <h4>Axis limit modes</h4>
@@ -4335,8 +4926,12 @@ function showHelp() {
 <table><thead><tr><th>Field</th><th>Default</th></tr></thead><tbody>${presetRows}</tbody></table>
 <h4>Reference lines</h4>
 <p>Choose │ V-line or ─ H-line in the plot toolbar and click the plot (the position snaps to the nearest data point within 10 px, otherwise the pointer position is used; hold Alt to never snap), right-click the plot for the same actions, or use the │A/─A/│B/─B buttons to place lines at measurement cursors. Right-click near a line to remove it. Values are listed (and editable) in Advanced → Reference lines.</p>
+<h4>Reopening a project</h4>
+<p>A project stores the names of its CSV files, not the data. When you open it (or restore the last session), the tool looks for each file where it was last opened in this browser. In Chrome and Edge, files you loaded with Load CSVs, dropped on the window or found through <b>Choose folder</b> are remembered, so the project's files load by themselves when the browser still allows reading them (choose <i>Allow on every visit</i> when it asks, and they load with no click at all). Otherwise <b>Relink Files</b> opens with one <b>Reconnect</b> button that asks once per folder. <b>Choose folder…</b> finds every missing file in a folder and its subfolders by name in one pick (in any browser), and remembers the folder for next time; <b>Choose files…</b> takes several files at once. Each missing file can also be picked by hand (any name) or forgotten. Browsers never reveal real file paths, so a file that was moved is found only through Choose folder. <b>Forget file locations</b> in the Advanced tab clears what this browser remembers.</p>
+<h4>Reloading a changed CSV</h4>
+<p>Select the file in the CSV files list and click <b>Reload</b> (Shift-click reloads every file). The file is read again from disk: new rows and new channels appear, and its curve settings on every graph (colours, legends, rows, transforms, per-curve channels) are kept. In Chrome and Edge, files opened with Load CSVs or dropped on the window are re-read directly; in other browsers, or if the file was moved, Reload asks you to choose the file again.</p>
 <h4>Mouse &amp; keyboard</h4>
-<p>Wheel zoom at the pointer (Shift = X only, Alt = Y only) · drag to pan · Ctrl+drag box zoom · double-click reset · Shift+click cursors (snap to nearest point within 40 px; choose a curve in Advanced when curves overlap) · Ctrl+O load CSVs · Ctrl+S save project · Ctrl+Z / Ctrl+Y undo/redo (outside text fields) · Enter / Shift+Enter in the channel list sets Y / X · Ctrl+Alt+1 / Ctrl+Alt+2 hide or show the files / properties pane · ←/→ switch property tabs · in V-/H-line mode click on a line to remove it.</p>
+<p>Wheel zoom at the pointer (Shift = X only, Alt = Y only) · drag to pan · Ctrl+drag box zoom · double-click reset · Shift+click cursors (snap to nearest point within 40 px; choose a curve in Advanced when curves overlap) · Ctrl+O load CSVs · Ctrl+S save project · Ctrl+Z / Ctrl+Y undo/redo (outside text fields) · Enter / Shift+Enter in the channel list sets Y / X, Ctrl+Enter adds a Y curve · Ctrl+Alt+1 / Ctrl+Alt+2 hide or show the files / properties pane · ←/→ switch property tabs · in V-/H-line mode click on a line to remove it.</p>
 <h4>Known limitations</h4>
 <ul><li>Decimal commas (e.g. 1,5) are read only in semicolon- or tab-delimited files; thousands separators are not supported.</li><li>Date/time columns are read when they are ISO 8601 (2024-05-01T12:00:00.5, optionally with Z or ±hh:mm) or time of day (12:00:01.25); they become seconds since the column's first value. Other date formats are read as NaN.</li><li>A file with a single numeric column gets a Row column (1, 2, 3, …) to plot it against.</li><li>Fonts in SVG are rendered by the viewer; Arial is assumed. Text widths may differ slightly between viewers.</li><li>All data must fit in browser memory (about 8 bytes per numeric cell).</li></ul>`;
   Modal.open('Help — CSV Plot Tool', div, null, { width: '820px' });
@@ -4501,11 +5096,9 @@ function init() {
   initSplitters(); initTheme();
   // toolbar
   const on = (id, fn, ev) => $(id).addEventListener(ev || 'click', fn);
-  on('btnLoad', () => { $('fileInput').value = ''; $('fileInput').click(); });
-  on('fileInput', e => addFiles(e.target.files), 'change');
-  on('relinkInput', e => { const t = UI.relinkTarget; UI.relinkTarget = null; if (e.target.files[0]) addFiles([e.target.files[0]], { linkTo: t && Model.unlinkedExpected(S).includes(t) ? t : null }); }, 'change');
-  on('drop', () => { $('fileInput').value = ''; $('fileInput').click(); });
-  on('drop', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('fileInput').click(); } }, 'keydown');
+  on('btnLoad', openCsvFiles);
+  on('drop', openCsvFiles);
+  on('drop', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCsvFiles(); } }, 'keydown');
   on('btnNewGraph', newGraph); on('btnDupGraph', duplicateGraph); on('btnDelGraph', deleteGraph);
   on('btnUndo', undo); on('btnRedo', redo);
   on('btnSaveProj', saveProject); on('btnOpenProj', () => { $('projectInput').value = ''; $('projectInput').click(); });
@@ -4515,10 +5108,10 @@ function init() {
   on('btnResetView', () => resetView());
   on('btnCancel', () => { if (UI.currentOp) { UI.currentOp.cancel(); $('progressText').textContent = 'Cancelling…'; } });
   on('btnCompare', compareDialog); on('btnTests', runTestsDialog); on('btnHelp', showHelp);
-  on('btnRemoveFile', removeSelectedFile); on('btnClearFiles', clearFiles); on('btnFileInfo', () => showFileDetails());
+  on('btnReloadFile', e => reloadSelected(e.shiftKey)); on('btnRemoveFile', removeSelectedFile); on('btnClearFiles', clearFiles); on('btnFileInfo', () => showFileDetails());
   on('btnGraphUp', () => moveGraph(-1)); on('btnGraphDown', () => moveGraph(1));
   on('btnSetX', () => setChannel('x')); on('btnSetY', () => setChannel('y'));
-  on('btnAltX', () => addAlt('x')); on('btnAltY', () => addAlt('y'));
+  on('btnAltX', () => addAlt('x')); on('btnAltY', () => addAlt('y')); on('btnAddY', addExtraY);
   on('btnSwapXY', () => {
     const g = Model.active(S); flushPendingEdits();
     change(null, () => Model.swapAxes(g));
@@ -4531,14 +5124,14 @@ function init() {
     const mode = g.limitMode === 'tight' ? 'tight' : g.limitMode === 'native' ? 'native' : 'padded';
     const tmp = Object.assign({}, g, { limitMode: mode, id: '__auto__' });
     const L = Renderer.layout(S, tmp, series, Util.cmToPt(g.widthCm), Util.cmToPt(g.heightCm));
-    change(null, () => { Object.assign(g, { xMin: L.lim.X[0], xMax: L.lim.X[1], yMin: L.lim.Y[0], yMax: L.lim.Y[1], xStep: L.xt.log ? 0 : L.xt.step, yStep: L.yt.log ? 0 : L.yt.step, limitMode: 'manual' }); });
+    change(null, () => { Object.assign(g, { xMin: L.lim.X[0], xMax: L.lim.X[1], yMin: L.lim.Y[0], yMax: L.lim.Y[1], xStep: L.xt.log ? 0 : L.xt.step, yStep: L.yt.log ? 0 : L.yt.step, limitMode: 'manual' }); if (L.y2t) Object.assign(g, { y2Min: L.lim.Y2[0], y2Max: L.lim.Y2[1], y2Step: L.y2t.log ? 0 : L.y2t.step }); });
     delete S.temp.views[g.id]; loadGraphFields(); scheduleRender();
     setStatus(`Auto limits (${LIMIT_MODES[mode]}) written to the manual fields; mode set to Manual.`, 'ok');
   });
   on('btnViewToManual', () => {
     const g = Model.active(S), info = UI.lastInfo && UI.lastInfo.graphId === g.id ? UI.lastInfo.info : null; if (!info) return;
     const L = info.layout;
-    change(null, () => Object.assign(g, { xMin: Number(L.lim.X[0].toPrecision(8)), xMax: Number(L.lim.X[1].toPrecision(8)), yMin: Number(L.lim.Y[0].toPrecision(8)), yMax: Number(L.lim.Y[1].toPrecision(8)), xStep: 0, yStep: 0, limitMode: 'manual' }));
+    change(null, () => { Object.assign(g, { xMin: Number(L.lim.X[0].toPrecision(8)), xMax: Number(L.lim.X[1].toPrecision(8)), yMin: Number(L.lim.Y[0].toPrecision(8)), yMax: Number(L.lim.Y[1].toPrecision(8)), xStep: 0, yStep: 0, limitMode: 'manual' }); if (L.lim.Y2) Object.assign(g, { y2Min: Number(L.lim.Y2[0].toPrecision(8)), y2Max: Number(L.lim.Y2[1].toPrecision(8)), y2Step: 0 }); });
     delete S.temp.views[g.id]; loadGraphFields(); scheduleRender(); setStatus('Current view copied to manual limits.', 'ok');
   });
   on('btnResetStyle', resetStyleSelected);
@@ -4547,7 +5140,7 @@ function init() {
   on('profileInput', e => importProfileFile(e.target.files[0]), 'change');
   on('sizePreset', e => { const p = SIZE_PRESETS.find(x => x.id === e.target.value), g = Model.active(S); if (!p) return; change(null, () => { g.widthCm = p.w; g.heightCm = p.h; }); delete S.temp.views[g.id]; loadGraphFields(); scheduleRender(); }, 'change');
   on('p_dpiQuick', e => { S.prefs.dpi = Number(e.target.value); markDirty(); loadPrefsUI(); updatePxInfo(); }, 'change');
-  on('btnSelAll', () => { flushPendingEdits(); UI.curveSel = new Set(Model.curveRows(S).map(r => r.id)); buildCurvesUI(); });
+  on('btnSelAll', () => { flushPendingEdits(); UI.curveSel = new Set(Model.curveRows(S, Model.active(S)).map(r => r.id)); buildCurvesUI(); });
   for (const ev of ['input', 'change', 'click']) { $('curveList').addEventListener(ev, onCurveListEvent); $('curveEditor').addEventListener(ev, onCurveEditorEvent); }
   $('curveList').addEventListener('pointerdown', onCurveListPointerDown, true);
   initCurveReorder();
@@ -4574,6 +5167,11 @@ function init() {
     try { localStorage.removeItem(APP.autosaveKey); } catch (e) { /* ignore */ }
     $('autosaveInfo').textContent = 'Autosave cleared.'; $('sessionBanner').hidden = true;
   });
+  on('btnForgetLocations', async () => {
+    if (!(await confirmBox('Forget file locations', 'Forget every folder and file this browser remembers for reopening projects? Loaded files stay loaded; projects opened later ask for their CSVs again.', 'Forget', true))) return;
+    await FileMemory.forgetAll(); setStatus('Remembered file locations forgotten.', 'ok');
+  });
+  if (!FileMemory.ok) $('btnForgetLocations').hidden = true;
   on('modalClose', () => Modal.close(null));
   $('modal').addEventListener('mousedown', e => { if (e.target === $('modal')) Modal.close(null); });
   document.addEventListener('mousedown', e => { if (!$('menu').hidden && !$('menu').contains(e.target)) hideMenu(); });
@@ -4605,7 +5203,7 @@ function init() {
       do { j += d; } while (j >= 0 && j < list.length && list[j].header);      // skip file-group headings
       if (j >= 0 && j < list.length) selectChannel(list[j].name, true);
     }
-    else if (e.key === 'Enter') { e.preventDefault(); setChannel(e.shiftKey ? 'x' : 'y'); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (e.ctrlKey || e.metaKey) addExtraY(); else setChannel(e.shiftKey ? 'x' : 'y'); }
   });
   $('fileList').addEventListener('keydown', e => {
     const i = S.files.findIndex(f => f.id === UI.selectedFileId);
@@ -4623,11 +5221,16 @@ function init() {
   document.addEventListener('dragover', e => { e.preventDefault(); });
   document.addEventListener('drop', e => {
     e.preventDefault(); dragDepth = 0; document.body.classList.remove('dragging');
-    const fl = [...(e.dataTransfer ? e.dataTransfer.files : [])];
+    let fl = [...(e.dataTransfer ? e.dataTransfer.files : [])];
+    // handles (Chrome, Edge) must be requested before the drop event returns; they let Reload re-read the files
+    const items = e.dataTransfer ? [...e.dataTransfer.items].filter(it => it.kind === 'file') : [];
+    const handleReqs = items.length === fl.length && items.every(it => it.getAsFileSystemHandle) ? items.map(it => it.getAsFileSystemHandle()) : null;
     const json = fl.filter(f => /\.json$/i.test(f.name)), csv = fl.filter(f => !/\.json$/i.test(f.name));
     if (json.length > 1) setStatus(`${json.length} .json files dropped; drop one project or profile at a time.`, 'warn');
     // CSVs first, so a project dropped together with its CSVs links to them
-    (async () => { if (csv.length) await addFiles(csv); if (json.length === 1) await openJsonFile(json[0]); })();
+    (async () => {
+      if (handleReqs) { try { const hs = await Promise.all(handleReqs); hs.forEach((h, i) => { if (h && h.kind === 'file' && h.name === fl[i].name) UI.fileHandles.set(fl[i], h); }); } catch (err) { /* reload will ask for the file */ } }
+      if (csv.length) await addFiles(csv); if (json.length === 1) await openJsonFile(json[0]); })();
   });
   // keyboard
   document.addEventListener('keydown', e => {
@@ -4635,7 +5238,7 @@ function init() {
     const mod = e.ctrlKey || e.metaKey;
     if (mod && e.key.toLowerCase() === 's') { e.preventDefault(); saveProject(); }
     else if (mod && e.altKey && (e.code === 'Digit1' || e.code === 'Digit2')) { e.preventDefault(); togglePane(e.code === 'Digit1' ? 'hideRail' : 'hideProps'); }
-    else if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); $('fileInput').value = ''; $('fileInput').click(); }
+    else if (mod && e.key.toLowerCase() === 'o') { e.preventDefault(); openCsvFiles(); }
     else if (mod && !isTextTarget(e.target) && $('modal').hidden && (e.key.toLowerCase() === 'z' || e.key.toLowerCase() === 'y')) { e.preventDefault(); if (e.key.toLowerCase() === 'y' || e.shiftKey) redo(); else undo(); }
   });
   window.addEventListener('beforeunload', e => { if (UI.dirty && (S.files.length || UI.undo.length)) { e.preventDefault(); e.returnValue = ''; } });
@@ -4645,7 +5248,7 @@ function init() {
   const a = readAutosave();
   if (a && a.project && Array.isArray(a.project.graphs)) {
     const b = $('sessionBanner'); b.hidden = false;
-    b.replaceChildren(el('span', { text: `Your last session (${new Date(a.savedAt).toLocaleString()}, ${a.project.graphs.length} graph(s), ${(a.project.files || []).length} file(s)) was autosaved, including any changes you did not save to a project file. Restore it to continue where you left off; to start from a saved project instead, use Open Project. CSV data is not stored; load the CSVs to see the curves.` }),
+    b.replaceChildren(el('span', { text: `Your last session (${new Date(a.savedAt).toLocaleString()}, ${a.project.graphs.length} graph(s), ${(a.project.files || []).length} file(s)) was autosaved, including any changes you did not save to a project file. Restore it to continue where you left off; to start from a saved project instead, use Open Project. CSV data is not stored; its files are reloaded from where you last opened them when possible.` }),
       el('button', { class: 'primary', text: 'Restore last session', onclick: restoreAutosave }), el('button', { text: 'Dismiss', onclick: () => { b.hidden = true; } }));
     $('autosaveInfo').textContent = 'Autosave from ' + new Date(a.savedAt).toLocaleString() + ' available.';
   }
@@ -4763,16 +5366,16 @@ function buildCurveList() {
   ensureCurveSelection(rows);
   if (!rows.length) { box.replaceChildren(el('div', { class: 'dim small', style: 'padding:8px', text: 'Load CSV files to configure curves. Each file gets one curve per graph.' })); return; }
   box.replaceChildren(...rows.map(row => {
-    let c = g.curves[row.id]; if (!c) c = g.curves[row.id] = Model.defaultCurve(Math.max(0, S.files.indexOf(row.file)), row.name, g);
+    let c = g.curves[row.id]; if (!c) c = g.curves[row.id] = Model.newCurve(g, row, Math.max(0, Model.curveRows(S, g).findIndex(r => r.id === row.id)));
     const sel = UI.curveSel.has(row.id);
     const slider = row.missing ? el('span', { class: 'dim small', text: 'not loaded — use Relink Files' }) : curveRangeSlider(g, row, c, false);
     if (!row.missing) slider.dataset.rs = row.id;
     return el('div', { class: 'crow' + (sel ? ' sel' : '') + (c.use ? '' : ' off') + (row.missing ? ' missing' : ''), dataset: { fid: row.id }, role: 'option', 'aria-selected': String(sel), title: row.name },
       el('span', { class: 'grip', text: '⠿', tabindex: '0', role: 'button', title: 'Drag to change the order (legend and drawing order); arrow keys move it too', 'aria-label': 'Move ' + row.name }),
-      el('input', { type: 'checkbox', checked: !!c.use, dataset: { cl: 'use' }, title: 'Plot this file on this graph', 'aria-label': 'Use ' + row.name }),
+      el('input', { type: 'checkbox', checked: !!c.use, dataset: { cl: 'use' }, title: row.chan ? `Plot ${row.chan} of this file on this graph` : 'Plot this file on this graph', 'aria-label': 'Use ' + row.name + (row.chan ? ' ' + row.chan : '') }),
       makeColorButton(c.color, { class: 'cbtn swatch', dataset: { cl: 'color', tip: 'Curve colour' }, 'aria-label': 'Colour of ' + row.name }),
       lineSample(c, g),
-      el('input', { type: 'text', class: 'lname', value: c.legend, dataset: { cl: 'legend' }, title: 'Legend name (file: ' + row.name + ')', 'aria-label': 'Legend name for ' + row.name }),
+      el('input', { type: 'text', class: 'lname', value: c.legend, dataset: { cl: 'legend' }, title: 'Legend name (file: ' + row.name + (row.chan ? ', Y: ' + row.chan : '') + ')' + (g.y2 && c.yAxis === 'right' ? '\nOn the right Y axis' : ''), 'aria-label': 'Legend name for ' + row.name + (row.chan ? ' ' + row.chan : '') }),
       slider,
       el('span', { class: 'pts', text: '—' }), el('span', { class: 'st', text: '·' }));
   }));
@@ -4858,8 +5461,8 @@ function onCurveListPointerDown(e) {
 }
 function updateCurveListDerived(info) {
   const box = $('curveList'); if (!box || $('curveListView').hidden) return;
-  const byId = new Map(); for (const w of info.curveWarnings) { if (!byId.has(w.fileId)) byId.set(w.fileId, []); byId.get(w.fileId).push(w); }
-  const drawn = new Map(info.drawInfo.map(d => [d.s.fileId, d]));
+  const byId = new Map(); for (const w of info.curveWarnings) { const k = w.curveId || w.fileId; if (!byId.has(k)) byId.set(k, []); byId.get(k).push(w); }
+  const drawn = new Map(info.drawInfo.map(d => [d.s.curveId || d.s.fileId, d]));
   for (const row of box.querySelectorAll('.crow')) {
     const d = drawn.get(row.dataset.fid), ws = byId.get(row.dataset.fid) || [], pts = row.querySelector('.pts'), st = row.querySelector('.st');
     pts.textContent = d ? d.s.res.n.toLocaleString() + ' pts' : row.classList.contains('missing') ? 'n/a' : '0 pts';
@@ -4985,7 +5588,7 @@ function offsetDataSpan(g, sel, key) {
   const ids = new Set(sel.map(r => r.id)), ax = key[0];
   let lo = Infinity, hi = -Infinity;
   for (const d of info.drawInfo) {
-    const st = d.s.res && d.s.res.stats; if (!ids.has(d.s.fileId) || !st) continue;
+    const st = d.s.res && d.s.res.stats; if (!ids.has(d.s.curveId || d.s.fileId) || !st) continue;
     lo = Math.min(lo, st[ax + 'min']); hi = Math.max(hi, st[ax + 'max']);
   }
   return hi - lo;
@@ -5026,6 +5629,8 @@ function buildCurveEditor() {
   const sec = (title, body, acts) => el('fieldset', null, el('legend', { text: title }), body, acts ? el('div', { class: 'acts' }, acts) : null);
   const conv = CONVERSION_IDS, opts = (o, l) => ({ opts: o, labels: l });
   const autoOnly = sel.every(r => g.curves[r.id].filterType === 'auto');      // cutoff/order do not apply
+  const xAutoOnly = sel.every(r => g.curves[r.id].xFilterType === 'auto');
+  const fltLabels = { auto: 'Automatic', butter: 'Butterworth (zero-phase)', legacy: 'Legacy 1-pole' };
   // Per-curve channel: '' follows the graph's channel (and its alts).
   const chanOpts = axis => {
     const names = new Set(); for (const r of sel) { if (r.file) for (const n of r.file.colIndex.keys()) names.add(n); const v = g.curves[r.id][axis + 'Chan']; if (v) names.add(v); }
@@ -5046,9 +5651,13 @@ function buildCurveEditor() {
     el('div', { class: 'rbox' }, sec('Data range', rangeBody, rangeActs)),
     sec('X transform  (conversion → scale → offset)', el('div', { class: 'g3' }, lab('Channel', ceField(g, sel, 'xChan', 'select', chanOpts('x')), chanTip('x')), lab('Conversion', ceField(g, sel, 'xConv', 'select', opts(conv))), lab('Scale', ceField(g, sel, 'xScale', 'number')), lab('Offset', ceField(g, sel, 'xOffset', 'number')), offsetFineSlider(g, sel, 'xOffset')),
       [el('button', { text: 'Apply X transform to all files', 'data-act': 'all:xConv,xScale,xOffset' })]),
-    sec('Y transform  (conversion → scale → offset)', el('div', { class: 'g3' }, lab('Channel', ceField(g, sel, 'yChan', 'select', chanOpts('y')), chanTip('y')), lab('Conversion', ceField(g, sel, 'yConv', 'select', opts(conv))), lab('Scale', ceField(g, sel, 'yScale', 'number')), lab('Offset', ceField(g, sel, 'yOffset', 'number')), offsetFineSlider(g, sel, 'yOffset')),
+    sec('Y transform  (conversion → scale → offset)', el('div', { class: 'g3' }, lab('Channel', ceField(g, sel, 'yChan', 'select', chanOpts('y')), chanTip('y')), lab('Conversion', ceField(g, sel, 'yConv', 'select', opts(conv))), lab('Scale', ceField(g, sel, 'yScale', 'number')), lab('Offset', ceField(g, sel, 'yOffset', 'number')), offsetFineSlider(g, sel, 'yOffset'),
+      lab('Y axis', ceField(g, sel, 'yAxis', 'select', Object.assign(opts(['left', 'right'], { left: 'Left', right: 'Right' }), { disabled: !g.y2, title: g.y2 ? 'Which Y axis this curve uses' : 'Turn on "Secondary Y axis" in the Graph tab to use a right Y axis' })), 'Which Y axis this curve uses (needs the secondary Y axis in the Graph tab)')),
       [el('button', { text: 'Apply Y transform to all files', 'data-act': 'all:yConv,yScale,yOffset' })]),
-    sec('Low-pass filter (Y)', el('div', null, el('div', { class: 'g3' }, lab('Enabled', ceField(g, sel, 'filter', 'bool')), lab('Type', ceField(g, sel, 'filterType', 'select', opts(Object.keys(FILTER_TYPES), { auto: 'Automatic', butter: 'Butterworth (zero-phase)', legacy: 'Legacy 1-pole' }))),
+    sec('Low-pass filter (X)', el('div', null, el('div', { class: 'g3' }, lab('Enabled', ceField(g, sel, 'xFilter', 'bool'), 'Smooth noisy X values before plotting; the smoothed X is used as the X axis and for the Y filter\'s sample rate'), lab('Type', ceField(g, sel, 'xFilterType', 'select', opts(Object.keys(FILTER_TYPES), fltLabels))),
+      lab('Cutoff', ceField(g, sel, 'xCutoff', 'number', { title: 'Cycles per X unit; the sample rate comes from X\'s mean step (span / rows)', disabled: xAutoOnly })), lab('Order', ceField(g, sel, 'xOrder', 'number', { min: '1', max: '12', disabled: xAutoOnly })))),
+      [el('button', { text: 'Apply X filter to all files', 'data-act': 'all:xFilter,xFilterType,xCutoff,xOrder' })]),
+    sec('Low-pass filter (Y)', el('div', null, el('div', { class: 'g3' }, lab('Enabled', ceField(g, sel, 'filter', 'bool')), lab('Type', ceField(g, sel, 'filterType', 'select', opts(Object.keys(FILTER_TYPES), fltLabels))),
       lab('Cutoff', ceField(g, sel, 'cutoff', 'number', { title: 'Cycles per transformed X unit (Hz when X is seconds)', disabled: autoOnly })), lab('Order', ceField(g, sel, 'order', 'number', { min: '1', max: '12', disabled: autoOnly }))), el('div', { class: 'fsinfo', id: 'ceFsInfo' })),
       [el('button', { text: 'Apply filter to all files', 'data-act': 'all:filter,filterType,cutoff,order' })]),
     sec('Line, marker & legend', el('div', { class: 'g3' },
@@ -5083,18 +5692,18 @@ function updateCurveEditorDerived(info) {
   // offset sliders built before the first render had no data span to size a zero offset by
   for (const r of $('curveEditor').querySelectorAll('[data-ofs]')) if (r !== document.activeElement && r.value === '0' && r._recentre) r._recentre();
   const sel = selectedRows(); if (sel.length !== 1) { fi.textContent = ''; return; }
-  const d = info.drawInfo.find(x => x.s.fileId === sel[0].id), ws = info.curveWarnings.filter(w => w.fileId === sel[0].id && w.level !== 'hidden');
+  const d = info.drawInfo.find(x => (x.s.curveId || x.s.fileId) === sel[0].id), ws = info.curveWarnings.filter(w => (w.curveId || w.fileId) === sel[0].id && w.level !== 'hidden');
   const parts = [];
   const res = d && d.s.res, fs = res ? (res.spectrum ? res.fs : analyzeXCached(res).fs) : NaN;
-  if (res) { if (fs > 0) parts.push(`fs ≈ ${Util.fmtNum(fs, 5)} per X unit, Nyquist ${Util.fmtNum(fs / 2, 5)}`); parts.push(res.filterApplied ? 'filter applied' : d.s.curve.filter ? 'filter NOT applied' : 'filter off'); }
+  if (res) { if (fs > 0) parts.push(`fs ≈ ${Util.fmtNum(fs, 5)} per X unit, Nyquist ${Util.fmtNum(fs / 2, 5)}`); parts.push(res.filterApplied ? 'filter applied' : d.s.curve.filter ? 'filter NOT applied' : 'filter off'); if (d.s.curve.xFilter) parts.push(res.xFilterApplied ? 'X denoised' : 'X denoise NOT applied'); }
   fi.textContent = parts.join(' · ') + (ws.length ? '\n' + ws.map(w => '• ' + w.msg).join('\n') : '');
   fi.style.whiteSpace = 'pre-wrap';
   // a skipped filter must be obvious: red text, and the offending field marked
-  const ga = Model.active(S), c = ga && ga.curves[sel[0].id], skipped = c && c.filter && !(res && res.filterApplied);
-  fi.style.color = skipped ? 'var(--err)' : '';
-  for (const k of ['cutoff', 'order']) {
-    const f = $('curveEditor').querySelector(`[data-ce="${k}"]`);
-    if (f) f.classList.toggle('invalid', !!skipped && ws.some(w => w.level === 'error' && (k === 'cutoff' ? /cutoff|Nyquist/ : /order/).test(w.msg)));
+  const ga = Model.active(S), c = ga && ga.curves[sel[0].id], skipped = c && c.filter && !(res && res.filterApplied), xSkipped = c && c.xFilter && !(res && res.xFilterApplied);
+  fi.style.color = skipped || xSkipped ? 'var(--err)' : '';
+  for (const k of ['cutoff', 'order', 'xCutoff', 'xOrder']) {
+    const f = $('curveEditor').querySelector(`[data-ce="${k}"]`), isX = k[0] === 'x', on = isX ? xSkipped : skipped;
+    if (f) f.classList.toggle('invalid', !!on && ws.some(w => w.level === 'error' && /^X filter/.test(w.msg) === isX && (/[cC]utoff/.test(k) ? /cutoff|Nyquist|sample rate/ : /order/).test(w.msg)));
   }
 }
 function onCurveEditorEvent(e) {
@@ -5116,10 +5725,11 @@ function onCurveEditorEvent(e) {
     if (t.tagName === 'SELECT') { const m = t.querySelector('option[value="__mixed__"]'); if (m) m.remove(); }
     if (k === 'start' || k === 'end') for (const row of sel) if (row.file) { const [a, b] = rowRange(row.file, g.curves[row.id]); syncRangeWidgets(row.id, a, b); }
     if ((k === 'start' || k === 'end') && sel.length > 1) { const m = $('curveEditor').querySelector('[data-rs-multi]'); if (m) m.parentElement.replaceWith(multiRangeControl(g, sel)); }
-    if (['use', 'color', 'line', 'lineWidth', 'marker', 'legend', 'xConv', 'xScale', 'xOffset', 'xChan', 'yChan'].includes(k)) buildCurveList();
+    if (['use', 'color', 'line', 'lineWidth', 'marker', 'legend', 'xConv', 'xScale', 'xOffset', 'xChan', 'yChan', 'yAxis'].includes(k)) buildCurveList();
     if (k === 'xChan' || k === 'yChan') { renderChannelBoxes(); buildCurveEditor(); }
+    if (k === 'yAxis') { renderChannelBoxes(); renderChannelWindow(); loadGraphFields(); }
     if (k === 'xOffset' || k === 'yOffset') { const rs = $('curveEditor').querySelector(`[data-ofs="${k}"]`); if (rs && rs._recentre) rs._recentre(); }
-    if (k === 'filterType') buildCurveEditor();                                // cutoff/order enable state
+    if (k === 'filterType' || k === 'xFilterType') buildCurveEditor();                                // cutoff/order enable state
     if (k === 'legend' || k === 'inLegend') rebuildCursorCurveOptions();
     scheduleRender();
   };
@@ -5128,7 +5738,7 @@ function onCurveEditorEvent(e) {
 }
 function curveEditorAction(act) {
   flushPendingEdits();
-  const g = Model.active(S), sel = selectedRows(), rows = Model.curveRows(S); if (!sel.length) return;
+  const g = Model.active(S), sel = selectedRows(), rows = Model.curveRows(S, g); if (!sel.length) return;
   const src = g.curves[sel[0].id];
   if (act === 'fullRange') { change(null, () => { for (const r of sel) { g.curves[r.id].start = 1; g.curves[r.id].end = 'end'; } }); }
   else if (act === 'xRangeAll') {
@@ -5153,7 +5763,7 @@ function curveEditorAction(act) {
     setStatus(`Applied ${keys.join(', ')} of "${src.legend}" to all ${rows.length} file(s) on this graph.`, 'ok');
   }
   else if (act === 'copyGraphs') { change(null, () => { for (const h of S.graphs) if (h !== g) for (const r of sel) h.curves[r.id] = Util.deepCopy(g.curves[r.id]); }); setStatus(`Copied ${sel.length} curve setting(s) to ${S.graphs.length - 1} other graph(s).`, 'ok'); }
-  else if (act === 'reset') { change(null, () => { for (const r of sel) g.curves[r.id] = Model.defaultCurve(Math.max(0, S.files.findIndex(f => f.id === r.id)), r.name, g); }); }
+  else if (act === 'reset') { change(null, () => { for (const r of sel) g.curves[r.id] = Model.newCurve(g, r, Math.max(0, rows.findIndex(x => x.id === r.id))); }); }
   else if (act === 'relink') { openRelink(); return; }
   buildCurveList(); buildCurveEditor(); rebuildCursorCurveOptions(); scheduleRender();
 }
@@ -5174,7 +5784,8 @@ function snapPoint(info, p, cssPerPt, radiusCss) {
   // For increasing X only samples within ±R of the pointer horizontally can be in reach.
   const wx0 = M.ix ? M.ix(p.x - R) : NaN, wx1 = M.ix ? M.ix(p.x + R) : NaN;
   for (const d of info.drawInfo) {
-    if (snapId && d.s.fileId !== snapId) continue;
+    if (snapId && d.s.curveId !== snapId) continue;
+    const ty = M.tyOf ? M.tyOf(d.s) : M.ty;
     const r = d.s.res;
     let j0 = d.i0, j1 = d.i1;
     if (r.stats && r.stats.monotonic && wx0 === wx0 && wx1 === wx1) {
@@ -5182,8 +5793,8 @@ function snapPoint(info, p, cssPerPt, radiusCss) {
       j1 = Math.min(d.i1, Decimator.lowerBound(r.x, Math.max(wx0, wx1), 0, r.x.length) + 1);
     }
     for (let i = j0; i <= j1; i++) {
-      const dx = M.tx(r.x[i]) - p.x, dy = M.ty(r.y[i]) - p.y, dd = dx * dx + dy * dy;
-      if (dd < bestD) { bestD = dd; best = { fileId: d.s.fileId, idx: i, row: r.rows[i], x: r.x[i], y: r.y[i], label: d.s.label, color: d.s.curve.color }; }
+      const dx = M.tx(r.x[i]) - p.x, dy = ty(r.y[i]) - p.y, dd = dx * dx + dy * dy;
+      if (dd < bestD) { bestD = dd; best = { fileId: d.s.fileId, curveId: d.s.curveId, right: !!d.s.right, idx: i, row: r.rows[i], x: r.x[i], y: r.y[i], label: d.s.label, color: d.s.curve.color }; }
     }
   }
   return best;
@@ -5533,9 +6144,9 @@ function setPalette(id, customColors) {
    its palette colour by file order (hidden curves included), replacing colours
    picked in Curves.  Markers and all other settings are kept. */
 function recolor(graphs) {
-  const pal = Palette.active, id = Palette.id, custom = id === 'custom' ? pal.slice() : null, rows = Model.curveRows(S);
+  const pal = Palette.active, id = Palette.id, custom = id === 'custom' ? pal.slice() : null;
   const where = graphs.length === 1 ? `"${graphs[0].name}"` : graphs.length === S.graphs.length ? `all ${graphs.length} graphs` : `${graphs.length} selected graphs`;
-  const needed = graphs.some(g => g.palette !== id || (id === 'custom' && String(g.customPalette) !== String(pal)) || rows.some((r, i) => g.curves[r.id] && g.curves[r.id].color !== pal[i % pal.length]));
+  const needed = graphs.some(g => g.palette !== id || (id === 'custom' && String(g.customPalette) !== String(pal)) || Model.curveRows(S, g).some((r, i) => g.curves[r.id] && g.curves[r.id].color !== pal[i % pal.length]));
   if (!needed) { setStatus(`Every curve on ${where} already uses the ${Palette.nameOf(id)} colours.`, 'ok'); return; }
   let n = 0;
   change(null, () => { for (const g of graphs) n += Model.setGraphPalette(S, g, id, custom, true); });
@@ -5543,7 +6154,7 @@ function recolor(graphs) {
 }
 
 /* Automation/debug handle (local only). */
-window.CSVPlotStudio = { S, UI, Model, Project, Renderer, Pipeline, FilterEngine, AxisCalc, Bin, Util, cache, addFiles, selectGraph, setView, resetView, exportPngBlob, exportSvgString, buildBatchZip, processedCsv, saveProjectObject: () => Project.serialize(S), openProjectFile, refreshAll, renderNow, runTests: () => TestRunner.run(), cursorText };
+window.CSVPlotStudio = { S, UI, Model, FileMemory, findInFolder, locateMissing, autoRelink, openRelink, Project, Renderer, Pipeline, FilterEngine, AxisCalc, Bin, Util, cache, addFiles, selectGraph, setView, resetView, exportPngBlob, exportSvgString, buildBatchZip, processedCsv, saveProjectObject: () => Project.serialize(S), openProjectFile, refreshAll, renderNow, runTests: () => TestRunner.run(), cursorText };
 document.addEventListener('DOMContentLoaded', init);
 
 /* ==========================================================================
@@ -5696,6 +6307,26 @@ T('Alt channels', 'swap X/Y moves conversions, scales, offsets and axis settings
   A.eq(c.yConv, 'm to km'); A.eq(c.yScale, 2); A.eq(c.yOffset, 3); A.eq(c.xConv, 'rad to deg'); A.eq(c.xScale, -1); A.eq(c.xOffset, 0.5);
   const after = Pipeline.compute(f, g, c);
   A.arr(Array.from(after.x), Array.from(before.y), 1e-12, 'new X = old Y values'); A.arr(Array.from(after.y), Array.from(before.x), 1e-12, 'new Y = old X values');
+});
+
+T('Filter', 'X denoise: noisy X smoothed and kept as the X axis; swap moves it to Y', () => {
+  const n = 2000, rows = ['x,y'], g0 = tNoise(11);
+  for (let i = 0; i < n; i++) { const t = i * 0.01; rows.push(`${(t + 0.003 * g0()).toFixed(6)},${Math.sin(t)}`); }
+  const st = tState([['xn.csv', rows.join('\n') + '\n']]), g = st.graphs[0], f = st.files[0], c = g.curves[f.id];
+  g.x = 'x'; g.y = 'y';
+  const rough = (a) => { let q = 0; for (let i = 1; i < a.length; i++) q += (a[i] - a[i - 1] - 0.01) ** 2; return Math.sqrt(q / (a.length - 1)); };
+  const raw = Pipeline.compute(f, g, c); A.ok(!raw.stats.monotonic, 'raw X is not monotonic');
+  for (const ft of ['auto', 'butter', 'legacy']) {
+    Object.assign(c, { xFilter: true, xFilterType: ft, xCutoff: 2, xOrder: 4 });
+    const r = Pipeline.compute(f, g, c);
+    A.ok(r.xFilterApplied, ft + ' applied'); A.ok(rough(r.x) < rough(raw.x) * 0.3, `${ft}: X step noise ${rough(raw.x).toExponential(2)} -> ${rough(r.x).toExponential(2)}`);
+    A.arr(Array.from(r.y), Array.from(raw.y), 0, ft + ': Y untouched');
+  }
+  Object.assign(c, { xFilterType: 'butter', filter: true, filterType: 'butter', cutoff: 5, order: 2 });
+  const both = Pipeline.compute(f, g, c); A.ok(both.filterApplied && both.xFilterApplied, 'Y filter runs on the denoised X');
+  Object.assign(c, { xCutoff: 1000 }); A.ok(!Pipeline.compute(f, g, c).xFilterApplied && Pipeline.compute(f, g, c).warnings.some(w => w.level === 'error' && /^X filter/.test(w.msg)), 'X cutoff above Nyquist skipped with an X warning');
+  const flat = FilterEngine.applyX(Float64Array.from([1, 2, 1, 2, 1, 2, 1, 2, 1]), { xFilterType: 'butter', xCutoff: 1, xOrder: 2 }); A.ok(!flat.applied, 'X without net progress rejected for Butterworth');
+  Object.assign(c, { xFilter: true, xFilterType: 'auto', filter: false }); Model.swapAxes(g); A.eq(c.filter, true); A.eq(c.filterType, 'auto'); A.eq(c.xFilter, false, 'filters swap with their axis');
 });
 
 /* ---- 4. Limits & ticks ---- */
@@ -5909,6 +6540,56 @@ T('Project', 'malformed and hostile JSON is rejected or sanitised', () => {
   A.eq(({}).polluted, undefined, 'prototype not polluted'); A.eq(p.graphs[0].fontSize, GRAPH_FIELD_MAP.get('fontSize').d); A.eq(p.graphs[0].legendLoc, GRAPH_FIELD_MAP.get('legendLoc').d);
   A.eq(p.graphs[0].curves.f1.color, MATLAB_COLORS[0]); A.eq(p.graphs[0].curves.f1.yScale, 1); A.ok(p.problems.length >= 3);
 });
+T('Model', 'extra Y channels: one curve per file that has the channel', () => {
+  const st = tState(STD.concat([['D.csv', 't,u\n0,1\n1,2\n']])); const g = st.graphs[0]; g.x = 't'; g.y = 'u';
+  A.eq(Model.addExtra(st, g, 'a'), 'added'); A.eq(Model.addExtra(st, g, 'a'), 'exists'); A.eq(Model.addExtra(st, g, 'u'), 'exists', 'Y itself');
+  const rows = Model.curveRows(st, g); A.eq(rows.length, 4 + 3, 'D.csv has no "a"');
+  const k = Model.extraKey(st.files[0].id, 'a'), c = g.curves[k];
+  A.ok(c, 'curve created'); A.eq(c.yChan, 'a'); A.eq(c.legend, 'A · a'); A.eq(c.color, MATLAB_COLORS[4], 'colour after the main curves');
+  const { series } = Renderer.gather(st, new CurveCache(), g);
+  A.eq(series.length, 7); A.eq(series.find(s => s.curveId === k).res.y[1], Math.sin(1 / 5));
+  A.eq(series.find(s => s.curveId === st.files[0].id).label, 'A · u', 'main curve names its channel');
+  Model.setChannel(g, 'y', 'a'); A.eq(g.yExtra.length, 0, 'an extra that becomes Y is dropped'); A.ok(!g.curves[k]);
+  Model.addExtra(st, g, 'b'); Model.removeFile(st, st.files[1].id);
+  A.eq(Object.keys(g.curves).filter(x => Model.isExtraKey(x)).length, 2, 'removed file drops its extra curve');
+  Model.removeExtra(g, 'b'); A.eq(Object.keys(g.curves).filter(x => Model.isExtraKey(x)).length, 0);
+  // a reloaded file that now has an extra channel gets its curve
+  Model.addExtra(st, g, 'z'); const d = st.files.find(f => f.name === 'D.csv'); A.ok(!g.curves[Model.extraKey(d.id, 'z')]);
+  const r = parseCsvText('t,u,z\n0,1,5\n1,2,6\n'); Model.replaceFileData(st, d, { name: 'D.csv', headers: r.headers, units: r.units, cols: r.cols, n: r.n, warnings: r.warnings, finiteCounts: r.finiteCounts, numericCols: r.numericCols });
+  A.eq(g.curves[Model.extraKey(d.id, 'z')].yChan, 'z', 'reload adds the extra curve');
+});
+T('Model', 'relink prefers the remembered relative path, then the shallowest file', () => {
+  const c = [{ relPath: 'a.csv' }, { relPath: 'run2/a.csv' }];
+  A.eq(pickCandidate(c, 'run2/A.csv', new Set()).relPath, 'run2/a.csv');
+  A.eq(pickCandidate(c, null, new Set()).relPath, 'a.csv');
+  A.eq(pickCandidate(c, null, new Set(['a.csv'])).relPath, 'run2/a.csv');
+  A.eq(pickCandidate([], 'x', new Set()), null);
+});
+T('Model', 'extra Y curves survive a project round trip and relink', () => {
+  const st = tState(STD); const g = st.graphs[0]; g.x = 't'; g.y = 'u'; Model.addExtra(st, g, 'b'); g.y2 = true;
+  const kb = Model.extraKey(st.files[1].id, 'b'); g.curves[kb].yScale = 7; g.curves[kb].yAxis = 'right'; g.order = [kb, st.files[0].id];
+  const proj = Project.parse(JSON.stringify(Project.serialize(st)));
+  const st2 = tState(STD); const rep = Project.apply(st2, proj); A.eq(rep.linked.length, 3);
+  const g2 = st2.graphs[0], k2 = Model.extraKey(st2.files[1].id, 'b');
+  A.eq(g2.yExtra.join(), 'b'); A.ok(g2.y2); A.eq(g2.curves[k2].yScale, 7); A.eq(g2.curves[k2].yAxis, 'right'); A.eq(g2.order[0], k2, 'order kept');
+  const st3 = Model.createState(); Model.addGraph(st3); Project.apply(st3, proj); tFile(st3, STD[1][0], STD[1][1]);
+  A.eq(st3.graphs[0].curves[Model.extraKey(st3.files[0].id, 'b')].yScale, 7, 'linking a missing file later moves its extra curves');
+});
+T('Limits', 'secondary Y axis has its own limits; off by default', () => {
+  const st = tState([['A.csv', 'x,p,q\n0,1,1000\n1,2,3000\n']]); const g = st.graphs[0]; g.x = 'x'; g.y = 'p'; g.limitMode = 'tight';
+  A.eq(g.y2, false); Model.addExtra(st, g, 'q');
+  let { series } = Renderer.gather(st, new CurveCache(), g); let lim = Renderer.limits(st, g, series, 400, 200);
+  A.arr(lim.Y, [1, 3000], 1e-9, 'both on the left'); A.ok(!lim.hasY2 && !lim.Y2);
+  g.y2 = true; g.curves[Model.extraKey(st.files[0].id, 'q')].yAxis = 'right';
+  ({ series } = Renderer.gather(st, new CurveCache(), g)); lim = Renderer.limits(st, g, series, 400, 200);
+  A.arr(lim.Y, [1, 2], 1e-9); A.arr(lim.Y2, [1000, 3000], 1e-9);
+  A.eq(Renderer.axisAutoLabel(st, g, 'y'), 'p'); A.eq(Renderer.axisAutoLabel(st, g, 'y2'), 'q');
+  g.limitMode = 'manual'; Object.assign(g, { xMin: 0, xMax: 1, yMin: 0, yMax: 5, y2Min: -1, y2Max: 9 });
+  lim = Renderer.limits(st, g, series, 400, 200); A.arr(lim.Y2, [-1, 9], 0);
+  st.temp.views[g.id] = { x0: 0, x1: 1, y0: 0, y1: 1, y20: 5, y21: 6 }; lim = Renderer.limits(st, g, series, 400, 200); A.arr(lim.Y2, [5, 6], 0, 'zoom');
+  const L = Renderer.layout(st, g, series, 400, 200), M = Renderer.mappers(L);
+  A.near(M.ty2(5), L.ax.t + L.ax.h, 1e-9); A.near(M.iy2(L.ax.t), 6, 1e-9); A.ok(L.y2t && L.y2t.major.length > 0, 'right ticks');
+});
 T('Model', 'duplicate graph is a deep copy', () => {
   const st = tState(STD); const g = st.graphs[0]; g.x = 't'; const fid = st.files[0].id;
   const d = Model.duplicateGraph(st, g.id);
@@ -5930,6 +6611,24 @@ T('Model', 'curve cache invalidates on any pipeline input change', () => {
   c.yScale = 2; const r3 = cc.get(f, g, c); A.ok(r3 !== r1); A.near(r3.y[5], 2 * r1.y[5], 1e-12);
   c.color = '#000000'; A.ok(cc.get(f, g, c) === r3, 'style change does not recompute');
   g.y = 'b'; A.ok(cc.get(f, g, c) !== r3);
+});
+
+T('Model', 'reloading a file keeps its id and curve settings and picks up new rows and channels', () => {
+  const st = tState(STD); const g = st.graphs[0], g2 = Model.addGraph(st); g.x = 't'; g.y = 'a';
+  const f = st.files[0], id = f.id; g.curves[id].yScale = 3; g.curves[id].legend = 'Run A'; g2.curves[id].xOffset = 1; g.order = [st.files[1].id, id];
+  const cc = new CurveCache(); A.eq(cc.get(f, g, g.curves[id]).y.length, 50);
+  st.temp.cursors[g.id] = [{ fileId: id, row: 10, x: 1, y: 1 }, { fileId: id, row: 55, x: 7, y: 7 }];
+  let text = 't,u,a,b,c\n'; for (let i = 0; i < 60; i++) text += [i * 0.1, 100 - i, Math.sin(i / 5), i * i, -i].join(',') + '\n';
+  const r = parseCsvText(text);
+  Model.replaceFileData(st, f, { name: 'A.csv', size: text.length, lastModified: 1, headers: r.headers, units: r.units, cols: r.cols, n: r.n, delimiter: r.delimiter, encoding: 'utf-8', warnings: r.warnings, finiteCounts: r.finiteCounts, numericCols: r.numericCols });
+  A.eq(st.files[0], f); A.eq(f.id, id); A.eq(f.n, 60); A.ok(f.colIndex.has('c'), 'new channel'); A.eq(f.headerSig, Util.headerSignature(r.headers));
+  A.eq(g.curves[id].yScale, 3); A.eq(g.curves[id].legend, 'Run A'); A.eq(g2.curves[id].xOffset, 1); A.eq(g.order.join(), [st.files[1].id, id].join());
+  A.eq(st.temp.cursors[g.id].length, 2, 'cursor rows still exist');
+  cc.purgeFile(id); A.eq(cc.get(f, g, g.curves[id]).y.length, 60, 'reloaded data plotted');
+  const r2 = parseCsvText('t,a\n0,1\n1,2\n'); Model.replaceFileData(st, f, { name: 'A.csv', size: 9, lastModified: 2, headers: r2.headers, units: r2.units, cols: r2.cols, n: r2.n, delimiter: ',', encoding: 'utf-8', warnings: [], finiteCounts: r2.finiteCounts, numericCols: r2.numericCols });
+  A.eq(f.n, 2); A.eq(st.temp.cursors[g.id].length, 0, 'cursors past the end dropped'); A.eq(g.curves[id].yScale, 3);
+  const r3 = parseCsvText('v\n5\n6\n'); Model.replaceFileData(st, f, { name: 'A.csv', size: 5, lastModified: 3, headers: r3.headers, units: r3.units, cols: r3.cols, n: r3.n, delimiter: ',', encoding: 'utf-8', warnings: [], finiteCounts: r3.finiteCounts, numericCols: r3.numericCols });
+  A.eq(f.rowIndexCol, 'Row', 'single-column file gets a Row column'); A.eq(f.headers.join(), 'Row,v');
 });
 
 /* ---- 7. Plot state ---- */
