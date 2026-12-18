@@ -31,9 +31,8 @@ button.danger{background:#7a2e2a;border-color:#a8433c}
 button.icon{padding:2px 6px;min-width:24px}
 button.linkbtn{background:none;border:none;color:var(--muted);text-decoration:underline;padding:0 4px}
 input,select{padding:2px 4px;border:1px solid var(--line2);border-radius:2px;background:var(--input);min-width:0;height:22px}
-input[type=color]{padding:0 2px;width:100%;height:22px}
 input[type=checkbox]{height:auto;accent-color:var(--accent)}
-input[type=search]{height:22px}
+textarea.notes{display:block;width:100%;box-sizing:border-box;min-height:60px;resize:vertical;padding:4px;border:1px solid var(--line2);border-radius:2px;background:var(--input);color:inherit;font:inherit;cursor:text}
 :focus-visible{outline:2px solid #6cb4ff;outline-offset:1px}
 .invalid{border-color:var(--err)!important;background:#3a1f1f!important;box-shadow:0 0 0 1px var(--err) inset}
 .toolbar{display:flex;align-items:center;gap:6px;padding:4px 8px;background:#202226;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
@@ -73,7 +72,7 @@ input[type=search]{height:22px}
 .tile.picked .th{background:var(--sel);border-radius:2px}
 .item .w{color:var(--warn);flex:none}.item .e{color:var(--err);flex:none}
 .drop{border:1px dashed var(--line2);padding:8px;text-align:center;color:var(--muted);margin-bottom:4px;cursor:pointer;border-radius:3px}
-.drop.over,body.dragging .drop{border-color:var(--accent);background:#1f3347;color:var(--text)}
+body.dragging .drop{border-color:var(--accent);background:#1f3347;color:var(--text)}
 .vlist{position:relative;flex:1;min-height:80px;overflow:auto;border:1px solid var(--line);background:var(--input);margin:4px 0}
 .vspacer{width:1px}
 .vwin{position:absolute;left:0;right:0;top:0}
@@ -100,7 +99,6 @@ input[type=search]{height:22px}
 .tab{padding:6px 11px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;user-select:none}
 .tab:hover{color:var(--text)}
 .tab.active{border-bottom-color:var(--accent);color:var(--text);font-weight:600}
-.tabs button{margin:3px}
 .tabpage{display:none;padding:6px 8px}
 .tabpage.active{display:block}
 fieldset{border:1px solid var(--line);border-radius:3px;margin:0 0 8px;padding:4px 8px 6px}
@@ -111,7 +109,7 @@ legend{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing
 .grid8{display:grid;grid-template-columns:40px 1fr 46px 1fr 40px 1fr 44px 1fr;gap:4px 6px;align-items:center;margin-top:4px}
 .grid2 label,.grid4 label,.grid6 label,.grid8 label{color:#b6bbc3}
 label.chk{display:inline-flex;gap:4px;align-items:center;white-space:nowrap;color:var(--text)!important}
-label.chk input[type=checkbox],td input[type=checkbox]{flex:none;width:14px;min-width:14px;height:14px;margin:0}
+label.chk input[type=checkbox]{flex:none;width:14px;min-width:14px;height:14px;margin:0}
 .grid2>label.chk,.grid4>label.chk{grid-column:span 2}
 label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .checks{display:flex;gap:12px;flex-wrap:wrap;margin-top:5px}
@@ -122,6 +120,9 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .readout{font-family:var(--mono);font-size:11px;background:var(--input);border:1px solid var(--line);padding:4px 6px;margin:4px 0;white-space:pre-wrap;min-height:40px}
 .plotpane{display:flex;flex-direction:column;overflow:hidden;background:#3a3d42}
 .plotbar{display:flex;gap:6px;align-items:center;padding:3px 6px;background:var(--pane2);border-bottom:1px solid var(--line);flex:none}
+/* Hover readout floats at the right of the plot bar so it never wraps or resizes the bar (which made the plot jump). */
+.plotbar{position:relative}
+#hoverReadout{position:absolute;right:6px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--pane2);padding-left:6px}
 .plothost{flex:1;min-height:0;position:relative;overflow:auto}
 .plothost.single{display:flex;align-items:center;justify-content:center;overflow:hidden}
 .paper{position:relative;box-shadow:0 2px 10px #0008;background:#fff;line-height:0}
@@ -135,8 +136,6 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .tile .th .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tile .paper{margin:0 auto}
 .banner{background:#2b3b4d;border-bottom:1px solid var(--accent2);padding:5px 8px;display:flex;gap:8px;align-items:center;flex:none}
-.empty{color:#c9ccd1;text-align:center;padding:30px;max-width:520px;line-height:1.6}
-.empty b{color:#fff}
 .statusbar{display:flex;gap:10px;align-items:center;padding:2px 8px;background:#202226;border-top:1px solid var(--line);flex:none;min-height:24px;white-space:nowrap;overflow:hidden}
 #status{overflow:hidden;text-overflow:ellipsis;max-width:55%}
 #status.warn{color:var(--warn)}#status.error{color:var(--err)}#status.ok{color:#9fd39f}
@@ -145,7 +144,6 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 #progressBar{height:100%;width:0;background:var(--accent)}
 .dirty{color:var(--warn)}
 .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:50}
-.modal[hidden]{display:none}
 .dialog{background:var(--pane);border:1px solid var(--line2);border-radius:5px;min-width:360px;max-width:min(1100px,94vw);max-height:90vh;display:flex;flex-direction:column;box-shadow:0 8px 30px #000a}
 .dialog header{display:flex;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--pane2)}
 .dialog header h3{margin:0;font-size:13px;flex:1}
@@ -194,7 +192,6 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .crow:hover{background:var(--hover)}.crow.sel{background:var(--sel)}.crow.off .lname,.crow.off svg{opacity:.45}
 .crow.missing{background:#2e2626}
 .crow input[type=text]{width:100%}
-.crow .swatch{width:18px;height:18px;padding:0;border:1px solid var(--line2);border-radius:2px}
 .crow .pts{font-family:var(--mono);font-size:10px;text-align:right;color:var(--muted)}
 .crow .st{text-align:center;cursor:help}.crow .st .w{color:var(--warn)}.crow .st .e{color:var(--err)}.crow .st .ok{color:var(--ok)}
 .rs{position:relative;height:30px;touch-action:none;user-select:none}
@@ -213,7 +210,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .ceditor .g3{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 6px;align-items:center}
 .ceditor .g3 label{color:#b6bbc3}
 .ceditor .acts{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
-.ceditor .acts button{font-size:11px;padding:2px 6px}
+.ceditor .acts button{font-size:11px;padding:2px 6px;white-space:normal;text-align:left}
 .ceditor .fsinfo{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:3px}
 .ceditor .rbox{grid-column:1/-1}
 .ceditor .ofsfine{display:flex;gap:6px;align-items:center;min-width:0}
@@ -222,11 +219,22 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .plothost.mode-cursor canvas{cursor:crosshair}.plothost.mode-vline canvas{cursor:col-resize}.plothost.mode-hline canvas{cursor:row-resize}.plothost.mode-pan canvas{cursor:grab}
 .vrow.const .nm{color:#9aa1aa}
 .ceditor .g3>input:not([type=checkbox]),.ceditor .g3>select{width:100%;min-width:0}
-.ceditor .acts button{white-space:normal;text-align:left}
 
 .cbtn{display:block;width:100%;height:22px;padding:0;border:1px solid var(--line2);border-radius:2px;cursor:pointer;box-shadow:inset 0 0 0 1px #0004}
 .cbtn:hover{border-color:#9aa1aa}
 .crow .cbtn.swatch{width:18px;height:18px}
+/* subplots: the props pane shows only what applies to the active graph's kind */
+#props.subplot .nosub,#props:not(.subplot) .subonly{display:none!important}
+.srow{display:grid;grid-template-columns:12px 22px minmax(110px,1fr) auto 22px;gap:6px;align-items:center;padding:3px 6px;border-bottom:1px solid #26282c}
+.srow .grip{cursor:grab;color:var(--muted);text-align:center;user-select:none;touch-action:none;font-size:13px;line-height:1}
+.srow .grip:hover{color:var(--text)}
+.srow.dragging{opacity:.55}
+.srow.drop-before{box-shadow:inset 0 2px 0 var(--accent)}.srow.drop-after{box-shadow:inset 0 -2px 0 var(--accent)}
+.srow.empty .no{opacity:.55}
+.srow .no{font-weight:600;text-align:right}
+.srow select{min-width:0;width:100%}
+.slist{max-height:340px}
+input.num2{width:56px}
 .cpop{position:fixed;z-index:70;background:var(--pane2);border:1px solid var(--line2);box-shadow:0 6px 20px #000b;padding:6px 8px;border-radius:4px;max-width:480px;max-height:calc(100vh - 12px);overflow:auto}
 .cprow{display:flex;align-items:center;gap:6px;margin:3px 0}
 .cplab{width:185px;flex:none;font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -240,7 +248,6 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 .cphex .prev{width:22px;height:22px;border:1px solid var(--line2);border-radius:2px}
 .pedit{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0}
 .pedit .cbtn{width:26px;height:22px}
-.pedit .sw{cursor:default}
 .cphead{font-size:11px;font-weight:600;margin:0 0 6px}
 .spec{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .spec .sv{position:relative;width:240px;height:160px;border-radius:3px;cursor:crosshair;touch-action:none;box-shadow:inset 0 0 0 1px #0006}
@@ -274,8 +281,8 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 [data-theme=light] .toolbar,[data-theme=light] .statusbar{background:#e2e6eb}
 [data-theme=light] .badge{background:#d3e3f4;color:#1d4d7a}
 [data-theme=light] .badge.warnb{background:#f6e2b0;color:#6b4a00}
-[data-theme=light] .item,[data-theme=light] .vrow,[data-theme=light] .crow{border-bottom-color:#e3e6ea}
-[data-theme=light] .drop.over,[data-theme=light] body.dragging .drop{background:#dbeaf8}
+[data-theme=light] .item,[data-theme=light] .vrow,[data-theme=light] .crow,[data-theme=light] .srow{border-bottom-color:#e3e6ea}
+[data-theme=light] body.dragging .drop{background:#dbeaf8}
 [data-theme=light] .vrow.ghead,[data-theme=light] .vrow.ghead:hover{background:#e1e7ee;color:#3d4a58}
 [data-theme=light] .vrow .tag.alt{background:#c7d6e6;color:#24425f}
 [data-theme=light] .vrow.const .nm{color:#7a828c}
@@ -286,8 +293,6 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
 [data-theme=light] .plotpane{background:#d3d8de}
 [data-theme=light] .paper{box-shadow:0 2px 10px #0003}
 [data-theme=light] .banner{background:#dbe7f3}
-[data-theme=light] .empty{color:#454d57}
-[data-theme=light] .empty b{color:#111}
 [data-theme=light] #status.ok{color:var(--ok)}
 [data-theme=light] .modal{background:#0005}
 [data-theme=light] .dialog,[data-theme=light] .ctxmenu,[data-theme=light] .cpop{box-shadow:0 6px 24px #0004}
@@ -350,9 +355,10 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
       <h3>CSV files <span id="fileCount" class="badge">0</span> <span id="memInfo" class="dim"></span></h3>
       <div id="drop" class="drop" tabindex="0" role="button" title="Drop CSV files here or press Enter to browse">Drop CSV files here or click to browse</div>
       <div id="fileList" class="list" role="listbox" aria-label="Loaded CSV files" tabindex="0"></div>
-      <div class="row">
+      <div class="row wrap">
         <button id="btnFileInfo" title="Show details and warnings for the selected file">Details</button>
         <button id="btnReloadFile" title="Reload the selected file from disk after it changed: new rows and channels appear and its curve settings on every graph are kept (Shift-click reloads all files)">Reload</button>
+        <button id="btnReplaceFile" title="Replace the selected file with a different CSV: pick the new file and every graph keeps its formatting, channels and curve settings for it (legends that showed the old file name show the new one)">Replace</button>
         <button id="btnRemoveFile" title="Remove the selected file (asks first)">Remove</button>
         <button id="btnClearFiles" title="Remove all files (asks first)">Clear all</button>
       </div>
@@ -363,6 +369,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
       <div class="row">
         <button id="btnGraphUp" title="Move the active graph up">▲ Up</button>
         <button id="btnGraphDown" title="Move the active graph down">▼ Down</button>
+        <button id="btnSubplot" title="Make a 2 × 2 subplot from the selected graphs">⊞ Subplot</button>
       </div>
     </section>
     <section class="sec grow">
@@ -392,11 +399,19 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
       <div class="tab" role="tab" tabindex="-1" data-tab="style">Style</div>
       <div class="tab" role="tab" tabindex="-1" data-tab="curves">Curves</div>
       <div class="tab" role="tab" tabindex="-1" data-tab="advanced">Advanced</div>
-      <div class="spacer"></div>
     </div>
 
     <div id="tab-graph" class="tabpage active" role="tabpanel">
-      <fieldset><legend>Graph</legend>
+      <fieldset class="subonly"><legend>Subplot</legend>
+        <div class="grid2">
+          <label for="s_name">Subplot name</label><input id="s_name" data-g="name" title="Name in the graph list and export file name">
+          <label for="s_title">Overall title</label><input id="s_title" data-g="title" placeholder="(none)" title="Title above the whole grid; each slot keeps its own graph's title">
+          <label for="sp_rows">Grid</label><div class="row tight"><input id="sp_rows" class="num2" type="number" min="1" max="8" step="1" aria-label="Rows"> rows × <input id="sp_cols" class="num2" type="number" min="1" max="8" step="1" aria-label="Columns"> columns</div>
+          <label for="s_widthCm">Figure (cm)</label><div class="row tight"><input id="s_widthCm" data-g="widthCm" type="number" step="any" min="1" style="width:80px" aria-label="Figure width (cm)"> × <input id="s_heightCm" data-g="heightCm" type="number" step="any" min="1" style="width:80px" aria-label="Figure height (cm)"></div>
+        </div>
+        <div id="slotList" class="clist slist" role="listbox" aria-label="Subplot slots"></div>
+              </fieldset>
+      <fieldset class="nosub"><legend>Graph</legend>
         <div class="grid2">
           <label for="g_name">Graph name</label><input id="g_name" data-g="name" title="Name in the graph list and export file name">
           <label for="g_title">Title</label><input id="g_title" data-g="title" placeholder="(none)">
@@ -410,7 +425,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label for="g_y2Label" class="y2only">Right Y label</label><input id="g_y2Label" class="y2only" data-g="y2Label" placeholder="auto: channel [unit]">
         </div>
       </fieldset>
-      <fieldset><legend>Axis limits &amp; ticks</legend>
+      <fieldset class="nosub"><legend>Axis limits &amp; ticks</legend>
         <div class="grid2">
           <label for="g_limitMode">Limit mode</label>
           <select id="g_limitMode" data-g="limitMode" title="Auto padded: +3% X / +5% Y. Auto tight: data extent. Manual: values below. Native: tick-aligned automatic limits (manual values untouched).">
@@ -441,6 +456,9 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label class="inl" title="Common ×10^n exponent on tick labels when values need it"><span>Tick exponent</span> <select id="g_exponent" data-g="exponent"><option value="auto">Auto</option><option value="off">Off</option></select></label>
         </div>
       </fieldset>
+      <fieldset><legend>Notes</legend>
+        <textarea id="g_notes" class="notes" data-g="notes" rows="5" spellcheck="true" aria-label="Notes"></textarea>
+      </fieldset>
     </div>
 
     <div id="tab-style" class="tabpage" role="tabpanel">
@@ -462,12 +480,12 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label for="g_widthCm">Width (cm)</label><input id="g_widthCm" data-g="widthCm" type="number" step="any" min="1">
           <label for="g_heightCm">Height (cm)</label><input id="g_heightCm" data-g="heightCm" type="number" step="any" min="1">
           <label for="g_bg">Figure colour</label><button type="button" id="g_bg" data-g="bg" class="cbtn"></button>
-          <label for="g_axesBg">Axes colour</label><button type="button" id="g_axesBg" data-g="axesBg" class="cbtn"></button>
-          <label for="g_positionMode">Axes layout</label>
-          <select id="g_positionMode" data-g="positionMode" title="MATLAB: MATLAB's automatic layout. Tight: margins fitted to the labels. Manual: normalised values below."><option value="tight">Tight (fit labels)</option><option value="matlab">MATLAB automatic</option><option value="manual">Manual position</option></select>
+          <label for="g_axesBg" class="nosub">Axes colour</label><button type="button" id="g_axesBg" data-g="axesBg" class="cbtn nosub"></button>
+          <label for="g_positionMode" class="nosub">Axes layout</label>
+          <select class="nosub" id="g_positionMode" data-g="positionMode" title="MATLAB: MATLAB's automatic layout. Tight: margins fitted to the labels. Manual: normalised values below."><option value="tight">Tight (fit labels)</option><option value="matlab">MATLAB automatic</option><option value="manual">Manual position</option></select>
           <span class="dim small" id="pxInfo"></span><span></span>
         </div>
-        <div class="grid8" id="posBox">
+        <div class="grid8 nosub" id="posBox">
           <label for="g_posL">Left</label><input id="g_posL" data-g="posL" type="number" step="0.005" min="0" max="1">
           <label for="g_posB">Bottom</label><input id="g_posB" data-g="posB" type="number" step="0.005" min="0" max="1">
           <label for="g_posW">Width</label><input id="g_posW" data-g="posW" type="number" step="0.005" min="0" max="1">
@@ -485,7 +503,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label class="chk"><input id="g_titleBold" data-g="titleBold" type="checkbox"> Bold title</label>
         </div>
       </fieldset>
-      <fieldset><legend>Axes, ticks &amp; grid</legend>
+      <fieldset class="nosub"><legend>Axes, ticks &amp; grid</legend>
         <div class="grid4">
           <label for="g_axesLineWidth">Axes width (pt)</label><input id="g_axesLineWidth" data-g="axesLineWidth" type="number" step="0.05">
           <label for="g_axesColor">Axes colour</label><button type="button" id="g_axesColor" data-g="axesColor" class="cbtn"></button>
@@ -503,7 +521,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <label class="chk"><input id="g_minorTicks" data-g="minorTicks" type="checkbox"> Minor ticks</label>
         </div>
       </fieldset>
-      <fieldset><legend>Markers &amp; legend</legend>
+      <fieldset class="nosub"><legend>Markers &amp; legend</legend>
         <div class="grid4">
           <label for="g_markerSize">Marker size (pt)</label><input id="g_markerSize" data-g="markerSize" type="number" step="0.5">
           <label for="g_markerEdge">Marker edge (pt)</label><input id="g_markerEdge" data-g="markerEdge" type="number" step="0.1" min="0" title="0 = same as the curve line width (MATLAB behaviour)">
@@ -521,7 +539,8 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
     </div>
 
     <div id="tab-curves" class="tabpage" role="tabpanel">
-      <div class="row wrap">
+      <div class="subonly dim small" style="padding:8px">This is a subplot: it has no curves of its own. Its slots show other graphs; open one (Graph tab, or double-click its slot on the plot) to edit its curves.</div>
+      <div class="row wrap nosub">
         <button id="btnAllOn" title="Use every file on this graph">All on</button>
         <button id="btnAllOff" title="Hide every file on this graph">All off</button>
         <button id="btnSelAll" title="Select every curve in the list (edits then apply to all)">Select all</button>
@@ -529,11 +548,9 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
         <label id="fftWinBox" title="FFT window. Hann reduces leakage between frequencies; Rectangular gives exact amplitudes only for tones that fall on a frequency bin">Window <select id="g_fftWindow" data-g="fftWindow"><option value="hann">Hann</option><option value="rect">Rectangular</option></select></label>
         <span class="spacer"></span>
       </div>
-      <div id="curveListView">
-        <div class="dim small">Click a curve to edit it; Ctrl/Shift-click to select several (edits then apply to all selected). Drag the slider handles to set the start/end rows.</div>
-        <div id="curveList" class="clist" role="listbox" aria-multiselectable="true" aria-label="Curves on this graph"></div>
-        <div id="curveEditor" class="ceditor"></div>
-      </div>
+      <div class="dim small nosub">Click a curve to edit it; Ctrl/Shift-click to select several (edits then apply to all selected). Drag the slider handles to set the start/end rows.</div>
+      <div id="curveList" class="clist nosub" role="listbox" aria-multiselectable="true" aria-label="Curves on this graph"></div>
+      <div id="curveEditor" class="ceditor nosub"></div>
     </div>
 
     <div id="tab-advanced" class="tabpage" role="tabpanel">
@@ -543,7 +560,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
           <span class="dim small" style="grid-column:span 2">Plots and exports keep their own style.</span>
         </div>
       </fieldset>
-      <fieldset><legend>Reference lines</legend>
+      <fieldset class="nosub"><legend>Reference lines</legend>
         <div class="grid4">
           <label for="g_vLines">Vertical at X</label><input id="g_vLines" data-g="vLines" placeholder="e.g. 0, 5, 10">
           <label for="g_hLines">Horizontal at Y</label><input id="g_hLines" data-g="hLines" placeholder="e.g. -1, 0, 1">
@@ -553,7 +570,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
         </div>
         <div id="refChips" class="refchips" role="list" aria-label="Reference lines"></div>
       </fieldset>
-      <fieldset><legend>Colour palette</legend>
+      <fieldset class="nosub"><legend>Colour palette</legend>
         <div class="grid4">
           <label for="p_palette">Curve palette</label><select id="p_palette" title="Default curve colours by file order"></select>
           <span class="dim small" id="paletteNote" style="grid-column:span 2"></span>
@@ -616,7 +633,7 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
     <div class="plotbar">
       <select id="p_viewMode" title="Show only the active graph, or all graphs as tiles"><option value="single">Active graph</option><option value="grid">All graphs</option></select>
       <select id="p_gridCols" title="Tile columns"><option value="1">1 col</option><option value="2">2 cols</option><option value="3">3 cols</option><option value="4">4 cols</option></select>
-      <select id="p_previewMode" title="Fit figure: WYSIWYG preview of the exported figure size. Fill pane: use the whole pane."><option value="fit">Fit figure (WYSIWYG)</option><option value="fill">Fill pane</option></select>
+      <select id="p_previewMode" title="Fit figure: preview at the exported figure size. Fill pane: use the whole pane."><option value="fit">Fit figure</option><option value="fill">Fill pane</option></select>
       <div class="seg" role="radiogroup" aria-label="Plot click mode">
         <button data-mode="pan" class="on" title="Drag to pan, wheel to zoom, Ctrl+drag box zoom">✥ Pan</button>
         <button data-mode="cursor" title="Click to place measurement cursors A and B (snaps to data)">⌖ Cursor</button>
@@ -656,12 +673,11 @@ label.inl{display:inline-flex;gap:4px;align-items:center;margin-left:auto}
    CSV Plot Tool — single-file build
    Section 1: constants, defaults, utilities, conversions, CSV parsing,
    filtering, decimation, axis calculation, model, project, ZIP/PNG helpers.
-   Nothing in this section touches the DOM, so it can be unit-tested in
-   isolation (the in-app self tests and the Node harness both use it).
+   Nothing in this section touches the DOM, so the in-app self tests can
+   exercise it in isolation.
    ========================================================================== */
 
 const APP = Object.freeze({
-  name: 'CSV Plot Tool',
   version: '2.0.0',
   projectSchema: 'CSVPlotStudio.project',
   projectVersion: 2,
@@ -694,8 +710,7 @@ const Palette = {
   colorsOf(id, custom) { if (id === 'custom') return custom && custom.length ? custom : MATLAB_COLORS; const p = PALETTES.find(x => x.id === id); return p ? p.colors : MATLAB_COLORS; },
   ofGraph(g) { return g && g.palette ? Palette.colorsOf(g.palette, g.customPalette) : Palette.active; },
   nameOf(id) { return id === 'custom' ? 'Custom' : (PALETTES.find(p => p.id === id) || PALETTES[0]).name; },
-  set(prefs) { Palette.id = prefs && prefs.palette || 'matlab'; Palette.active = Palette.colorsOf(Palette.id, prefs && prefs.customPalette); },
-  colorAt(i) { const a = Palette.active; return a[i % a.length]; }
+  set(prefs) { Palette.id = prefs && prefs.palette || 'matlab'; Palette.active = Palette.colorsOf(Palette.id, prefs && prefs.customPalette); }
 };
 /* Colour space helpers for the spectrum picker.  RGB 0–255; HSV with
    h in [0, 360), s and v in [0, 1]. */
@@ -717,7 +732,7 @@ const ColorMath = {
   hsvToHex(h, s, v) { return ColorMath.rgbToHex(...ColorMath.hsvToRgb(h, s, v)); },
   hexToHsv(hex) { return ColorMath.rgbToHsv(...ColorMath.hexToRgb(hex)); }
 };
-const UNITS = Object.freeze({ PT_PER_IN: 72, CM_PER_IN: 2.54, CSS_PX_PER_IN: 96 });
+const UNITS = Object.freeze({ PT_PER_IN: 72, CM_PER_IN: 2.54 });
 
 const LIMITS = Object.freeze({
   MAX_TICKS: 1000,            // hard cap on generated ticks per axis
@@ -848,7 +863,6 @@ const SIZE_PRESETS = Object.freeze([
 const Util = {
   clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; },
   deepCopy(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); },
-  isFiniteNum(v) { return typeof v === 'number' && Number.isFinite(v); },
   escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); },
   /* XML 1.0 text/attribute escaping; also drops characters illegal in XML. */
   escapeXml(s) {
@@ -913,11 +927,11 @@ function makeCsvParser(opts) {
   let delim = (opts.delimiter && opts.delimiter !== 'auto') ? opts.delimiter : null;
   let D = delim ? delim.charCodeAt(0) : 44;
   let carry = '';
-  let headers = null, rawHeaders = null, units = null, ncol = 0;
+  let headers = null, units = null, ncol = 0;
   let cols = null, cap = 0, n = 0, finite = null, cmin = null, cmax = null;
   let unitsDecided = false, started = false, pend = [], wait = 0;   // wait: 1 = an unclosed quote needs a '"', 2 = a row needs a line break
   let tsBase = null, tsDay = null, tsLast = null, tsCount = null, tsFirst = null;
-  const st = { decimalComma: 0, blankRows: 0, shortRows: 0, extraCellRows: 0, nanCells: 0, infCells: 0, textCells: 0, timeCells: 0, commentLines: 0, sepLine: false, unterminatedQuote: false, dataRowsSeen: 0 };
+  const st = { decimalComma: 0, blankRows: 0, shortRows: 0, extraCellRows: 0, infCells: 0, textCells: 0, timeCells: 0, commentLines: 0, sepLine: false, unterminatedQuote: false };
   const warnings = [];
   const estRows = Math.max(16, opts.estimatedRows | 0);
 
@@ -952,7 +966,7 @@ function makeCsvParser(opts) {
       if (t === 'inf' || t === '+inf' || t === 'infinity' || t === '+infinity') { st.infCells++; return Infinity; }
       if (t === '-inf' || t === '-infinity') { st.infCells++; return -Infinity; }
       if (t === '' ) return NaN;
-      if (t === 'nan' || t === '-nan' || t === '+nan' || t === 'na' || t === 'n/a' || t === 'null') { st.nanCells++; return NaN; }
+      if (t === 'nan' || t === '-nan' || t === '+nan' || t === 'na' || t === 'n/a' || t === 'null') return NaN;
       // timestamps: seconds since the column's first timestamp
       if (col >= 0 && isDigit(t.charCodeAt(0)) && t.indexOf(':') > 0) {
         const ms = timeMs(t, col);
@@ -985,7 +999,6 @@ function makeCsvParser(opts) {
     cap = nc;
   }
   function setHeaders(cells) {
-    rawHeaders = cells.map(h => String(h));
     const seen = new Set(); headers = [];
     let dup = 0, blank = 0;
     for (let i = 0; i < cells.length; i++) {
@@ -1019,7 +1032,7 @@ function makeCsvParser(opts) {
     if (n === cap) grow();
     for (let c = 0; c < ncol; c++) { const v = c < cells.length ? parseNum(cells[c], c) : NaN; cols[c][n] = v; if (v === v && v !== Infinity && v !== -Infinity) { finite[c]++; if (v < cmin[c]) cmin[c] = v; if (v > cmax[c]) cmax[c] = v; } }
     if (cells.length < ncol) st.shortRows++; else if (cells.length > ncol) st.extraCellRows++;
-    n++; st.dataRowsSeen++;
+    n++;
   }
 
   /* Parse as many complete rows of `text` as possible.  Returns the index of
@@ -1104,7 +1117,7 @@ function makeCsvParser(opts) {
       if (wantStrings) { commitStrings(strings); continue; }
       for (let c = col; c < ncol; c++) cols[c][n] = NaN;
       if (col < ncol) st.shortRows++; else if (col > ncol) st.extraCellRows++;
-      n++; st.dataRowsSeen++;
+      n++;
     }
     return len;
   }
@@ -1121,7 +1134,7 @@ function makeCsvParser(opts) {
     finish() {
       if (pend.length) { carry += pend.join(''); pend = []; }
       if (carry) { parse(carry, true); carry = ''; }
-      if (headers === null) { headers = []; rawHeaders = []; ncol = 0; cols = []; finite = new Float64Array(0); cmin = new Float64Array(0); cmax = new Float64Array(0); warnings.push({ level: 'error', code: 'empty', msg: 'File is empty or has no header row.' }); }
+      if (headers === null) { headers = []; ncol = 0; cols = []; finite = new Float64Array(0); cmin = new Float64Array(0); cmax = new Float64Array(0); warnings.push({ level: 'error', code: 'empty', msg: 'File is empty or has no header row.' }); }
       const out = [];
       // trim to the row count; drop each oversized buffer at once to lower peak memory
       for (let c = 0; c < ncol; c++) { out.push(cap > n ? cols[c].slice(0, n) : cols[c]); cols[c] = null; }
@@ -1136,7 +1149,7 @@ function makeCsvParser(opts) {
       if (st.textCells) warnings.push({ level: 'info', code: 'text', msg: st.textCells + ' non-numeric cell(s) read as NaN.' });
       if (st.timeCells) for (let c = 0; c < ncol; c++) if (tsCount[c]) warnings.push({ level: 'info', code: 'time', msg: `"${headers[c]}": ${tsCount[c]} date/time value(s) read as seconds since its first value (${tsFirst[c]}).` });
       if (st.commentLines || st.sepLine) warnings.push({ level: 'info', code: 'preamble', msg: [st.sepLine ? 'a "sep=" line' : '', st.commentLines ? st.commentLines + ' "#" comment line(s)' : ''].filter(Boolean).join(' and ') + ' before the header skipped.' });
-      return { headers, rawHeaders, units, cols: out, n, delimiter: delim || ',', warnings, stats: st, finiteCounts: Array.from(finite), colMin: Array.from(cmin), colMax: Array.from(cmax), numericCols };
+      return { headers, units, cols: out, n, delimiter: delim || ',', warnings, stats: st, finiteCounts: Array.from(finite), colMin: Array.from(cmin), colMax: Array.from(cmax), numericCols };
     }
   };
 }
@@ -1290,6 +1303,13 @@ const FilterEngine = {
     const lo = FilterEngine.kth(pos, Math.floor(m * 0.01)), hi = FilterEngine.kth(pos, Math.min(m - 1, Math.ceil(m * 0.99)));
     return { usable: true, fs: 1 / med, medianDx: med, nonMonotonic: neg > 0, repeated: zero, nonUniform: (hi - lo) / med > 0.01 };
   },
+  /* Warnings about X spacing for a step (`user`) that assumes uniform sampling. */
+  spacingWarnings(ax, user) {
+    const w = [];
+    if (ax.repeated) w.push({ level: 'warn', msg: ax.repeated + ' repeated X value(s); sample rate taken from the median positive step.' });
+    if (ax.nonUniform) w.push({ level: 'warn', msg: `X spacing is not uniform (>1% spread); ${user} assumes uniform sampling at the median step.` });
+    return w;
+  },
   /* Validate and apply.  Never throws; returns {y, applied, warnings}. */
   /* ---- Automatic smoothing ----------------------------------------------
      Undecimated ("à trous") B3-spline wavelet transform over sample index.
@@ -1349,7 +1369,7 @@ const FilterEngine = {
       }
       out[i] = v;
     }
-    return { y: out, applied: true, warnings: [{ level: 'info', msg: `Automatic smoothing: noise up to ±${Util.fmtNum(3 * sigMax, 3)} removed (3σ of the largest local noise).` }], noise: sigMax };
+    return { y: out, applied: true, warnings: [{ level: 'info', msg: `Automatic smoothing: noise up to ±${Util.fmtNum(3 * sigMax, 3)} removed (3σ of the largest local noise).` }] };
   },
   apply(x, y, curve) {
     const w = [];
@@ -1360,8 +1380,7 @@ const FilterEngine = {
     const ax = FilterEngine.analyzeX(x);
     if (!ax.usable) { w.push({ level: 'error', msg: 'Filter skipped: X has no increasing samples, so the sample rate is undefined.' }); return { y, applied: false, warnings: w }; }
     if (ax.nonMonotonic) { w.push({ level: 'error', msg: 'Filter skipped: X is not monotonically increasing (sample rate is undefined for unordered data).' }); return { y, applied: false, warnings: w }; }
-    if (ax.repeated) w.push({ level: 'warn', msg: ax.repeated + ' repeated X value(s); sample rate taken from the median positive step.' });
-    if (ax.nonUniform) w.push({ level: 'warn', msg: 'X spacing is not uniform (>1% spread); the filter assumes uniform sampling at the median step.' });
+    w.push(...FilterEngine.spacingWarnings(ax, 'the filter'));
     const nyq = ax.fs / 2;
     if (fc >= nyq) { w.push({ level: 'error', msg: `Filter skipped: cutoff ${Util.fmtNum(fc)} ≥ Nyquist ${Util.fmtNum(nyq)} (fs = ${Util.fmtNum(ax.fs)} per X unit).` }); return { y, applied: false, warnings: w, fs: ax.fs }; }
     if (type === 'legacy') {
@@ -1422,8 +1441,7 @@ const Spectrum = {
     if (n < 8) return { ok: false, warnings: [{ level: 'error', msg: 'FFT skipped: fewer than 8 samples.' }] };
     const ax = FilterEngine.analyzeX(x);
     if (!ax.usable || ax.nonMonotonic) return { ok: false, warnings: [{ level: 'error', msg: 'FFT skipped: X must increase from row to row (the sample rate comes from the X spacing).' }] };
-    if (ax.repeated) warnings.push({ level: 'warn', msg: ax.repeated + ' repeated X value(s); sample rate taken from the median positive step.' });
-    if (ax.nonUniform) warnings.push({ level: 'warn', msg: 'X spacing is not uniform (>1% spread); the FFT assumes uniform sampling at the median step.' });
+    warnings.push(...FilterEngine.spacingWarnings(ax, 'the FFT'));
     const fs = ax.fs;
     let N = 1; while (N < n) N *= 2;                            // not <<= (32-bit)
     const re = new Float64Array(N), im = new Float64Array(N);
@@ -1562,7 +1580,7 @@ const Pipeline = {
       const sp = Spectrum.compute(xOut, yOut, g.fftWindow);
       warnings.push(...sp.warnings);
       if (!sp.ok) return { ok: false, warnings, range: [a, b] };
-      return { ok: true, x: sp.x, y: sp.y, rows: sp.rows, n: sp.n, stats: Pipeline.stats(sp.x, sp.y), warnings, filterApplied, xFilterApplied, fs: sp.fs, range: [a, b], spectrum: true, samples: cnt };
+      return { ok: true, x: sp.x, y: sp.y, rows: sp.rows, n: sp.n, stats: Pipeline.stats(sp.x, sp.y), warnings, filterApplied, xFilterApplied, fs: sp.fs, range: [a, b], spectrum: true };
     }
     const st = Pipeline.stats(xOut, yOut);
     return { ok: cnt > 0, x: xOut, y: yOut, rows, n: cnt, stats: st, warnings, filterApplied, xFilterApplied, fs, range: [a, b] };
@@ -1587,12 +1605,11 @@ const Pipeline = {
    2. Per graph and curve, the result with its offsets added (a vector add), so
       dragging an offset never re-runs a filter or an FFT. */
 class CurveCache {
-  constructor(budget = LIMITS.CACHE_BUDGET_BYTES) { this.map = new Map(); this.shifted = new Map(); this.bytes = 0; this.budget = budget; this.hits = 0; this.misses = 0; }
+  constructor(budget = LIMITS.CACHE_BUDGET_BYTES) { this.map = new Map(); this.shifted = new Map(); this.bytes = 0; this.budget = budget; this.hits = 0; }
   base(file, g, c) {
     const key = Pipeline.baseKey(file, g, c);
     const e = this.map.get(key);
     if (e) { this.map.delete(key); this.map.set(key, e); this.hits++; return e.res; }
-    this.misses++;
     const res = Pipeline.computeBase(file, g, c);
     const bytes = res.x ? res.x.byteLength + res.y.byteLength + res.rows.byteLength : 64;
     this.map.set(key, { res, bytes }); this.bytes += bytes;
@@ -1966,7 +1983,9 @@ const GRAPH_FIELDS = [
   F('fftWindow', 'enum', 'hann', { g: 'channels', opts: ['hann', 'rect'] }),
   // this graph's curve palette: default curve colours by file order
   F('palette', 'enum', 'matlab', { g: 'style', opts: PALETTES.map(p => p.id).concat(['custom']) }),
-  F('customPalette', 'colors', MATLAB_COLORS.slice(), { g: 'style' })
+  F('customPalette', 'colors', MATLAB_COLORS.slice(), { g: 'style' }),
+  // free-text notes about this graph (Graph tab); saved in the project, never in styles
+  F('notes', 'str', '', { g: 'general', max: 20000 })
 ];
 const CURVE_FIELDS = [
   F('use', 'bool', true), F('inLegend', 'bool', true), F('legend', 'str', '', { max: 300 }),
@@ -1987,11 +2006,10 @@ const CURVE_FIELDS = [
   F('yAxis', 'enum', 'left', { opts: ['left', 'right'] })
 ];
 /* Per-graph identity: never part of styles, profiles or start-up defaults. */
-const GRAPH_IDENTITY_KEYS = Object.freeze(['name', 'x', 'y', 'xAlt', 'yAlt', 'yExtra']);
+const GRAPH_IDENTITY_KEYS = Object.freeze(['name', 'x', 'y', 'xAlt', 'yAlt', 'yExtra', 'notes']);
 const GRAPH_FIELD_MAP = new Map(GRAPH_FIELDS.map(f => [f.k, f]));
 const CURVE_FIELD_MAP = new Map(CURVE_FIELDS.map(f => [f.k, f]));
 const CURVE_STYLE_KEYS = ['color', 'line', 'marker', 'markerSpacing', 'lineWidth'];
-const CURVE_TRANSFORM_KEYS = ['start', 'end', 'xScale', 'xOffset', 'xConv', 'yScale', 'yOffset', 'yConv', 'filter', 'filterType', 'cutoff', 'order', 'xFilter', 'xFilterType', 'xCutoff', 'xOrder'];
 
 /* Validate one value against a field spec.  Returns {ok, value, msg}. */
 function validateField(spec, raw) {
@@ -2051,7 +2069,6 @@ function normalizeBySpec(specs, raw, defaults, problems, label) {
    Model: application state and pure operations on it.  All operations take
    the state explicitly so tests can run on isolated instances.
    ========================================================================== */
-const DEFAULT_PREFS = Object.freeze({ palette: 'matlab', customPalette: MATLAB_COLORS.slice(), dpi: 150, decimateExport: true, previewMode: 'fit', viewMode: 'single', gridCols: 1, detectUnits: true, delimiter: 'auto', exportCursors: false, zipCompress: true, batchFormats: 'png+svg' });
 const PREF_SPECS = [
   F('palette', 'enum', 'matlab', { opts: PALETTES.map(p => p.id).concat(['custom']) }), F('customPalette', 'colors', MATLAB_COLORS.slice()),
   F('dpi', 'int', 150, { min: 36, max: 2400 }), F('decimateExport', 'bool', true), F('previewMode', 'enum', 'fit', { opts: ['fit', 'fill'] }),
@@ -2059,6 +2076,7 @@ const PREF_SPECS = [
   F('delimiter', 'enum', 'auto', { opts: ['auto', ',', ';', '\t'] }), F('exportCursors', 'bool', false), F('zipCompress', 'bool', true),
   F('batchFormats', 'enum', 'png+svg', { opts: ['png', 'svg', 'png+svg', 'png+svg+csv'] })
 ];
+const DEFAULT_PREFS = Object.freeze(Object.fromEntries(PREF_SPECS.map(f => [f.k, f.d])));
 
 const Model = {
   createState() {
@@ -2109,6 +2127,7 @@ const Model = {
   },
   /* Every row of graph g gets a curve; extra curves keep reading their channel. */
   ensureGraphCurves(state, g) {
+    if (g.subplot) return;                                              // a subplot draws its slots' graphs, no curves of its own
     Model.curveRows(state, g).forEach((r, i) => {
       if (!r.file) return;
       if (!g.curves[r.id]) g.curves[r.id] = Model.newCurve(g, r, i);
@@ -2154,6 +2173,7 @@ const Model = {
     if (state.graphs.length <= 1) return false;
     const i = state.graphs.findIndex(g => g.id === id); if (i < 0) return false;
     state.graphs.splice(i, 1);
+    for (const h of state.graphs) if (h.subplot) h.subplot.slots = h.subplot.slots.map(s => s === id ? null : s);
     delete state.temp.views[id]; delete state.temp.cursors[id]; delete state.temp.graphWarnings[id];
     if (state.activeGraphId === id) state.activeGraphId = state.graphs[Math.max(0, i - 1)].id;
     return true;
@@ -2189,7 +2209,49 @@ const Model = {
     if (i < 0 || j < 0 || j >= state.graphs.length) return false;
     const [g] = state.graphs.splice(i, 1); state.graphs.splice(j, 0, g); return true;
   },
-  /* Adds a parsed file.  Returns the expected-file entry it was linked to, if any. */
+  /* Subplots.  A subplot is a graph whose figure is a rows × cols grid of other
+     graphs: g.subplot = {rows, cols, slots}, slots[i] = a graph id or null, row
+     by row from the top left.  Slots reference their graphs (no copies), so a
+     slot always shows its graph as it is now; a subplot has no curves itself
+     and cannot sit in a slot. */
+  SUBPLOT_MAX: 8,
+  /* New subplot from graph `src` (inserted after it), its first slots filled
+     with `ids` (default: src).  Figure size, background and title font come from src. */
+  addSubplot(state, src, rows, cols, ids) {
+    const g = Model.defaultGraph(state);
+    g.curves = {}; g.order = [];
+    g.name = Model.uniqueGraphName(state, (src ? src.name : 'Graph') + ' subplot');
+    if (src) for (const k of ['widthCm', 'heightCm', 'bg', 'fontFamily', 'fontSize', 'titleScale', 'titleBold', 'textColor']) g[k] = src[k];
+    const slots = new Array(rows * cols).fill(null);
+    (ids || (src ? [src.id] : [])).slice(0, slots.length).forEach((id, i) => { slots[i] = id; });
+    g.subplot = { rows, cols, slots };
+    const at = src ? state.graphs.indexOf(src) + 1 : state.graphs.length;
+    state.graphs.splice(at > 0 ? at : state.graphs.length, 0, g);
+    state.activeGraphId = g.id; return g;
+  },
+  /* Change the grid.  Slots keep their order; graphs that no longer fit move
+     into empty slots, and the rest are dropped.  Returns how many were dropped. */
+  resizeSubplot(sp, rows, cols) {
+    const n = rows * cols, slots = sp.slots.slice(0, n), over = sp.slots.slice(n).filter(Boolean);
+    while (slots.length < n) slots.push(null);
+    for (let i = 0; i < n && over.length; i++) if (!slots[i]) slots[i] = over.shift();
+    sp.rows = rows; sp.cols = cols; sp.slots = slots;
+    return over.length;
+  },
+  /* Move slot `from` to position `to` (0-based), like reordering curves. */
+  moveSlot(sp, from, to) {
+    if (from < 0 || from >= sp.slots.length) return false;
+    to = Math.max(0, Math.min(sp.slots.length - 1, to)); if (to === from) return false;
+    const [v] = sp.slots.splice(from, 1); sp.slots.splice(to, 0, v); return true;
+  },
+  /* The graph in a slot (null for an empty slot or one whose graph is gone). */
+  slotGraph(state, id) { const g = id ? Model.graph(state, id) : null; return g && !g.subplot ? g : null; },
+  /* Subplots that show graph `id`, with the (1-based) slot numbers. */
+  subplotsUsing(state, id) {
+    const out = [];
+    for (const g of state.graphs) if (g.subplot) { const n = []; g.subplot.slots.forEach((s, i) => { if (s === id) n.push(i + 1); }); if (n.length) out.push({ g, slots: n }); }
+    return out;
+  },
   /* A file with only one numeric column gets a "Row" column (1, 2, 3, …) so
      the column can be plotted against its row number. */
   addRowIndex(rec) {
@@ -2202,17 +2264,17 @@ const Model = {
     if (rec.colMin) { rec.colMin = [1].concat(rec.colMin); rec.colMax = [rec.n].concat(rec.colMax); }
     rec.numericCols = 2; rec.rowIndexCol = name;
   },
+  /* Adds a parsed file.  Returns the expected-file entry it was linked to, if any. */
   addFile(state, rec, opt) {
     Model.addRowIndex(rec);
     rec.id = Model.uid(state, 'f');
     rec.colIndex = new Map(rec.headers.map((h, i) => [h, i]));
     rec.headerSig = Util.headerSignature(rec.headers);
-    const index = state.files.length;
     state.files.push(rec);
     let linked = null;
     const cand = opt && opt.noAutoLink ? null : Model.bestExpectedMatch(state, rec);
     if (cand && cand.auto) { Model.linkExpected(state, cand.entry, rec); linked = cand.entry; }
-    for (const g of state.graphs) { if (!g.curves[rec.id]) g.curves[rec.id] = Model.defaultCurve(index, rec.name, g); Model.ensureGraphCurves(state, g); }
+    Model.ensureCurves(state);
     return linked;
   },
   /* Swap freshly parsed data into a loaded file (Reload).  The file keeps its id,
@@ -2228,6 +2290,19 @@ const Model = {
     for (const k of Object.keys(state.temp.cursors)) { const c = state.temp.cursors[k]; if (c) state.temp.cursors[k] = c.filter(p => p.fileId !== f.id || p.row === undefined || p.row < f.n); }
     Model.ensureCurves(state);                                          // a new channel may be one of a graph's extra Y channels
     return f;
+  },
+  /* After a file's data was replaced by another file (Replace): curve legends that
+     still show the old file's default name show the new one; typed legends stay. */
+  renameDefaultLegends(state, id, oldName, newName) {
+    const was = Model.defaultLegend(oldName), now = Model.defaultLegend(newName);
+    if (was === now) return 0;
+    let n = 0;
+    for (const g of state.graphs) for (const [k, c] of Object.entries(g.curves)) {
+      if (Model.baseId(k) !== id || typeof c.legend !== 'string') continue;
+      if (c.legend === was) { c.legend = now; n++; }
+      else if (c.legend.startsWith(was + ' · ')) { c.legend = now + c.legend.slice(was.length); n++; }
+    }
+    return n;
   },
   DATA_KEYS: ['name', 'size', 'lastModified', 'headers', 'units', 'cols', 'n', 'delimiter', 'encoding', 'warnings', 'finiteCounts', 'colMin', 'colMax', 'numericCols', 'rowIndexCol'],
   removeFile(state, id) {
@@ -2276,7 +2351,7 @@ const Model = {
       for (const k of Object.keys(g.curves)) if (Model.baseId(k) === e.id) { g.curves[Model.remapKey(k, m)] = g.curves[k]; delete g.curves[k]; }
       if (Array.isArray(g.order)) g.order = g.order.filter(x => Model.baseId(x) !== f.id).map(x => Model.baseId(x) === e.id ? Model.remapKey(x, m) : x);
     }
-    e.linkedId = f.id; e.pendingCurves = false;
+    e.linkedId = f.id;
   },
   /* Curve rows in this graph's display/legend order: ids listed in g.order
      first (in that order), then any others (e.g. newly loaded files) in file
@@ -2395,6 +2470,7 @@ const Project = {
       o.id = g.id; o.curves = {};
       for (const [fid, c] of Object.entries(g.curves)) if (validIds.has(Model.baseId(fid))) o.curves[fid] = Util.deepCopy(c);
       o.order = (Array.isArray(g.order) ? g.order : []).filter(id => validIds.has(Model.baseId(id)));
+      if (g.subplot) o.subplot = Util.deepCopy(g.subplot);
       return o;
     });
     const prefs = {}; for (const f of PREF_SPECS) prefs[f.k] = state.prefs[f.k];
@@ -2426,10 +2502,20 @@ const Project = {
       for (const fid of Object.keys(rc)) if (idOk(fid) && fileIds.has(Model.baseId(fid))) g.curves[fid] = normalizeBySpec(CURVE_FIELDS, rc[fid], null, problems, `Graph ${gi + 1} / ${fid}`);
       g.order = [...new Set((rg && Array.isArray(rg.order) ? rg.order : []).filter(id => idOk(id) && fileIds.has(Model.baseId(id))))];
       Project.legacyPalette(g, rg, files.map(f => f.id), prefs);
+      const sp = Project.normalizeSubplot(rg && rg.subplot, idOk);
+      if (sp) { g.subplot = sp; g.curves = {}; g.order = []; }
       return g;
     });
     if (!graphs.length) throw new Error('The project contains no graphs.');
     return { version: 2, files, graphs, activeGraphId: typeof raw.activeGraphId === 'string' ? raw.activeGraphId : null, prefs, styleClipboard: Project.normalizeStyle(raw.styleClipboard, fileIds), problems };
+  },
+  /* A graph's subplot grid from untrusted JSON (null when it has none). */
+  normalizeSubplot(s, idOk) {
+    if (!s || typeof s !== 'object') return null;
+    const dim = v => Util.clamp(Math.round(Number(v)) || 1, 1, Model.SUBPLOT_MAX), rows = dim(s.rows), cols = dim(s.cols);
+    const src = Array.isArray(s.slots) ? s.slots : [], slots = [];
+    for (let i = 0; i < rows * cols; i++) slots.push(idOk(src[i]) ? src[i] : null);
+    return { rows, cols, slots };
   },
   /* Saved before palettes were per graph (no "palette" key): infer it. */
   legacyPalette(g, rg, fileIds, prefs) {
@@ -2453,7 +2539,7 @@ const Project = {
       headerSig: Array.isArray(f && f.headers) ? Util.headerSignature(f.headers.map(String)) : '', headerCount: Array.isArray(f && f.headers) ? f.headers.length : 0, rows: Number(f && f.n) || 0 }));
     const graphs = raw.graphs.slice(0, 5000).map((rg, gi) => {
       rg = rg && typeof rg === 'object' ? rg : {};
-      const src = Object.assign({}, rg, { legend: rg.legend, title: rg.title, box: rg.border });
+      const src = Object.assign({}, rg, { box: rg.border });
       const g = normalizeBySpec(GRAPH_FIELDS, src, null, problems, 'Graph ' + (gi + 1));
       if (!('gridAlpha' in rg)) g.gridAlpha = 1;
       g.id = null; g.curves = {}; g.order = [];
@@ -2472,7 +2558,7 @@ const Project = {
      Returns a report.  Settings never get assigned by array position. */
   apply(state, proj) {
     const idMap = new Map();
-    state.expected = proj.files.map(f => { const id = Model.uid(state, 'x'); idMap.set(f.id, id); return { id, name: f.name, size: f.size, headerSig: f.headerSig, headerCount: f.headerCount, rows: f.rows, linkedId: null, pendingCurves: true }; });
+    state.expected = proj.files.map(f => { const id = Model.uid(state, 'x'); idMap.set(f.id, id); return { id, name: f.name, size: f.size, headerSig: f.headerSig, headerCount: f.headerCount, rows: f.rows, linkedId: null }; });
     const gidMap = new Map();
     state.graphs = proj.graphs.map(pg => {
       const g = Util.deepCopy(pg);
@@ -2483,6 +2569,8 @@ const Project = {
       g.order = (pg.order || []).map(fid => Model.remapKey(fid, idMap)).filter(Boolean);
       return g;
     });
+    // subplot slots point at the graphs' new ids; a slot whose graph is missing (or is a subplot) is emptied
+    for (const g of state.graphs) if (g.subplot) g.subplot.slots = g.subplot.slots.map(id => { const n = id && gidMap.get(id), h = n && Model.graph(state, n); return h && !h.subplot ? n : null; });
     state.activeGraphId = gidMap.get(proj.activeGraphId) || state.graphs[0].id;
     state.prefs = Object.assign(Util.deepCopy(DEFAULT_PREFS), proj.prefs || {});
     if (proj.styleClipboard) {
@@ -2503,8 +2591,8 @@ const Project = {
       if (poss.length) report.possible.push({ name: e.name, candidates: poss.map(f => f.name) });
       report.missing.push(e.name);
     }
-    state.files.forEach((f, i) => { if (!usedF.has(f.id)) report.extraLoaded.push(f.name); for (const g of state.graphs) if (!g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name, g); });
-    for (const g of state.graphs) for (const e of Model.unlinkedExpected(state)) if (!g.curves[e.id]) g.curves[e.id] = Model.defaultCurve(0, e.name, g);
+    state.files.forEach((f, i) => { if (!usedF.has(f.id)) report.extraLoaded.push(f.name); for (const g of state.graphs) if (!g.subplot && !g.curves[f.id]) g.curves[f.id] = Model.defaultCurve(i, f.name, g); });
+    for (const g of state.graphs) if (!g.subplot) for (const e of Model.unlinkedExpected(state)) if (!g.curves[e.id]) g.curves[e.id] = Model.defaultCurve(0, e.name, g);
     Model.ensureCurves(state);
     return report;
   }
@@ -2757,7 +2845,6 @@ class CanvasPainter {
     c.lineJoin = 'round'; c.lineCap = 'butt';
     this.fillRect(0, 0, W, H, bg);
   }
-  end() {}
   save() { this.c.save(); }
   restore() { this.c.restore(); }
   clip(x, y, w, h) { const c = this.c; c.beginPath(); c.rect(x, y, w, h); c.clip(); }
@@ -2879,6 +2966,22 @@ class RecordingPainter {
   text(str, x, y, f) { this.ops.push({ op: 'text', str, x, y, f }); }
 }
 
+/* Draws into another painter shifted by (dx, dy): one subplot slot.  begin()
+   only fills the slot's background, it does not clear the whole figure. */
+class OffsetPainter {
+  constructor(inner, dx, dy) { this.p = inner; this.dx = dx; this.dy = dy; }
+  _pts(a) { const o = new Float64Array(a.length), dx = this.dx, dy = this.dy; for (let i = 0; i < a.length; i += 2) { o[i] = a[i] + dx; o[i + 1] = a[i + 1] + dy; } return o; }
+  begin(W, H, bg) { this.p.fillRect(this.dx, this.dy, W, H, bg); }
+  save() { this.p.save(); } restore() { this.p.restore(); }
+  clip(x, y, w, h) { this.p.clip(x + this.dx, y + this.dy, w, h); }
+  fillRect(x, y, w, h, color) { this.p.fillRect(x + this.dx, y + this.dy, w, h, color); }
+  strokeRect(x, y, w, h, st) { this.p.strokeRect(x + this.dx, y + this.dy, w, h, st); }
+  segments(segs, st) { this.p.segments(this._pts(segs), st); }
+  polyline(pts, st) { this.p.polyline(this._pts(pts), st); }
+  markers(pts, shape, size, st) { this.p.markers(this._pts(pts), shape, size, st); }
+  text(str, x, y, f) { this.p.text(str, x + this.dx, y + this.dy, f); }
+}
+
 const Renderer = {
   /* Collect processed series for a graph in file order.  Hidden curves,
      missing channels and invalid settings are skipped with warnings. */
@@ -2888,15 +2991,15 @@ const Renderer = {
     const extras = (g.yExtra || []).length > 0;
     for (const row of Model.orderedRows(state, g)) {
       if (!row.file) continue;
-      const f = row.file, i = state.files.indexOf(f), c = g.curves[row.id], id = row.id;
+      const f = row.file, c = g.curves[row.id], id = row.id;
       if (!c) continue;
       if (!c.use) { warn.push({ fileId: f.id, curveId: id, level: 'hidden', msg: 'Hidden (Use unchecked).' }); continue; }
-      const res = cache.get(f, g, c);
+      const res = cache.get(f, g, c, id);
       for (const w of res.warnings) warn.push({ fileId: f.id, curveId: id, level: w.level, msg: w.msg });
       let label = c.legend || f.name;
       // with extra Y channels, a file's main curve keeping its default legend also names its channel
       if (extras && !row.chan && c.legend === Model.defaultLegend(f.name)) { const yn = resolveChannel(f, g, 'y', c); if (yn) label += ' · ' + yn; }
-      if (res.ok) series.push({ file: f, fileId: f.id, curveId: id, curve: c, res, label, index: i, right: !!(g.y2 && c.yAxis === 'right') });
+      if (res.ok) series.push({ file: f, fileId: f.id, curveId: id, curve: c, res, label, right: !!(g.y2 && c.yAxis === 'right') });
     }
     return { series, warnings: warn };
   },
@@ -2933,13 +3036,14 @@ const Renderer = {
     let X = auto(xmin, xmax, 0.03, xlog, tx, lenX, false), Y = auto(ymin, ymax, 0.05, ylog, ty, lenY, true);
     let Y2 = hasY2 ? auto(y2min, y2max, 0.05, y2log, ty, lenY, true) : null;
     let manualX = false, manualY = false, manualY2 = false;
+    const valid = (lo, hi, log) => Number.isFinite(lo) && Number.isFinite(hi) && lo < hi && (!log || lo > 0);
     if (g.limitMode === 'manual') {
-      if (Number.isFinite(g.xMin) && Number.isFinite(g.xMax) && g.xMin < g.xMax && (!xlog || g.xMin > 0)) { X = [g.xMin, g.xMax]; manualX = true; }
+      if (valid(g.xMin, g.xMax, xlog)) { X = [g.xMin, g.xMax]; manualX = true; }
       else warnings.push({ level: 'warn', msg: 'Manual X limits invalid (need X min < X max' + (xlog ? ', both > 0 for log' : '') + '); automatic X limits used.' });
-      if (Number.isFinite(g.yMin) && Number.isFinite(g.yMax) && g.yMin < g.yMax && (!ylog || g.yMin > 0)) { Y = [g.yMin, g.yMax]; manualY = true; }
+      if (valid(g.yMin, g.yMax, ylog)) { Y = [g.yMin, g.yMax]; manualY = true; }
       else warnings.push({ level: 'warn', msg: 'Manual Y limits invalid (need Y min < Y max' + (ylog ? ', both > 0 for log' : '') + '); automatic Y limits used.' });
       if (hasY2) {
-        if (Number.isFinite(g.y2Min) && Number.isFinite(g.y2Max) && g.y2Min < g.y2Max && (!y2log || g.y2Min > 0)) { Y2 = [g.y2Min, g.y2Max]; manualY2 = true; }
+        if (valid(g.y2Min, g.y2Max, y2log)) { Y2 = [g.y2Min, g.y2Max]; manualY2 = true; }
         else warnings.push({ level: 'warn', msg: 'Manual right Y limits invalid (need Y2 min < Y2 max' + (y2log ? ', both > 0 for log' : '') + '); automatic right Y limits used.' });
       }
     }
@@ -2948,14 +3052,14 @@ const Renderer = {
     const v = state.temp.views[g.id];
     let zoomed = false;
     if (v) {
-      if (Number.isFinite(v.x0) && Number.isFinite(v.x1) && v.x1 > v.x0 && (!xlog || v.x0 > 0)) { X = [v.x0, v.x1]; zoomed = true; }
-      if (v.y0 !== null && v.y0 !== undefined && Number.isFinite(v.y0) && Number.isFinite(v.y1) && v.y1 > v.y0 && (!ylog || v.y0 > 0)) { Y = [v.y0, v.y1]; zoomed = true; }
-      if (hasY2 && v.y20 !== null && v.y20 !== undefined && Number.isFinite(v.y20) && Number.isFinite(v.y21) && v.y21 > v.y20 && (!y2log || v.y20 > 0)) { Y2 = [v.y20, v.y21]; zoomed = true; }
+      if (valid(v.x0, v.x1, xlog)) { X = [v.x0, v.x1]; zoomed = true; }
+      if (valid(v.y0, v.y1, ylog)) { Y = [v.y0, v.y1]; zoomed = true; }
+      if (hasY2 && valid(v.y20, v.y21, y2log)) { Y2 = [v.y20, v.y21]; zoomed = true; }
     }
-    return { X, Y, Y2, xlog, ylog, y2log, hasY2, manualX: manualX && !zoomed, manualY: manualY && !zoomed, manualY2: manualY2 && !zoomed, zoomed, warnings, dataRange: { xmin, xmax, ymin, ymax, y2min, y2max } };
+    return { X, Y, Y2, xlog, ylog, y2log, hasY2, manualX: manualX && !zoomed, manualY: manualY && !zoomed, manualY2: manualY2 && !zoomed, zoomed, warnings };
   },
 
-  /* Ticks for one axis.  Returns {major, minor, labels, exponent, step, log, decade}. */
+  /* Ticks for one axis.  Returns {major, minor, labels, exponent, log}, plus step for linear axes. */
   /* fontPt: tick label font size (MATLAB rule); minSpacingPt: X label collision guard. */
   axisTicks(lo, hi, log, lenPt, fontPt, manualStep, useManual, minor, exponentMode, warnings, axisName, minSpacingPt) {
     if (log) {
@@ -2989,6 +3093,13 @@ const Renderer = {
     if (l.sup !== undefined) return TextMeasure.width(l.base, size, family) + TextMeasure.width(l.sup, size * 0.7, family);
     return TextMeasure.width(l.text, size, family);
   },
+  maxLabelWidth(labels, size, family) { let w = 0; for (const l of labels) w = Math.max(w, Renderer.labelWidth(l, size, family)); return w; },
+  /* Longest start of str that fits in avail with a trailing '…' (binary search). */
+  truncateText(str, avail, size, family, bold) {
+    let lo = 0, hi = str.length;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (TextMeasure.width(str.slice(0, m) + '…', size, family, bold) <= avail) lo = m; else hi = m - 1; }
+    return str.slice(0, lo) + '…';
+  },
 
   legendEntries(g, series) { return g.legend ? series.filter(s => s.curve.inLegend) : []; },
 
@@ -2997,7 +3108,7 @@ const Renderer = {
      line (1.29 × font) apart plus 0.375 pt, with 1.5 pt above and below. */
   legendBox(g, entries, fonts, maxW) {
     const fs = fonts.legend, fam = fonts.family, LG = MLAYOUT.legend;
-    const pad = LG.padV, tokenW = LG.tokenLen, gap = LG.textL - LG.tokenL - LG.tokenLen, colGap = 0, lineH = LG.lineH(fs), rowH = lineH + LG.rowExtra;
+    const pad = LG.padV, tokenW = LG.tokenLen, lineH = LG.lineH(fs), rowH = lineH + LG.rowExtra;
     let cols = Util.clamp(g.legendCols | 0, 1, Math.max(1, entries.length));
     let labels = entries.map(e => e.label);
     let widths, colW, total, rows, truncated = false, reducedCols = false;
@@ -3013,19 +3124,19 @@ const Renderer = {
       const avail = Math.max(fs, maxW - LG.textL - LG.padR);
       labels = labels.map((l, i) => {
         if (widths[i] <= avail) return l;
-        let lo = 0, hi = l.length;
-        while (lo < hi) { const m = (lo + hi + 1) >> 1; if (TextMeasure.width(l.slice(0, m) + '…', fs, fam) <= avail) lo = m; else hi = m - 1; }
-        truncated = true; return l.slice(0, lo) + '…';
+        truncated = true; return Renderer.truncateText(l, avail, fs, fam);
       });
       measure();
     }
-    return { w: total, h: lineH + 2 * pad + (rows - 1) * rowH, cols, rows, colW, labels, pad, tokenW, gap, colGap, rowH, lineH, fs, truncated, reducedCols };
+    return { w: total, h: lineH + 2 * pad + (rows - 1) * rowH, cols, rows, colW, labels, pad, tokenW, rowH, lineH, fs, truncated, reducedCols };
   },
 
   /* Full layout: limits, axes rectangle, ticks, legend size. */
-  layout(state, g, series, Wpt, Hpt) {
+  /* limitsAt {Wpt, Hpt}: work out the axis limits as at that figure size (a
+     subplot slot keeps the limits its graph has on its own figure). */
+  layout(state, g, series, Wpt, Hpt, limitsAt) {
     const fonts = Renderer.fonts(g), fs = fonts.fs, fam = fonts.family;
-    const lim = Renderer.limits(state, g, series, Wpt, Hpt);
+    const lim = Renderer.limits(state, g, series, limitsAt ? limitsAt.Wpt : Wpt, limitsAt ? limitsAt.Hpt : Hpt);
     const warnings = lim.warnings.slice();
     const C = FONT_METRICS.CAP, D = FONT_METRICS.DESC;
     const xLabel = g.xLabel || Renderer.axisAutoLabel(state, g, 'x'), yLabel = g.yLabel || Renderer.axisAutoLabel(state, g, 'y');
@@ -3045,8 +3156,7 @@ const Renderer = {
       if (lim.hasY2) y2t = Renderer.axisTicks(lim.Y2[0], lim.Y2[1], lim.y2log, a.h, fonts.tick, g.y2Step, lim.manualY2, g.minorTicks, g.exponent, tw, 'Y');
       xt = Renderer.axisTicks(lim.X[0], lim.X[1], lim.xlog, a.w, fonts.tick, g.xStep, lim.manualX, g.minorTicks || g.minorGrid, g.exponent, tw, 'X');
       if (!lim.manualX && !lim.xlog && xt.major.length > 1) {                    // never let X tick labels collide
-        let mw = 0; for (const l of xt.labels) mw = Math.max(mw, Renderer.labelWidth(l, fonts.tick, fam));
-        const need = mw + fonts.tick * 0.5, have = xt.step / (lim.X[1] - lim.X[0]) * a.w;
+        const need = Renderer.maxLabelWidth(xt.labels, fonts.tick, fam) + fonts.tick * 0.5, have = xt.step / (lim.X[1] - lim.X[0]) * a.w;
         if (have < need) xt = Renderer.axisTicks(lim.X[0], lim.X[1], false, a.w, fonts.tick, g.xStep, false, g.minorTicks || g.minorGrid, g.exponent, tw, 'X', need);
       }
       return tw;
@@ -3054,13 +3164,12 @@ const Renderer = {
     /* Space the text needs outside the axes on each side (MATLAB TightInset). */
     const textInsets = a => {
       const tl = g.tickDir === 'out' ? tickLenOf(a) : 0, boxOut = g.box ? tl : 0;
-      let maxYW = 0; for (const l of yt.labels) maxYW = Math.max(maxYW, Renderer.labelWidth(l, fonts.tick, fam));
+      const maxYW = Renderer.maxLabelWidth(yt.labels, fonts.tick, fam);
       let B = ML.tickBandB(fs) + tl + (xt.exponent ? fonts.tick * 1.15 : 0) + (xLabel ? ML.xLabelBand(fonts.label) : 0);
       let L = maxYW + ML.yTickBandExtra(fs) + tl + (yLabel ? ML.yLabelBand(fonts.label) : 0);
       let R = boxOut, T = boxOut;
       if (y2t) {                                                                  // right axis: tick labels and label, mirrored
-        let maxW2 = 0; for (const l of y2t.labels) maxW2 = Math.max(maxW2, Renderer.labelWidth(l, fonts.tick, fam));
-        R = Math.max(R, maxW2 + ML.yTickBandExtra(fs) + tl + (y2Label ? ML.yLabelBand(fonts.label) : 0));
+        R = Math.max(R, Renderer.maxLabelWidth(y2t.labels, fonts.tick, fam) + ML.yTickBandExtra(fs) + tl + (y2Label ? ML.yLabelBand(fonts.label) : 0));
         if (y2t.exponent) T = Math.max(T, Math.max(ML.expGap(fs), g.box ? ML.outClear(tl) : 0) + fonts.tick * (ML.expSup.raise + ML.expSup.size * C) + 1);
       }
       const span = lim.X[1] - lim.X[0];
@@ -3155,29 +3264,20 @@ const Renderer = {
 
   /* Build mapping functions data -> pt for a layout. */
   mappers(L) {
-    const ax = L.ax, X = L.lim.X, Y = L.lim.Y;
-    let tx, ix, ty, iy;
-    if (L.lim.xlog) {
-      const lx0 = Math.log10(X[0]), kx = ax.w / (Math.log10(X[1]) - lx0);
-      tx = v => v > 0 ? ax.l + (Math.log10(v) - lx0) * kx : NaN; ix = p => Math.pow(10, lx0 + (p - ax.l) / kx);
-    } else {
-      const kx = ax.w / (X[1] - X[0]);
-      tx = v => ax.l + (v - X[0]) * kx; ix = p => X[0] + (p - ax.l) / kx;
-    }
-    if (L.lim.ylog) {
-      const ly0 = Math.log10(Y[0]), ky = ax.h / (Math.log10(Y[1]) - ly0);
-      ty = v => v > 0 ? ax.t + ax.h - (Math.log10(v) - ly0) * ky : NaN; iy = p => Math.pow(10, ly0 + (ax.t + ax.h - p) / ky);
-    } else {
-      const ky = ax.h / (Y[1] - Y[0]);
-      ty = v => ax.t + ax.h - (v - Y[0]) * ky; iy = p => Y[0] + (ax.t + ax.h - p) / ky;
-    }
-    let ty2 = ty, iy2 = iy;
-    if (L.lim.hasY2) {
-      const Y2 = L.lim.Y2;
-      if (L.lim.y2log) { const l0 = Math.log10(Y2[0]), k = ax.h / (Math.log10(Y2[1]) - l0); ty2 = v => v > 0 ? ax.t + ax.h - (Math.log10(v) - l0) * k : NaN; iy2 = p => Math.pow(10, l0 + (ax.t + ax.h - p) / k); }
-      else { const k = ax.h / (Y2[1] - Y2[0]); ty2 = v => ax.t + ax.h - (v - Y2[0]) * k; iy2 = p => Y2[0] + (ax.t + ax.h - p) / k; }
-    }
-    return { tx, ty, ix, iy, ty2, iy2, tyOf: s => s && s.right ? ty2 : ty, linear: !L.lim.xlog && !L.lim.ylog };
+    const ax = L.ax, lim = L.lim, yb = ax.t + ax.h;
+    // [data -> pt, pt -> data] for limits [lo, hi] over len pt from b; Y (up) runs from the bottom edge upwards
+    const axis = ([lo, hi], log, b, len, up) => {
+      if (log) {
+        const l0 = Math.log10(lo), k = len / (Math.log10(hi) - l0);
+        return up ? [v => v > 0 ? b - (Math.log10(v) - l0) * k : NaN, p => Math.pow(10, l0 + (b - p) / k)]
+          : [v => v > 0 ? b + (Math.log10(v) - l0) * k : NaN, p => Math.pow(10, l0 + (p - b) / k)];
+      }
+      const k = len / (hi - lo);
+      return up ? [v => b - (v - lo) * k, p => lo + (b - p) / k] : [v => b + (v - lo) * k, p => lo + (p - b) / k];
+    };
+    const [tx, ix] = axis(lim.X, lim.xlog, ax.l, ax.w, false), [ty, iy] = axis(lim.Y, lim.ylog, yb, ax.h, true);
+    const [ty2, iy2] = lim.hasY2 ? axis(lim.Y2, lim.y2log, yb, ax.h, true) : [ty, iy];
+    return { tx, ty, ix, iy, ty2, iy2, tyOf: s => s && s.right ? ty2 : ty };
   },
 
   /* Marker spacing: the curve's value, or 0 = automatic (about 12 markers per curve). */
@@ -3236,6 +3336,7 @@ const Renderer = {
      skipping the X ≤ 0 prefix). */
   blockSource(L, r, right) { return !(right ? L.lim.y2log : L.lim.ylog) || r.stats.ymin > 0 ? r : null; },
 
+  markerStyle(g, c) { return { color: c.color, width: g.markerEdge > 0 ? g.markerEdge : c.lineWidth, fill: g.markerFill === 'white' ? '#FFFFFF' : g.markerFill === 'curve' ? c.color : null }; },
   strokeFor(c) {
     const pat = DASH_PATTERNS[c.line];
     return { color: c.color, width: c.lineWidth, dash: pat ? pat.map(v => v * c.lineWidth) : null, cap: 'butt' };
@@ -3246,7 +3347,7 @@ const Renderer = {
     const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
     const gathered = Renderer.gather(state, cache, g);
     const series = gathered.series;
-    const L = Renderer.layout(state, g, series, Wpt, Hpt);
+    const L = Renderer.layout(state, g, series, Wpt, Hpt, opts.limitsAt);
     const M = Renderer.mappers(L), ax = L.ax, fonts = L.fonts, fam = fonts.family;
     const warnings = L.warnings.slice();
     const drawInfo = [];
@@ -3298,7 +3399,7 @@ const Renderer = {
     for (const d of drawInfo) if (d.line.count) painter.polyline(d.line.pts, Renderer.strokeFor(d.s.curve));
     for (const d of drawInfo) if (d.mk && d.mk.length) {
       const c = d.s.curve;
-      painter.markers(d.mk, c.marker, g.markerSize, { color: c.color, width: g.markerEdge > 0 ? g.markerEdge : c.lineWidth, fill: g.markerFill === 'white' ? '#FFFFFF' : g.markerFill === 'curve' ? c.color : null });
+      painter.markers(d.mk, c.marker, g.markerSize, Renderer.markerStyle(g, c));
     }
     // cursors (preview always, export only on request)
     const cursors = opts.includeCursors ? (opts.cursors || []) : [];
@@ -3324,23 +3425,19 @@ const Renderer = {
       }
       return a;
     };
-    const tickSegsY = (vals, len) => {
+    // Y ticks from x0 inwards; the right axis has its own values when the secondary axis is on (else the box mirrors the left ticks)
+    const xr = ax.l + ax.w;
+    const ySegs = (vals, len, map, x0, d, mirror) => {
       const a = [];
       for (const v of vals) {
-        const y = M.ty(v);
-        if (y === y && y >= ax.t - 0.01 && y <= ax.t + ax.h + 0.01) { a.push(ax.l, y, ax.l + dir * len, y); if (g.box && !y2t) a.push(ax.l + ax.w, y, ax.l + ax.w - dir * len, y); }
+        const y = map(v);
+        if (y === y && y >= ax.t - 0.01 && y <= ax.t + ax.h + 0.01) { a.push(x0, y, x0 + d * len, y); if (mirror) a.push(xr, y, xr - dir * len, y); }
       }
       return a;
     };
-    // right axis ticks: its own values when the secondary axis is on (else the box mirrors the left ticks)
-    const tickSegsY2 = (vals, len) => {
-      const a = [];
-      if (y2t) for (const v of vals) { const y = M.ty2(v); if (y === y && y >= ax.t - 0.01 && y <= ax.t + ax.h + 0.01) a.push(ax.l + ax.w, y, ax.l + ax.w - dir * len, y); }
-      return a;
-    };
     const tst = { color: g.axesColor, width: g.axesLineWidth, dash: null };
-    painter.segments(tickSegs(L.xt.major, tl).concat(tickSegsY(L.yt.major, tl), y2t ? tickSegsY2(y2t.major, tl) : []), tst);
-    if (g.minorTicks) painter.segments(tickSegs(L.xt.minor, tl / 2).concat(tickSegsY(L.yt.minor, tl / 2), y2t ? tickSegsY2(y2t.minor, tl / 2) : []), tst);
+    painter.segments(tickSegs(L.xt.major, tl).concat(ySegs(L.yt.major, tl, M.ty, ax.l, dir, g.box && !y2t), y2t ? ySegs(y2t.major, tl, M.ty2, xr, -dir, false) : []), tst);
+    if (g.minorTicks) painter.segments(tickSegs(L.xt.minor, tl / 2).concat(ySegs(L.yt.minor, tl / 2, M.ty, ax.l, dir, g.box && !y2t), y2t ? ySegs(y2t.minor, tl / 2, M.ty2, xr, -dir, false) : []), tst);
     // tick labels
     // tick labels (positions measured from MATLAB output, see MLAYOUT)
     const ML = MLAYOUT, f0 = fonts.fs;
@@ -3375,7 +3472,7 @@ const Renderer = {
     // axis labels and title
     const C = FONT_METRICS.CAP;
     const pad = 0.3 * fonts.fs + 1;
-    let maxYW = 0; for (const l of L.yt.labels) maxYW = Math.max(maxYW, Renderer.labelWidth(l, fonts.tick, fam));
+    const maxYW = Renderer.maxLabelWidth(L.yt.labels, fonts.tick, fam);
     const px = 1 / (opts.devPxPerPt || 1);                                    // one output pixel in points
     const xLabelBase = (L.xt.exponent ? xExpBase : xTickBase) + ML.xLabelGap(f0) + ML.devPad.xLabel * px + C * fonts.label;
     const yLabelBase = yLabX - maxYW - ML.yLabelGap(f0) - ML.devPad.yLabel * px;
@@ -3386,7 +3483,7 @@ const Renderer = {
       if (w <= avail) return { str, size, w };
       const s2 = Math.max(size * 0.6, size * avail / w);
       let out = str; w = TextMeasure.width(out, s2, fam, bold);
-      if (w > avail) { let lo = 0, hi = str.length; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (TextMeasure.width(str.slice(0, m) + '…', s2, fam, bold) <= avail) lo = m; else hi = m - 1; } out = str.slice(0, lo) + '…'; w = TextMeasure.width(out, s2, fam, bold); }
+      if (w > avail) { out = Renderer.truncateText(str, avail, s2, fam, bold); w = TextMeasure.width(out, s2, fam, bold); }
       warnings.push({ level: 'info', msg: `${what} was ${out === str ? 'reduced in size' : 'reduced and shortened'} to fit the figure.` });
       return { str: out, size: s2, w };
     };
@@ -3395,7 +3492,7 @@ const Renderer = {
     const D = FONT_METRICS.DESC;
     if (L.xLabel) { const t = fitLabel(L.xLabel, fonts.label, false, Wpt - 2 * pad, 'X label'); painter.text(t.str, centred(ax.l + ax.w / 2, t.w, pad, Wpt - pad), Math.min(xLabelBase, Hpt - 0.5 - D * t.size), { size: t.size, family: fam, color: g.textColor, align: 'center', baseline: 'alphabetic' }); }
     if (y2t && L.y2Label) {
-      let maxW2 = 0; for (const l of y2t.labels) maxW2 = Math.max(maxW2, Renderer.labelWidth(l, fonts.tick, fam));
+      const maxW2 = Renderer.maxLabelWidth(y2t.labels, fonts.tick, fam);
       const t = fitLabel(L.y2Label, fonts.label, false, Hpt - 2 * pad, 'Right Y label');
       const xb = y2LabX + maxW2 + ML.yLabelGap(f0) + ML.devPad.yLabel * px + 0.905 * t.size;      // reads bottom to top like the left label
       painter.text(t.str, Math.min(xb, Wpt - 0.5 - D * t.size), centred(ax.t + ax.h / 2, t.w, pad, Hpt - pad), { size: t.size, family: fam, color: g.textColor, align: 'center', baseline: 'alphabetic', rotate: -90 });
@@ -3422,12 +3519,12 @@ const Renderer = {
       // background follows the theme: axes colour inside the axes, figure colour outside (white by default)
       painter.fillRect(x, y, lg.w, lg.h, loc === 'north' ? g.bg : g.axesBg);
       if (g.legendBox) painter.strokeRect(x, y, lg.w, lg.h, { color: g.axesColor, width: 0.5 });     // MATLAB legend edge: axes colour (0.15 grey by default), 0.5 pt
-      const offs = [0]; for (let i = 0; i < lg.colW.length; i++) offs.push(offs[i] + lg.colW[i] + lg.colGap);
+      const offs = [0]; for (let i = 0; i < lg.colW.length; i++) offs.push(offs[i] + lg.colW[i]);
       L.entries.forEach((s, i) => {
         const row = Math.floor(i / lg.cols), col = i % lg.cols, c = s.curve;
         const xx = x + offs[col] + LG.tokenL, yy = y + lg.pad + lg.lineH / 2 + row * lg.rowH;
         if (c.line !== 'none') { const st = Renderer.strokeFor(c); painter.segments([xx, yy, xx + lg.tokenW, yy], st); }
-        if (g.markers && c.marker !== 'none') painter.markers(new Float64Array([xx + lg.tokenW / 2, yy]), c.marker, g.markerSize, { color: c.color, width: g.markerEdge > 0 ? g.markerEdge : c.lineWidth, fill: g.markerFill === 'white' ? '#FFFFFF' : g.markerFill === 'curve' ? c.color : null });
+        if (g.markers && c.marker !== 'none') painter.markers(new Float64Array([xx + lg.tokenW / 2, yy]), c.marker, g.markerSize, Renderer.markerStyle(g, c));
         painter.text(lg.labels[i], x + offs[col] + LG.textL, yy + LG.base(lg.fs), { size: lg.fs, family: fam, color: strongText, align: 'left', baseline: 'alphabetic' });
       });
     }
@@ -3440,9 +3537,53 @@ const Renderer = {
         painter.text(i ? 'B' : 'A', x + 4, y - 4, { size: Math.max(7, fonts.tick * 0.6), family: fam, color: '#000000', bold: true, align: 'left', baseline: 'bottom' });
       });
     }
-    painter.end && painter.end();
     const ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
     return { layout: L, mappers: M, series, drawInfo, warnings, curveWarnings: gathered.warnings, legendRect, stats: { ms, drawnPts, decimatedAny, markersTotal } };
+  },
+
+  /* A graph's whole figure: its plot, or for a subplot the grid of its slots. */
+  figure(painter, state, cache, g, Wpt, Hpt, opts) {
+    return g.subplot ? Renderer.subplot(painter, state, cache, g, Wpt, Hpt, opts) : Renderer.render(painter, state, cache, g, Wpt, Hpt, opts);
+  },
+  /* Cells of a subplot figure (pt): an optional overall title band on top,
+     then rows × cols equal cells. */
+  subplotCells(g, Wpt, Hpt) {
+    const sp = g.subplot, fonts = Renderer.fonts(g);
+    const top = g.title ? Math.min(Hpt / 3, fonts.title * 1.9) : 0, cw = Wpt / sp.cols, ch = (Hpt - top) / sp.rows;
+    return { top, cells: sp.slots.map((id, i) => ({ i, id, x: (i % sp.cols) * cw, y: top + Math.floor(i / sp.cols) * ch, w: cw, h: ch })) };
+  },
+  /* Each slot draws its graph live at the cell size, with the axis limits that
+     graph has at its own figure size, so the curves show the same range. */
+  subplot(painter, state, cache, g, Wpt, Hpt, opts) {
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const fonts = Renderer.fonts(g), lay = Renderer.subplotCells(g, Wpt, Hpt), warnings = [], cells = [];
+    const strongText = String(g.textColor).toUpperCase() === MLAYOUT.grey ? MLAYOUT.black : g.textColor;
+    painter.begin(Wpt, Hpt, g.bg);
+    if (g.title) {
+      const size = Math.min(fonts.title, lay.top / 1.5), avail = Wpt - 2 * size, str = TextMeasure.width(g.title, size, fonts.family, g.titleBold) > avail ? Renderer.truncateText(g.title, avail, size, fonts.family, g.titleBold) : g.title;
+      painter.text(str, Wpt / 2, lay.top / 2 + 0.35 * size, { size, family: fonts.family, color: strongText, bold: g.titleBold, align: 'center', baseline: 'alphabetic' });
+    }
+    let drawnPts = 0, decimatedAny = false, markersTotal = 0;
+    for (const c of lay.cells) {
+      const sg = Model.slotGraph(state, c.id);
+      if (!sg) {
+        if (opts.preview) {                                               // empty slot: an outline in the preview only
+          painter.strokeRect(c.x + 4, c.y + 4, c.w - 8, c.h - 8, { color: '#B0B4BA', width: 0.75, dash: [3, 3] });
+          painter.text(`Slot ${c.i + 1}: empty`, c.x + c.w / 2, c.y + c.h / 2 + 4, { size: Math.min(12, c.h / 4), family: fonts.family, color: '#8A9099', align: 'center', baseline: 'alphabetic' });
+        }
+        cells.push(Object.assign({ graphId: null }, c)); continue;
+      }
+      const sub = new OffsetPainter(painter, c.x, c.y);
+      painter.save(); painter.clip(c.x, c.y, c.w, c.h);
+      const info = Renderer.render(sub, state, cache, sg, c.w, c.h, Object.assign({}, opts, { includeCursors: false, cursors: [], limitsAt: { Wpt: Util.cmToPt(sg.widthCm), Hpt: Util.cmToPt(sg.heightCm) } }));
+      painter.restore();
+      for (const w of info.warnings) if (w.level === 'warn' || w.level === 'error') warnings.push({ level: w.level, msg: `Slot ${c.i + 1} ("${sg.name}"): ${w.msg}` });
+      drawnPts += info.stats.drawnPts; markersTotal += info.stats.markersTotal; decimatedAny = decimatedAny || info.stats.decimatedAny;
+      cells.push(Object.assign({ graphId: sg.id, info }, c));
+    }
+    if (!cells.some(c => c.graphId)) warnings.push({ level: 'info', msg: 'This subplot has no graphs yet: pick graphs for its slots in the Graph tab.' });
+    const ms = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
+    return { subplot: true, cells, warnings, curveWarnings: [], series: [], drawInfo: [], stats: { ms, drawnPts, decimatedAny, markersTotal } };
   }
 };
 
@@ -3479,7 +3620,7 @@ const UI = {
   undo: [], redo: [], undoBytes: 0, last: { key: null, t: 0 }, renderQueued: false, lastInfo: null,
   interactions: new Set(), log: [], cursorSnap: '', workerBroken: false, workerUrl: null, fieldTimers: new Map(),
   graphErrFlags: '', tileObserver: null, autosaveTimer: 0, uiPrefs: { railW: 280, propsW: 540, theme: 'dark', hideRail: false, hideProps: false },
-  plotMode: 'pan', curveSel: new Set(), curveAnchor: null, defaultProfile: null,
+  plotMode: 'pan', curveSel: new Set(), curveAnchor: null,
   graphSel: null, graphAnchor: null, projectName: '', multiRangeMode: 'x',
   cpopOutside: null, worker: null, fullResConfirmed: false
 };
@@ -3641,9 +3782,12 @@ async function pickCsvFiles(multiple) {
       return out;
     } catch (e) { if (e && e.name === 'AbortError') return []; /* e.g. blocked in a frame: fall back to the input */ }
   }
+  return pickViaInput({ accept: '.csv,.tsv,.txt,.dat,text/csv' }, { multiple: !!multiple });
+}
+/* Fallback file picker: a hidden <input type=file>; resolves with the chosen files ([] if cancelled). */
+function pickViaInput(attrs, props) {
   return new Promise(resolve => {
-    const inp = el('input', { type: 'file', accept: '.csv,.tsv,.txt,.dat,text/csv', hidden: true });
-    if (multiple) inp.multiple = true;
+    const inp = Object.assign(el('input', Object.assign({ type: 'file', hidden: true }, attrs)), props);
     inp.addEventListener('change', () => { resolve([...inp.files]); inp.remove(); });
     inp.addEventListener('cancel', () => { resolve([]); inp.remove(); });
     document.body.append(inp); inp.click();
@@ -3770,7 +3914,7 @@ async function locateMissing() {
     if (m && fold && (await permOf(fold.handle)) === 'granted') got = { folder: fold };
     if (!got && m && m.handle) {
       const p = await permOf(m.handle);
-      if (p === 'granted') { try { const file = await m.handle.getFile(); res.ready.push({ e, file, handle: m.handle, folderId: m.folderId, relPath: m.relPath }); used.add(m.handle); continue; } catch (err) { /* moved or deleted */ } }
+      if (p === 'granted') { try { const file = await m.handle.getFile(); res.ready.push({ e, file, handle: m.handle, folderId: m.folderId, relPath: m.relPath }); continue; } catch (err) { /* moved or deleted */ } }
       else if (p === 'prompt' && !fold) { wantAsk(m.handle, e.name, 'file'); continue; }
     }
     if (got) { leftover.push({ e, m, preferred: got.folder }); continue; }
@@ -3779,11 +3923,11 @@ async function locateMissing() {
   }
   // search granted folders (the remembered one first, then recent ones) for what is still missing
   const granted = []; for (const f of folders) if ((await permOf(f.handle)) === 'granted') granted.push(f);
-  const searched = new Map();
+  const searched = new Map(), names = new Set(leftover.map(x => x.e.name.toLowerCase()));
   for (const it of leftover) {
     const order = (it.preferred ? [it.preferred] : []).concat(granted.filter(f => f !== it.preferred));
     for (const f of order) {
-      if (!searched.has(f.id)) searched.set(f.id, await findInFolder(f.handle, new Set(leftover.map(x => x.e.name.toLowerCase())), 4));
+      if (!searched.has(f.id)) searched.set(f.id, await findInFolder(f.handle, names, 4));
       const c = pickCandidate(searched.get(f.id).get(it.e.name.toLowerCase()), it.m && it.m.folderId === f.id ? it.m.relPath : null, used);
       if (!c) continue;
       try { const file = await c.handle.getFile(); used.add(c.relPath); res.ready.push({ e: it.e, file, handle: c.handle, folderId: f.id, relPath: c.relPath }); break; } catch (err) { /* unreadable */ }
@@ -3849,12 +3993,7 @@ async function chooseFolderForMissing() {
     }
   }
   // other browsers: a folder upload input lists every file of the folder; only the missing ones are read
-  const fl = await new Promise(resolve => {
-    const inp = el('input', { type: 'file', hidden: true }); inp.webkitdirectory = true;
-    inp.addEventListener('change', () => { resolve([...inp.files]); inp.remove(); });
-    inp.addEventListener('cancel', () => { resolve([]); inp.remove(); });
-    document.body.append(inp); inp.click();
-  });
+  const fl = await pickViaInput(null, { webkitdirectory: true });
   if (!fl.length) return 0;
   const byName = new Map();
   for (const f of fl) { const k = f.name.toLowerCase(); if (names.has(k)) { if (!byName.has(k)) byName.set(k, []); byName.get(k).push({ file: f, relPath: (f.webkitRelativePath || f.name).split('/').slice(1).join('/') || f.name }); } }
@@ -3891,14 +4030,18 @@ async function readFromHandle(h) {
    curve settings on every graph (Model.replaceFileData).  Files without a usable handle
    (other browsers, or loaded through a project relink) are picked again once; a File object
    from an <input> is a snapshot and cannot see later changes. */
-async function reloadFiles(ids) {
+async function reloadFiles(ids, opt) {
+  const replace = !!(opt && opt.replace), verb = replace ? 'Replac' : 'Reload';
   if (UI.currentOp) { setStatus('Another operation is still running; wait or cancel it first.', 'warn'); return 0; }
   const targets = ids.map(id => Model.file(S, id)).filter(Boolean);
   if (!targets.length) { setStatus('Select a file in the list first.', 'warn'); return 0; }
   const jobs = [];
   for (const f of targets) {
-    let src = await readFromHandle(f.handle);
-    if (!src) {
+    let src = replace ? null : await readFromHandle(f.handle);
+    if (replace) {
+      src = (await pickCsvFiles(false))[0];
+      if (!src) continue;
+    } else if (!src) {
       const why = f.handle ? `"${f.name}" could not be read from its original location (moved, renamed or permission refused).` : `This browser cannot re-read "${f.name}" by itself.`;
       if (!(await confirmBox('Reload file', `${why} Choose the updated file to reload it. Its curve settings on every graph are kept.`, 'Choose file…'))) continue;
       src = (await pickCsvFiles(false))[0];
@@ -3908,29 +4051,35 @@ async function reloadFiles(ids) {
     jobs.push({ f, src });
   }
   if (!jobs.length) return 0;
-  const op = startOp('Reloading CSV files');
+  const op = startOp(verb + 'ing CSV files');
   let done = 0;
   try {
     for (let i = 0; i < jobs.length; i++) {
       if (op.cancelled) break;
       const { f, src } = jobs[i], N = jobs.length;
       let res;
-      try { res = await parseFile(src, op, frac => op.progress((i + frac) / N, `Reloading ${i + 1}/${N}: ${src.name} (${Math.round(frac * 100)}%)`)); }
-      catch (e) { if (op.cancelled) break; log('error', f.name, 'Could not reload file (previous data kept): ' + friendly(e)); continue; }
-      const oldN = f.n, oldCh = new Set(f.headers);
+      try { res = await parseFile(src, op, frac => op.progress((i + frac) / N, `${verb}ing ${i + 1}/${N}: ${src.name} (${Math.round(frac * 100)}%)`)); }
+      catch (e) { if (op.cancelled) break; log('error', f.name, `Could not ${verb.toLowerCase()}e file (previous data kept): ` + friendly(e)); continue; }
+      const oldN = f.n, oldCh = new Set(f.headers), oldName = f.name;
+      if (replace) {
+        const other = S.files.find(x => x !== f && x.name === src.name);
+        if (other) log('warn', src.name, `"${src.name}" is also loaded as another file; both are kept.`);
+      }
       Model.replaceFileData(S, f, fileRecord(src, res));
+      if (replace) { if (!UI.fileHandles.get(src)) f.handle = null; Model.renameDefaultLegends(S, f.id, oldName, f.name); const nn = f.name; rewriteHistory(o => Model.renameDefaultLegends(o, f.id, oldName, nn)); }
       if (UI.fileHandles.get(src)) { f.handle = UI.fileHandles.get(src); rememberLocation(src); }  // a re-picked file: next Reload needs no picking
       cache.purgeFile(f.id);
       const added = f.headers.filter(h => !oldCh.has(h)), gone = [...oldCh].filter(h => !f.colIndex.has(h)), dn = f.n - oldN;
       const parts = [dn ? `${dn > 0 ? '+' : ''}${dn.toLocaleString()} rows (${f.n.toLocaleString()} now)` : `${f.n.toLocaleString()} rows, unchanged`];
       if (added.length) parts.push(`new channel(s): ${added.slice(0, 8).join(', ')}${added.length > 8 ? ', …' : ''}`);
       if (gone.length) parts.push(`channel(s) no longer in the file: ${gone.slice(0, 8).join(', ')}${gone.length > 8 ? ', …' : ''}`);
-      log(gone.length ? 'warn' : 'info', f.name, 'Reloaded: ' + parts.join('; ') + '.');
+      log(gone.length ? 'warn' : 'info', f.name, (replace ? `Replaced "${oldName}": ` : 'Reloaded: ') + parts.join('; ') + '.');
       for (const w of f.warnings) if (w.level !== 'info') log(w.level, f.name, w.msg);
       done++;
     }
   } finally { closeParseWorker(); endOp(op); }
   if (done) { UI.lastInfo = null; autoPickChannels(); markDirty(); refreshAll(); }
+  if (replace) { setStatus(op.cancelled ? 'Replace cancelled.' : done ? `Replaced with ${jobs[0].f.name}; graph formatting kept.` : 'File not replaced.', done ? 'ok' : 'warn'); return done; }
   setStatus(op.cancelled ? `Reload cancelled; ${done} file(s) reloaded.` : jobs.length === 1 && done === 1 ? `Reloaded ${jobs[0].f.name}.` : `${done} of ${jobs.length} file(s) reloaded.`, done === jobs.length ? 'ok' : 'warn');
   return done;
 }
@@ -3938,6 +4087,12 @@ function reloadSelected(all) {
   if (all) return reloadFiles(S.files.map(f => f.id));
   const id = UI.selectedFileId && Model.file(S, UI.selectedFileId) ? UI.selectedFileId : S.files.length === 1 ? S.files[0].id : null;
   return reloadFiles(id ? [id] : []);
+}
+/* Replace: swap the selected file's data for another CSV picked in the file browser.
+   The file keeps its place and id, so every graph keeps its formatting and curve settings. */
+function replaceSelectedFile() {
+  const id = UI.selectedFileId && Model.file(S, UI.selectedFileId) ? UI.selectedFileId : S.files.length === 1 ? S.files[0].id : null;
+  return reloadFiles(id ? [id] : [], { replace: true });
 }
 /* Remember where a loaded file came from, for the next time its project is opened. */
 function rememberLocation(f, e) {
@@ -3981,7 +4136,7 @@ async function addFiles(fileList, opts) {
         // a log that grew keeps its name and headers: only a name or header change deserves a warning
         log(m.name && (m.sig || !linkTo.headerSig) ? 'info' : 'warn', f.name, `Linked to project file "${linkTo.name}"` + (diff.length ? ` (${diff.join(', ')} changed).` : '.'));
       } else if (linked) { links.push([linked.id, rec.id]); const m = Model.matchScore(linked, rec); log('info', f.name, `Project settings for "${linked.name}" applied (matched by ${[m.name && 'name', m.size && 'size', m.sig && 'header signature'].filter(Boolean).join(', ')}).`); }
-      for (const w of rec.warnings) if (w.level !== 'info' || w.code === 'unitsRow') log(w.level === 'info' ? 'info' : w.level, f.name, w.msg);
+      for (const w of rec.warnings) if (w.level !== 'info' || w.code === 'unitsRow') log(w.level, f.name, w.msg);
       loaded++;
       if (accepted.length > 1) await nextFrame();
     }
@@ -3994,8 +4149,8 @@ async function addFiles(fileList, opts) {
     if (mem > LIMITS.LARGE_MEMORY_BYTES) log('warn', '', `Loaded numeric data uses about ${Util.fmtBytes(mem)}. The browser may become slow or run out of memory; consider removing unused files.`);
     markDirty(); refreshAll();
   }
-  const dt = ((nowMs() - t0) / 1000).toFixed(2);
-  setStatus(op.cancelled ? `Loading cancelled; ${loaded} file(s) loaded before cancelling.` : `${loaded} file(s) loaded in ${dt} s. ${S.files.length} file(s) total.` + (Model.unlinkedExpected(S).length ? ` ${Model.unlinkedExpected(S).length} project file(s) still unlinked.` : ''), op.cancelled ? 'warn' : 'ok');
+  const dt = ((nowMs() - t0) / 1000).toFixed(2), unlinked = Model.unlinkedExpected(S).length;
+  setStatus(op.cancelled ? `Loading cancelled; ${loaded} file(s) loaded before cancelling.` : `${loaded} file(s) loaded in ${dt} s. ${S.files.length} file(s) total.` + (unlinked ? ` ${unlinked} project file(s) still unlinked.` : ''), op.cancelled ? 'warn' : 'ok');
   return loaded;
 }
 function autoPickChannels() {
@@ -4008,7 +4163,7 @@ function autoPickChannels() {
   if (!pool.length) return;
   const xc = pool.find(h => /^(time|t|zeit|temps|tiempo)(\s*[\[(_].*)?$/i.test(h)) || pool[0];
   const yc = pool.find(h => h !== xc && /speed|velocity/i.test(h)) || pool.find(h => h !== xc) || xc;
-  for (const g of S.graphs) { if (!g.x) g.x = xc; if (!g.y) g.y = yc; }
+  for (const g of S.graphs) if (!g.subplot) { if (!g.x) g.x = xc; if (!g.y) g.y = yc; }
 }
 function renderFileList() {
   const L = $('fileList'); L.replaceChildren();
@@ -4124,17 +4279,16 @@ function selectChannel(name, scroll) {
 }
 function setChannel(axis) {
   const g = Model.active(S), ch = UI.selectedChannel;
-  if (!g) return;
+  if (!g || subplotGuard(g)) return;
   if (!ch) { setStatus('Select a channel in the list first.', 'warn'); return; }
   const old = g[axis], lk = axis + 'Label', hadAlt = (g[axis + 'Alt'] || []).length;
   change('g:' + g.id + ':' + axis, () => { Model.setChannel(g, axis, ch); if (g[lk] === old) g[lk] = ''; });
   afterGraphChange(g, axis);
-  loadGraphFields();
   setStatus(`${axis.toUpperCase()} channel of "${g.name}" set to ${ch}.` + (hadAlt && !(g[axis + 'Alt'] || []).length ? ` Its ${axis.toUpperCase()} alt channels were cleared.` : ''));
 }
 function addAlt(axis) {
   const g = Model.active(S), ch = UI.selectedChannel, AX = axis.toUpperCase();
-  if (!g) return;
+  if (!g || subplotGuard(g)) return;
   if (!ch) { setStatus('Select a channel in the list first.', 'warn'); return; }
   if (axisChannels(g, axis).includes(ch)) { setStatus(`${ch} is already ${ch === g[axis] ? 'the ' + AX + ' channel' : 'an ' + AX + ' alt'} of "${g.name}".`, 'warn'); return; }
   let r;
@@ -4153,7 +4307,7 @@ function removeAlt(axis, name) {
 /* Plot the selected channel as another Y curve (one per file that has it). */
 function addExtraY() {
   const g = Model.active(S), ch = UI.selectedChannel;
-  if (!g) return;
+  if (!g || subplotGuard(g)) return;
   if (!ch) { setStatus('Select a channel in the list first.', 'warn'); return; }
   if (ch === g.x) { setStatus(`${ch} is the X channel of "${g.name}".`, 'warn'); return; }
   if (g.y && (axisChannels(g, 'y').includes(ch) || (g.yExtra || []).includes(ch))) { setStatus(`${ch} is already ${ch === g.y ? 'the Y channel' : (g.yExtra || []).includes(ch) ? 'a Y curve' : 'a Y alt'} of "${g.name}".`, 'warn'); return; }
@@ -4206,7 +4360,7 @@ function renderChannelBoxes() {
     const inFiles = S.files.filter(f => f.colIndex.has(name)).length, miss = N > 0 && inFiles === 0, side = yExtraSide(g, name);
     return el('span', { class: 'cname' + (miss ? ' miss' : ''), role: 'listitem', title: miss ? `${name} is not in any loaded file` : `${name}: its own curve in ${inFiles} of ${N} file(s)` },
       el('span', { class: 'anm', text: (miss ? '⚠ ' : '') + name }),
-      g.y2 ? el('button', { type: 'button', class: 'side', text: side === 'right' ? 'R' : side === 'left' ? 'L' : 'L/R', title: `On the ${side === 'mixed' ? 'left and right' : side} Y axis: click to move it to the ${side === 'right' ? 'left' : 'right'}`, 'aria-label': `Move ${name} to the ${side === 'right' ? 'left' : 'right'} Y axis`, onclick: () => toggleExtraSide(name) }) : null,
+      g.y2 ? el('button', { type: 'button', text: side === 'right' ? 'R' : side === 'left' ? 'L' : 'L/R', title: `On the ${side === 'mixed' ? 'left and right' : side} Y axis: click to move it to the ${side === 'right' ? 'left' : 'right'}`, 'aria-label': `Move ${name} to the ${side === 'right' ? 'left' : 'right'} Y axis`, onclick: () => toggleExtraSide(name) }) : null,
       el('button', { type: 'button', text: '✕', title: 'Remove this Y curve', 'aria-label': `Remove Y curve ${name}`, onclick: () => removeExtraY(name) }),
       i < ex.length - 1 ? el('span', { class: 'sep', text: ',' }) : null);
   }) : [el('span', { class: 'dim', text: 'none (+ Y curve in the Channels list)' })]));
@@ -4219,9 +4373,9 @@ function renderGraphList() {
   for (const g of S.graphs) {
     const w = S.temp.graphWarnings[g.id] || [];
     const err = w.some(x => x.level === 'error' || x.level === 'warn');
-    L.append(el('div', { class: 'item' + (sel.has(g.id) ? ' sel' : '') + (g.id === S.activeGraphId && sel.size > 1 ? ' act' : ''), role: 'option', 'aria-selected': String(sel.has(g.id)), dataset: { id: g.id }, title: `${g.name}\nX: ${axisChannels(g, 'x').join(' / ') || '(none)'}\nY: ${axisChannels(g, 'y').join(' / ') || '(none)'}\nCtrl-click: add/remove from selection · Shift-click: select a range`,
-      onclick: e => onGraphClick(g.id, e), ondblclick: () => { switchTab('graph'); $('g_name').focus(); $('g_name').select(); } },
-    el('span', { class: 'nm', text: g.name }), err ? el('span', { class: 'w', text: '⚠' }) : null, el('span', { class: 'meta', text: (g.y || '—') + (g.domain === 'fft' ? ' spectrum' : ' vs ' + (g.x || '—')) })));
+    L.append(el('div', { class: 'item' + (sel.has(g.id) ? ' sel' : '') + (g.id === S.activeGraphId && sel.size > 1 ? ' act' : ''), role: 'option', 'aria-selected': String(sel.has(g.id)), dataset: { id: g.id }, title: `${g.name}\n` + (g.subplot ? graphMeta(g) : `X: ${axisChannels(g, 'x').join(' / ') || '(none)'}\nY: ${axisChannels(g, 'y').join(' / ') || '(none)'}`) + `\nCtrl-click: add/remove from selection · Shift-click: select a range`,
+      onclick: e => onGraphClick(g.id, e), ondblclick: () => { const f = $(g.subplot ? 's_name' : 'g_name'); switchTab('graph'); f.focus(); f.select(); } },
+    el('span', { class: 'nm', text: (g.subplot ? '⊞ ' : '') + g.name }), err ? el('span', { class: 'w', text: '⚠' }) : null, el('span', { class: 'meta', text: graphMeta(g) })));
   }
   $('graphCount').textContent = S.graphs.length + (sel.size > 1 ? ` · ${sel.size} selected` : '');
   updateToolbar(); updateStyleTargets();
@@ -4277,16 +4431,104 @@ async function deleteGraph() {
 }
 function moveGraph(d) { const g = Model.active(S); if (!g) return; beginChange(null); if (Model.moveGraph(S, g.id, d)) { markDirty(); renderGraphList(); buildPlotHost(); scheduleRender(); } }
 
+/* ================================ subplots =============================== */
+function graphMeta(g) {
+  if (g.subplot) { const n = g.subplot.slots.filter(id => Model.slotGraph(S, id)).length; return `subplot ${g.subplot.rows} × ${g.subplot.cols} · ${n} graph${n === 1 ? '' : 's'}`; }
+  return (g.y || '—') + (g.domain === 'fft' ? ' spectrum' : ' vs ' + (g.x || '—'));
+}
+/* Channel edits make no sense on a subplot: say so instead. */
+function subplotGuard(g) {
+  if (!g || !g.subplot) return false;
+  setStatus(`"${g.name}" is a subplot. Open one of its graphs to change channels.`, 'warn'); return true;
+}
+const gridDim = (e, d) => { const v = Math.round(Number(e.value)); return Number.isFinite(v) && v >= 1 ? Math.min(Model.SUBPLOT_MAX, v) : d; };
+/* Make a subplot from the active graph (first slot), plus the other selected graphs in list order. */
+function makeSubplot() {
+  const src = Model.active(S); if (!src) return;
+  if (src.subplot) { setStatus(`"${src.name}" is already a subplot. Change its grid in the Graph tab.`, 'warn'); switchTab('graph'); return; }
+  flushPendingEdits(); cancelInteractions();
+  let rows = 2; const cols = 2;
+  const ids = [src.id].concat(selectedGraphs().filter(h => h !== src && !h.subplot).map(h => h.id));
+  if (ids.length > rows * cols) rows = Math.min(Model.SUBPLOT_MAX, Math.ceil(ids.length / cols));
+  let g;
+  change(null, () => { g = Model.addSubplot(S, src, rows, cols, ids); });
+  UI.graphSel = new Set([g.id]); UI.graphAnchor = g.id;
+  refreshAll(); switchTab('graph');
+  setStatus(`Made "${g.name}": a ${rows} × ${cols} subplot with ${Math.min(ids.length, rows * cols)} graph(s). Pick graphs for the other slots in the Graph tab.`, 'ok');
+}
+/* Subplot parts of the Graph tab: the slot editor for a subplot, or where a graph is shown. */
+function renderSubplotUI() {
+  const g = Model.active(S); if (!g || !g.subplot) return;
+  const sp = g.subplot, f = document.activeElement;
+  if (f !== $('sp_rows')) $('sp_rows').value = sp.rows;
+  if (f !== $('sp_cols')) $('sp_cols').value = sp.cols;
+  const choices = S.graphs.filter(h => !h.subplot);
+  $('slotList').replaceChildren(...sp.slots.map((id, i) => {
+    const sg = Model.slotGraph(S, id);
+    const sel = el('select', { dataset: { slot: String(i) }, 'aria-label': `Graph in slot ${i + 1}`, title: 'Graph shown in this slot' },
+      el('option', { value: '', text: '— empty —' }), ...choices.map(h => el('option', { value: h.id, text: h.name })));
+    sel.value = sg ? sg.id : '';
+    return el('div', { class: 'srow' + (sg ? '' : ' empty'), dataset: { slot: String(i) }, role: 'option' },
+      el('span', { class: 'grip', text: '⠿', tabindex: '0', role: 'button', title: 'Drag to move this slot; arrow keys move it too', 'aria-label': 'Move slot ' + (i + 1) }),
+      el('span', { class: 'no', text: String(i + 1), title: `Row ${Math.floor(i / sp.cols) + 1}, column ${(i % sp.cols) + 1}` }),
+      sel,
+      el('button', { type: 'button', dataset: { open: String(i) }, disabled: !sg, title: sg ? `Show and edit "${sg.name}"` : 'Empty slot', text: 'Open' }),
+      el('button', { type: 'button', class: 'icon', dataset: { clear: String(i) }, disabled: !sg, title: 'Empty this slot', 'aria-label': `Empty slot ${i + 1}`, text: '✕' }));
+  }));
+}
+function afterSubplotChange() { renderSubplotUI(); renderGraphList(); const t = document.querySelector(`.tile[data-gid="${S.activeGraphId}"] .dim`); if (t) t.textContent = graphMeta(Model.active(S)); scheduleRender(); }
+function setSlot(i, id) {
+  const g = Model.active(S); if (!g || !g.subplot || i < 0 || i >= g.subplot.slots.length) return;
+  const v = id && Model.slotGraph(S, id) ? id : null; if (g.subplot.slots[i] === v) return;
+  change(null, () => { g.subplot.slots[i] = v; });
+  afterSubplotChange();
+}
+function moveSlotTo(id, to) {
+  const g = Model.active(S); if (!g || !g.subplot) return;
+  const from = Number(id); if (to < 0 || to >= g.subplot.slots.length || to === from) return;
+  change(null, () => Model.moveSlot(g.subplot, from, to));
+  afterSubplotChange();
+  const grip = $('slotList').querySelector(`.srow[data-slot="${to}"] .grip`); if (grip) grip.focus();
+}
+function resizeSubplotFromUI() {
+  const g = Model.active(S); if (!g || !g.subplot) return;
+  const rows = gridDim($('sp_rows'), g.subplot.rows), cols = gridDim($('sp_cols'), g.subplot.cols);
+  $('sp_rows').value = rows; $('sp_cols').value = cols;
+  if (rows === g.subplot.rows && cols === g.subplot.cols) return;
+  let dropped = 0;
+  change(null, () => { dropped = Model.resizeSubplot(g.subplot, rows, cols); });
+  afterSubplotChange();
+  setStatus(`"${g.name}" is now ${rows} × ${cols}.` + (dropped ? ` ${dropped} graph(s) no longer fit and were removed from it (Undo brings them back).` : ''), dropped ? 'warn' : 'ok');
+}
+function initSubplotUI() {
+  const list = $('slotList');
+  list.addEventListener('change', e => { const t = e.target; if (t.tagName === 'SELECT' && t.dataset.slot !== undefined) setSlot(Number(t.dataset.slot), t.value); });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const g = Model.active(S); if (!g || !g.subplot) return;
+    if (b.dataset.clear !== undefined) setSlot(Number(b.dataset.clear), null);
+    else if (b.dataset.open !== undefined) { const sg = Model.slotGraph(S, g.subplot.slots[Number(b.dataset.open)]); if (sg) selectGraph(sg.id); }
+  });
+  initListReorder(list, '.srow', 'slot', () => { const g = Model.active(S); return g && g.subplot ? g.subplot.slots.map((x, i) => String(i)) : []; }, (id, to) => moveSlotTo(id, to));
+  for (const id of ['sp_rows', 'sp_cols']) $(id).addEventListener('change', resizeSubplotFromUI);
+  $('btnSubplot').addEventListener('click', makeSubplot);
+}
+
 /* ============================ graph fields ============================== */
 /* Typed values commit 350 ms after the last keystroke.  Pending commits are
    flushed before anything changes what they apply to (selected curves, active
    graph, undo), so an edit always lands where it was typed. */
+/* Text fields commit 350 ms after typing stops; everything else on change. */
+function commitOn(e, t, textual, commit) {
+  if (e.type === 'input' && textual) deferCommit(t, commit, 350);
+  else if (e.type === 'change') { cancelCommit(t); commit(); }
+}
+const fieldValue = t => t.type === 'checkbox' ? t.checked : t.value;
 function deferCommit(t, fn, ms) { cancelCommit(t); UI.fieldTimers.set(t, { id: setTimeout(() => { UI.fieldTimers.delete(t); fn(); }, ms), fn }); }
 function cancelCommit(t) { const p = UI.fieldTimers.get(t); if (p) { clearTimeout(p.id); UI.fieldTimers.delete(t); } }
 function flushPendingEdits() { const pend = [...UI.fieldTimers.values()]; UI.fieldTimers.clear(); for (const p of pend) { clearTimeout(p.id); p.fn(); } }
 function setInvalid(e, msg) { e.classList.add('invalid'); e.title = msg; e.setAttribute('aria-invalid', 'true'); }
 function clearInvalid(e) { if (e.classList.contains('invalid')) { e.classList.remove('invalid'); e.removeAttribute('aria-invalid'); e.title = e.dataset.tip || ''; } }
-function sameValue(a, b) { return a === b || (typeof a === 'number' && typeof b === 'number' && a === b); }
 function loadGraphFields() {
   const g = Model.active(S); if (!g) return;
   renderRefChips();
@@ -4302,6 +4544,7 @@ function loadGraphFields() {
   $('g_y2Label').placeholder = 'auto: ' + (Renderer.axisAutoLabel(S, g, 'y2') || 'channel [unit]');
   renderChannelBoxes();
   updateFieldStates(); updatePxInfo();
+  $('props').classList.toggle('subplot', !!g.subplot); renderSubplotUI();
 }
 function loadGraphUI() { syncPalette(); loadGraphFields(); buildCurvesUI(); rebuildCursorCurveOptions(); updateCursorReadout(); }
 function updateFieldStates() {
@@ -4321,29 +4564,27 @@ function updatePxInfo() {
 }
 function onGraphFieldEvent(e) {
   const t = e.target; if (!t.dataset || !t.dataset.g) return;
-  const textual = t.tagName === 'INPUT' && t.type !== 'checkbox';
-  if (e.type === 'input' && textual) {
-    deferCommit(t, () => commitGraphField(t), 350);
-  } else if (e.type === 'change') { cancelCommit(t); commitGraphField(t); }
+  commitOn(e, t, t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'checkbox'), () => commitGraphField(t));
 }
 function commitGraphField(t) {
   const k = t.dataset.g, spec = GRAPH_FIELD_MAP.get(k), g = Model.active(S);
   if (!spec || !g) return;
-  const r = validateField(spec, t.type === 'checkbox' ? t.checked : t.value);
+  const r = validateField(spec, fieldValue(t));
   if (!r.ok) { setInvalid(t, r.msg); setStatus(`${k}: ${r.msg}`, 'warn'); return; }
   clearInvalid(t);
-  if (sameValue(g[k], r.value)) return;
-  change('g:' + g.id + ':' + k, () => { if (k === 'x' || k === 'y') Model.setChannel(g, k, r.value); else g[k] = r.value; });
+  if (g[k] === r.value) return;
+  change('g:' + g.id + ':' + k, () => { g[k] = r.value; });
   afterGraphChange(g, k);
 }
 function afterGraphChange(g, k) {
-  if (k === 'domain') { updateFieldStates(); renderGraphList(); }
   if (k === 'yExtra') { Model.ensureGraphCurves(S, g); renderChannelWindow(); renderGraphList(); loadGraphFields(); buildCurvesUI(); rebuildCursorCurveOptions(); }
-  if (k === 'y2') { Model.ensureGraphCurves(S, g); updateFieldStates(); renderChannelBoxes(); buildCurveEditor(); }
+  if (k === 'y2') { Model.ensureGraphCurves(S, g); buildCurveEditor(); }
   if (k === 'x' || k === 'y' || k === 'xScaleType' || k === 'yScaleType' || k === 'y2' || k === 'y2ScaleType' || k === 'domain' || k === 'fftWindow') { delete S.temp.views[g.id]; S.temp.cursors[g.id] = []; updateCursorReadout(); renderChannelWindow(); renderGraphList(); loadGraphFields(); }
   if (k === 'name') { renderGraphList(); const t = document.querySelector(`.tile[data-gid="${g.id}"] .nm`); if (t) t.textContent = g.name; }
   if (k === 'limitMode' || k === 'positionMode') updateFieldStates();
   if (k === 'widthCm' || k === 'heightCm') updatePxInfo();
+  if (k === 'name') renderSubplotUI();                                  // slot pickers list graph names
+  if (g.subplot && (k === 'widthCm' || k === 'heightCm' || k === 'title')) renderSubplotUI();
   scheduleRender();
 }
 
@@ -4366,7 +4607,7 @@ function buildPlotHost() {
     for (const g of S.graphs) {
       const cv = el('canvas', { 'aria-label': 'Plot ' + g.name, role: 'img' });
       const tile = el('div', { class: 'tile' + (g.id === S.activeGraphId ? ' active' : ''), dataset: { gid: g.id } },
-        el('div', { class: 'th', title: 'Click: show this graph · Ctrl-click: add/remove from selection · Shift-click: select a range', onclick: e => onGraphClick(g.id, e) }, el('span', { class: 'nm', text: g.name }), el('span', { class: 'dim small', text: (g.y || '—') + ' vs ' + (g.x || '—') })),
+        el('div', { class: 'th', title: 'Click: show this graph · Ctrl-click: add/remove from selection · Shift-click: select a range', onclick: e => onGraphClick(g.id, e) }, el('span', { class: 'nm', text: g.name }), el('span', { class: 'dim small', text: graphMeta(g) })),
         el('div', { class: 'paper' }, cv));
       tile._dirty = true; tile._visible = true; cv._gid = g.id;
       tiles.append(tile); attachInteractions(cv, () => cv._gid); UI.tileObserver.observe(tile);
@@ -4378,6 +4619,16 @@ function buildPlotHost() {
     host.append(el('div', { class: 'paper', id: 'paper' }, cv, S.files.length ? null : el('div', { class: 'hint' }, el('div', { text: 'Load CSV files with “Load CSVs”, Ctrl+O, or drag & drop them anywhere.' }))));
     attachInteractions(cv, () => S.activeGraphId);
   }
+}
+/* Hover readout stays on one line: drop significant digits (6 down to 2), then spacing, until the text fits in the
+   free space right of the plot bar's controls.  If even that is too wide it covers the rightmost controls while hovering. */
+function setHoverReadout(build) {
+  const el = $('hoverReadout'), bar = el.parentElement, right = bar.getBoundingClientRect().right - 6;
+  let used = bar.getBoundingClientRect().left;
+  for (const c of bar.children) if (c !== el && !c.classList.contains('spacer') && c.offsetParent) used = Math.max(used, c.getBoundingClientRect().right);
+  const free = right - used - 6;
+  for (let d = 6; d >= 2; d--) { el.textContent = build(d); if (el.offsetWidth <= free) return; }
+  el.textContent = el.textContent.replace(/ = /g, '=').replace(/ {2,}/g, ' ');
 }
 function canvasSizeFor(g, availW, availH, mode) {
   let Wpt = Util.cmToPt(g.widthCm), Hpt = Util.cmToPt(g.heightCm), cssPerPt;
@@ -4391,7 +4642,7 @@ function refreshCursors(g) {
     if (!p.fileId) continue;
     const f = Model.file(S, p.fileId), c = g.curves[p.curveId || p.fileId];
     if (!f || !c || !c.use) { p.stale = true; continue; }
-    const res = cache.get(f, g, c);
+    const res = cache.get(f, g, c, p.curveId || p.fileId);
     if (!res.ok) { p.stale = true; continue; }
     const i = Decimator.lowerBound(res.rows, p.row, 0, res.rows.length);
     if (i < res.rows.length && res.rows[i] === p.row) { p.x = res.x[i]; p.y = res.y[i]; p.idx = i; p.stale = false; p.label = c.legend || f.name; p.color = c.color; p.right = !!(g.y2 && c.yAxis === 'right'); }
@@ -4410,8 +4661,10 @@ function drawCanvas(cv, g, size) {
   const ctx = cv.getContext('2d');
   const s = pw / size.Wpt;
   refreshCursors(g);
-  const info = Renderer.render(new CanvasPainter(ctx, s), S, cache, g, size.Wpt, size.Hpt, { devPxPerPt: s, fullRes: false, preview: true, includeCursors: true, cursors: S.temp.cursors[g.id] || [] });
-  cv._info = { info, g, cssPerPt: cssW / size.Wpt };
+  const info = Renderer.figure(new CanvasPainter(ctx, s), S, cache, g, size.Wpt, size.Hpt, { devPxPerPt: s, fullRes: false, preview: true, includeCursors: true, cursors: S.temp.cursors[g.id] || [] });
+  // a subplot has no axes of its own: zoom, cursors and reference lines stay off; double-click opens a slot's graph
+  cv._info = info.subplot ? null : { info, g, cssPerPt: cssW / size.Wpt };
+  cv._sub = info.subplot ? { info, g, cssPerPt: cssW / size.Wpt } : null;
   S.temp.graphWarnings[g.id] = info.warnings.concat(info.curveWarnings.filter(w => w.level !== 'hidden'));
   return info;
 }
@@ -4419,7 +4672,9 @@ function drawCanvas(cv, g, size) {
    files, zoom, cursors, size and device pixel ratio. */
 function tileSignature(g, size) {
   const cur = (S.temp.cursors[g.id] || []).map(p => [p.curveId || p.fileId, p.row, p.x, p.y]);
-  return JSON.stringify([g, S.files.map(f => f.id), S.temp.views[g.id] || null, cur, size.Wpt, size.Hpt, size.cssPerPt, window.devicePixelRatio || 1]);
+  // a subplot's picture also depends on every graph in its slots and their zoom
+  const slots = g.subplot ? g.subplot.slots.map(id => { const sg = Model.slotGraph(S, id); return sg ? [sg, S.temp.views[sg.id] || null] : null; }) : null;
+  return JSON.stringify([g, slots, S.files.map(f => f.id), S.temp.views[g.id] || null, cur, size.Wpt, size.Hpt, size.cssPerPt, window.devicePixelRatio || 1]);
 }
 function renderNow() {
   UI.renderQueued = false;
@@ -4436,7 +4691,8 @@ function renderNow() {
         const size = S.prefs.previewMode === 'fill' ? { Wpt: w * 0.75, Hpt: w * 0.75 * 0.5, cssPerPt: 4 / 3 } : canvasSizeFor(gg, w, Infinity, 'fit');
         const cv = tile.querySelector('canvas'), sig = tileSignature(gg, size);
         // Unchanged tiles are not redrawn (panning one graph no longer redraws every tile).
-        if (sig === tile._sig && cv._info && !tile._dirty) { if (gg.id === g.id) activeInfo = cv._info.info; continue; }
+        const prev = cv._info || cv._sub;
+        if (sig === tile._sig && prev && !tile._dirty) { if (gg.id === g.id) activeInfo = prev.info; continue; }
         const info = drawCanvas(cv, gg, size); tile._dirty = false; tile._sig = info ? sig : null;
         if (gg.id === g.id) activeInfo = info;
       }
@@ -4449,7 +4705,8 @@ function renderNow() {
   } catch (e) {
     console.error(e); setStatus('Rendering failed: ' + friendly(e) + ' (see Messages).', 'error'); log('error', g.name, 'Rendering failed: ' + friendly(e)); return;
   }
-  if (activeInfo) {
+  if (activeInfo && activeInfo.subplot) { UI.lastInfo = null; $('zoomBadge').hidden = true; }
+  else if (activeInfo) {
     UI.lastInfo = { graphId: g.id, info: activeInfo };
     updateCurveListDerived(activeInfo);
     $('zoomBadge').hidden = !S.temp.views[g.id];
@@ -4473,8 +4730,9 @@ function attachInteractions(cv, getGid) {
   const ctl = { cancel() { if (drag && cv.hasPointerCapture && cv.hasPointerCapture(drag.id)) cv.releasePointerCapture(drag.id); drag = null; $('boxZoom').hidden = true; } };
   UI.interactions.add(ctl);
   cv.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || !cv._info) return;
-    const gid = getGid(); if (gid !== S.activeGraphId) selectGraph(gid);
+    if (e.button !== 0) return;
+    const gid = getGid(); if ((cv._info || cv._sub) && gid !== S.activeGraphId) selectGraph(gid);   // a click on a tile (a subplot's too) selects its graph
+    if (!cv._info) return;
     const info = cv._info.info, p = toPt(e), ax = info.layout.ax;
     if (e.shiftKey || UI.plotMode === 'cursor') { if (inAx(p, ax)) placeCursor(cv._info.g, info, p, cv._info.cssPerPt); e.preventDefault(); return; }
     if (UI.plotMode === 'vline' || UI.plotMode === 'hline') {
@@ -4487,19 +4745,18 @@ function attachInteractions(cv, getGid) {
     }
     if (!inAx(p, ax)) return;
     e.preventDefault(); cv.setPointerCapture(e.pointerId);
-    drag = { id: e.pointerId, mode: (e.ctrlKey || e.metaKey) ? 'box' : 'pan', p0: p, c0: { x: e.clientX, y: e.clientY }, v0: curView(info), lim: info.layout.lim, ax, gid, moved: false };
+    drag = { id: e.pointerId, mode: (e.ctrlKey || e.metaKey) ? 'box' : 'pan', p0: p, c0: { x: e.clientX, y: e.clientY }, v0: curView(info), lim: info.layout.lim, ax, gid };
   });
   cv.addEventListener('pointermove', e => {
     if (!cv._info) return;
     const info = cv._info.info, p = toPt(e), M = info.mappers;
     if (!drag) {
       const ax = info.layout.ax;
-      $('hoverReadout').textContent = inAx(p, ax) ? `x = ${Util.fmtNum(M.ix(p.x), 6)}   y = ${Util.fmtNum(M.iy(p.y), 6)}` + (info.layout.lim.hasY2 ? `   y2 = ${Util.fmtNum(M.iy2(p.y), 6)}` : '') : '';
+      if (inAx(p, ax)) setHoverReadout(d => `x = ${Util.fmtNum(M.ix(p.x), d)}   y = ${Util.fmtNum(M.iy(p.y), d)}` + (info.layout.lim.hasY2 ? `   y2 = ${Util.fmtNum(M.iy2(p.y), d)}` : '')); else $('hoverReadout').textContent = '';
       if (inAx(p, ax)) showGuide(cv, info, p, cv._info.cssPerPt, e.altKey); else $('guideLine').hidden = true;
       return;
     }
     if (drag.id !== e.pointerId || drag.gid !== S.activeGraphId) return;
-    drag.moved = true;
     const g = Model.graph(S, drag.gid); if (!g) { ctl.cancel(); return; }
     if (drag.mode === 'pan') {
       const L = drag.lim, ax = drag.ax, v = drag.v0;
@@ -4532,7 +4789,15 @@ function attachInteractions(cv, getGid) {
   cv.addEventListener('lostpointercapture', finish);
   cv.addEventListener('pointerleave', () => { if (!drag) $('hoverReadout').textContent = ''; $('guideLine').hidden = true; });
   cv.addEventListener('contextmenu', e => plotContextMenu(e, cv, getGid()));
-  cv.addEventListener('dblclick', () => { const g = Model.graph(S, getGid()); if (g) resetView(g); });
+  cv.addEventListener('dblclick', e => {
+    if (cv._sub) {                                                      // subplot: open the graph in the slot under the pointer
+      const r = cv.getBoundingClientRect(), k = cv._sub.cssPerPt, x = (e.clientX - r.left) / k, y = (e.clientY - r.top) / k;
+      const c = cv._sub.info.cells.find(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h);
+      if (c && c.graphId && Model.graph(S, c.graphId)) { selectGraph(c.graphId); setStatus(`Showing "${Model.graph(S, c.graphId).name}" (slot ${c.i + 1}). Its changes show up in the subplot.`); }
+      return;
+    }
+    const g = Model.graph(S, getGid()); if (g) resetView(g);
+  });
   cv.addEventListener('wheel', e => {
     if (!cv._info) return;
     const info = cv._info.info, p = toPt(e), ax = info.layout.ax;
@@ -4572,6 +4837,7 @@ function cursorText(list) {
   }
   return lines.join('\n');
 }
+function clearCursors(g) { S.temp.cursors[g.id] = []; updateCursorReadout(); scheduleRender(); }
 function updateCursorReadout() { const g = Model.active(S); $('cursorReadout').textContent = cursorText(g ? S.temp.cursors[g.id] : null); updateCursorStrip(); }
 function rebuildCursorCurveOptions() {
   const sel = $('cursorCurve'), g = Model.active(S); if (!g) return;
@@ -4637,7 +4903,7 @@ function renderToCanvas(g, dpi) {
   const c = document.createElement('canvas'); c.width = W; c.height = H;
   const s = dpi / UNITS.PT_PER_IN;
   refreshCursors(g);
-  const info = Renderer.render(new CanvasPainter(c.getContext('2d'), s), S, cache, g, Util.cmToPt(g.widthCm), Util.cmToPt(g.heightCm), { devPxPerPt: s, fullRes: !S.prefs.decimateExport, includeCursors: S.prefs.exportCursors, cursors: exportCursors(g) });
+  const info = Renderer.figure(new CanvasPainter(c.getContext('2d'), s), S, cache, g, Util.cmToPt(g.widthCm), Util.cmToPt(g.heightCm), { devPxPerPt: s, fullRes: !S.prefs.decimateExport, includeCursors: S.prefs.exportCursors, cursors: exportCursors(g) });
   return { canvas: c, info };
 }
 async function exportPngBlob(g, dpi) {
@@ -4652,10 +4918,11 @@ async function exportPngBlob(g, dpi) {
 function exportSvgString(g) {
   const p = new SvgPainter(), s = S.prefs.dpi / UNITS.PT_PER_IN;
   refreshCursors(g);
-  Renderer.render(p, S, cache, g, Util.cmToPt(g.widthCm), Util.cmToPt(g.heightCm), { devPxPerPt: s, fullRes: !S.prefs.decimateExport, includeCursors: S.prefs.exportCursors, cursors: exportCursors(g) });
-  return p.toString(g.title || g.name, `CSV Plot Tool — ${g.y} vs ${g.x}`, g.widthCm, g.heightCm);
+  Renderer.figure(p, S, cache, g, Util.cmToPt(g.widthCm), Util.cmToPt(g.heightCm), { devPxPerPt: s, fullRes: !S.prefs.decimateExport, includeCursors: S.prefs.exportCursors, cursors: exportCursors(g) });
+  return p.toString(g.title || g.name, g.subplot ? `CSV Plot Tool — ${g.subplot.rows} × ${g.subplot.cols} subplot` : `CSV Plot Tool — ${g.y} vs ${g.x}`, g.widthCm, g.heightCm);
 }
 function processedSeries(g) {
+  if (g.subplot) throw new Error('A subplot has no curve data of its own. Export the data of the graphs in its slots instead.');
   const { series } = Renderer.gather(S, cache, g);
   if (!series.length) throw new Error('No plotted curves to export on this graph.');
   return series;
@@ -4680,7 +4947,8 @@ async function runExport(label, fn) {
 /* Samples a full-resolution export would draw (lines only, whole curves). */
 function exportSampleCount(graphs) {
   let n = 0;
-  for (const g of graphs) for (const s of Renderer.gather(S, cache, g).series) if (s.curve.line !== 'none') n += s.res.n;
+  const drawn = gs => gs.flatMap(g => g.subplot ? g.subplot.slots.map(id => Model.slotGraph(S, id)).filter(Boolean) : [g]);
+  for (const g of drawn(graphs)) for (const s of Renderer.gather(S, cache, g).series) if (s.curve.line !== 'none') n += s.res.n;
   return n;
 }
 const FULL_RES_WARN_POINTS = 100000;
@@ -4724,7 +4992,7 @@ async function buildBatchZip(op) {
     try {
       if (fmts.includes('png')) entries.push({ name: names[i] + '.png', data: new Uint8Array(await (await exportPngBlob(g)).arrayBuffer()) });
       if (fmts.includes('svg')) entries.push({ name: names[i] + '.svg', data: new TextEncoder().encode(exportSvgString(g)) });
-      if (fmts.includes('csv')) { try { entries.push({ name: names[i] + '_data.csv', data: new Uint8Array(await processedCsvBlob(g).arrayBuffer()) }); } catch (e) { log('warn', g.name, 'Data CSV skipped: ' + friendly(e)); } }
+      if (fmts.includes('csv') && !g.subplot) { try { entries.push({ name: names[i] + '_data.csv', data: new Uint8Array(await processedCsvBlob(g).arrayBuffer()) }); } catch (e) { log('warn', g.name, 'Data CSV skipped: ' + friendly(e)); } }
     } catch (e) { log('error', g.name, 'Export failed: ' + friendly(e)); }
     await nextFrame();
   }
@@ -4792,15 +5060,20 @@ async function openJsonFile(file) {
   try { schema = JSON.parse(await file.text()).schema; } catch (e) { /* openProjectFile reports the error */ }
   return schema === Profile.schema ? importProfileFile(file) : openProjectFile(file);
 }
+/* Replace the graphs with a parsed project; the undo history starts over. */
+function applyProject(proj) {
+  cancelInteractions();
+  const report = Project.apply(S, proj);
+  cache.clear(); UI.undo = []; UI.redo = []; UI.undoBytes = 0;
+  return report;
+}
 async function openProjectFile(file) {
   if (!file) return;
   let proj;
   try { proj = Project.parse(await file.text()); }
   catch (e) { Modal.open('Cannot open project', `"${file.name}" could not be opened: ${friendly(e)}`); return; }
   if (hasWork() && !(await confirmBox('Open project', 'Opening a project replaces all current graphs and curve settings' + (UI.dirty ? ', including changes not saved to a project file' : '') + '. Loaded CSV files stay loaded and are matched to the project. Continue?', 'Open project'))) return;
-  cancelInteractions();
-  const report = Project.apply(S, proj);
-  cache.clear(); UI.undo = []; UI.redo = []; UI.undoBytes = 0;
+  const report = applyProject(proj);
   UI.projectName = file.name;                                  // "Save Project" suggests this name next time
   markClean(); refreshAll(); await afterProjectOpen(report, file.name);
 }
@@ -4855,7 +5128,7 @@ async function openRelink(opt) {
       row.append(sel);
     }
     row.append(el('button', { text: 'Pick…', title: 'Choose the file for this project file (any name)', onclick: run(() => relinkPick(e)) }),
-      el('button', { class: 'danger', text: 'Forget', title: 'Drop this project file and its curve settings', onclick: () => { beginChange(null); S.expected = S.expected.filter(x => x !== e); for (const g of S.graphs) for (const k of Object.keys(g.curves)) if (Model.baseId(k) === e.id) delete g.curves[k]; markDirty(); refreshAll(); openRelink(); } }));
+      el('button', { class: 'danger', text: 'Forget', title: 'Drop this project file and its curve settings', onclick: () => { change(null, () => { S.expected = S.expected.filter(x => x !== e); Model.forgetFile(S, e.id); }); refreshAll(); openRelink(); } }));
     list.append(row);
   }
   body.append(list);
@@ -4873,7 +5146,7 @@ async function manualLink(e, f) {
   const m = Model.matchScore(e, f);
   const other = S.expected.find(x => x.linkedId === f.id);
   if (other && !(await confirmBox('Relink', `"${f.name}" already carries the project settings of "${other.name}". Replace them with the settings of "${e.name}"?`, 'Replace', true))) return;
-  beginChange(null); Model.linkExpected(S, e, f); markDirty();
+  change(null, () => Model.linkExpected(S, e, f));
   log(m.name && m.size && m.sig ? 'info' : 'warn', f.name, `Linked to project file "${e.name}"` + (m.name && m.size && m.sig ? '.' : ` (mismatch: ${[!m.name && 'name', !m.size && 'size', !m.sig && 'header signature'].filter(Boolean).join(', ')}).`));
   refreshAll();
 }
@@ -4894,13 +5167,11 @@ async function restoreAutosave() {
   const a = readAutosave();
   if (!a || !a.project) { setStatus('No autosaved settings found.', 'warn'); return; }
   if (hasWork() && !(await confirmBox('Restore last session', 'Restoring replaces all current graphs and curve settings with the autosaved session' + (UI.dirty ? ', including changes not saved to a project file' : '') + '. Continue?', 'Restore'))) return;
+  $('sessionBanner').hidden = true;
   try {
-    const proj = Project.parse(JSON.stringify(a.project));
-    const rep = Project.apply(S, proj); cache.clear(); UI.undo = []; UI.redo = [];
-    $('sessionBanner').hidden = true;
+    const rep = applyProject(Project.parse(JSON.stringify(a.project)));
     refreshAll(); await afterProjectOpen(rep, 'last session (' + new Date(a.savedAt).toLocaleString() + ')');
   } catch (e) { Modal.open('Restore failed', friendly(e)); }
-  $('sessionBanner').hidden = true;
 }
 
 /* ================================ dialogs =============================== */
@@ -4921,15 +5192,22 @@ function showHelp() {
 <h4>Axis limit modes</h4>
 <p><b>Auto padded</b>: data extent of visible, valid, transformed curves + 3% X / 5% Y. <b>Auto tight</b>: data extent. <b>Manual</b>: X/Y min/max and tick steps from the fields (invalid values fall back to automatic with a warning). <b>Native</b>: MATLAB's tick-aligned automatic limits; manual fields are left untouched. Zoom/pan temporarily overrides any mode until Reset View.</p>
 <h4>Styles</h4>
+
 <p>Style tab: <b>Reset to default</b>, <b>Paste style…</b> and <b>Import style…</b> apply to the graphs selected in the Graphs list (Ctrl-click adds/removes a graph, Shift-click selects a range; the tile headers in the All graphs view work the same way); <b>Copy style</b> and <b>Export style…</b> use the active graph. A style file holds the look only (fonts, colours, size, grid, legend, line width, palette, export DPI), never channels, limits or titles. Projects save every graph's own style.</p>
 <p>The default style (sizes in points, 1/72 in) is a 16:9 figure of 32.512 × 18.288 cm, which is 1920 × 1080 px at the default 150 DPI (3840 × 2160 at 300 DPI):</p>
 <table><thead><tr><th>Field</th><th>Default</th></tr></thead><tbody>${presetRows}</tbody></table>
+<h4>Subplots</h4>
+<p>select a graph and click <b>⊞ Subplot</b> under the Graphs list. A new 2 × 2 subplot appears after it with that graph in slot 1; Ctrl-click other graphs first to put them in the next slots (more than four adds rows). With a subplot selected, the Graph tab sets its rows, columns, figure size and overall title, and picks the graph for each slot (slots fill row by row; drag ⠿ or use Arrow Up/Down to reorder). Slots reference their graphs rather than copying them, so any change to a graph shows up in its slots. Each slot is the figure width ÷ columns by the figure height ÷ rows; each graph keeps the axis limits it has on its own figure, plus its fonts and style. A graph's own figure size still applies when you export the graph by itself. Double-click a slot to open its graph. Subplots save with projects and export as one PNG/SVG; Data CSV is per graph.</p>
+<h4>Notes</h4>
+<p>The <b>Notes</b> box at the bottom of the Graph tab holds free text for the active graph or subplot. Notes are saved with the graph in the project file, are copied by Duplicate, and never appear on the plot or in exports. Copying, pasting, importing or resetting a style leaves them unchanged.</p>
 <h4>Reference lines</h4>
 <p>Choose │ V-line or ─ H-line in the plot toolbar and click the plot (the position snaps to the nearest data point within 10 px, otherwise the pointer position is used; hold Alt to never snap), right-click the plot for the same actions, or use the │A/─A/│B/─B buttons to place lines at measurement cursors. Right-click near a line to remove it. Values are listed (and editable) in Advanced → Reference lines.</p>
 <h4>Reopening a project</h4>
 <p>A project stores the names of its CSV files, not the data. When you open it (or restore the last session), the tool looks for each file where it was last opened in this browser. In Chrome and Edge, files you loaded with Load CSVs, dropped on the window or found through <b>Choose folder</b> are remembered, so the project's files load by themselves when the browser still allows reading them (choose <i>Allow on every visit</i> when it asks, and they load with no click at all). Otherwise <b>Relink Files</b> opens with one <b>Reconnect</b> button that asks once per folder. <b>Choose folder…</b> finds every missing file in a folder and its subfolders by name in one pick (in any browser), and remembers the folder for next time; <b>Choose files…</b> takes several files at once. Each missing file can also be picked by hand (any name) or forgotten. Browsers never reveal real file paths, so a file that was moved is found only through Choose folder. <b>Forget file locations</b> in the Advanced tab clears what this browser remembers.</p>
 <h4>Reloading a changed CSV</h4>
 <p>Select the file in the CSV files list and click <b>Reload</b> (Shift-click reloads every file). The file is read again from disk: new rows and new channels appear, and its curve settings on every graph (colours, legends, rows, transforms, per-curve channels) are kept. In Chrome and Edge, files opened with Load CSVs or dropped on the window are re-read directly; in other browsers, or if the file was moved, Reload asks you to choose the file again.</p>
+<h4>Replacing a CSV with a different file (templates)</h4>
+<p>Select a file and click <b>Replace</b>: the file browser opens, and the CSV you pick takes the old file's place. Every graph keeps its formatting for it: colours, line styles, markers, transforms, filters, axis limits, legend order and cursors on rows that still exist. Legends that showed the old file name now show the new one; legends you typed stay. This makes a saved project a reusable template for standard tasks: set up the graphs once, <b>Save Project…</b>, and share the .json file. For each new event, open the project, then <b>Replace</b> each CSV with that event's file (or use <b>Relink Files</b> → <i>Pick</i> when the old files are not there), and save it under a new name. Channels are matched by name, so the new files need the same column names (or set <i>X alt</i> / <i>Y alt</i> for other names).</p>
 <h4>Mouse &amp; keyboard</h4>
 <p>Wheel zoom at the pointer (Shift = X only, Alt = Y only) · drag to pan · Ctrl+drag box zoom · double-click reset · Shift+click cursors (snap to nearest point within 40 px; choose a curve in Advanced when curves overlap) · Ctrl+O load CSVs · Ctrl+S save project · Ctrl+Z / Ctrl+Y undo/redo (outside text fields) · Enter / Shift+Enter in the channel list sets Y / X, Ctrl+Enter adds a Y curve · Ctrl+Alt+1 / Ctrl+Alt+2 hide or show the files / properties pane · ←/→ switch property tabs · in V-/H-line mode click on a line to remove it.</p>
 <h4>Known limitations</h4>
@@ -4958,30 +5236,29 @@ function compareDialog() {
   const alpha = el('input', { type: 'range', min: '0', max: '1', step: '0.05', value: '0.5', title: 'Overlay opacity of this app\'s image' });
   const info = el('div', { class: 'mono small', text: 'Load a reference PNG (e.g. exported from MATLAB with the same figure size and DPI). This app renders the active graph at the reference pixel width and compares.' });
   const out = el('div', { class: 'cmpwrap' });
-  let ref = null, mine = null;
+  let ref = null, mine = null, refPx = null, minePx = null;   // both images over white at the reference size
+  const onWhite = (img, W, H) => {
+    const t = document.createElement('canvas'); t.width = W; t.height = H;
+    const tx = t.getContext('2d'); tx.fillStyle = '#fff'; tx.fillRect(0, 0, W, H); tx.drawImage(img, 0, 0);
+    const d = tx.getImageData(0, 0, W, H); t.width = t.height = 0; return d;
+  };
   const draw = () => {
     if (!ref || !mine) return;
     const W = ref.width, H = ref.height, m = mode.value;
     out.replaceChildren();
     if (m === 'side by side') { const a = el('canvas', { width: String(W), height: String(H) }), b = el('canvas', { width: String(mine.width), height: String(mine.height) }); a.getContext('2d').drawImage(ref, 0, 0); b.getContext('2d').drawImage(mine, 0, 0); a.style.width = b.style.width = '48%'; out.append(a, b); return; }
     const c = el('canvas', { width: String(W), height: String(H) }), x = c.getContext('2d');
-    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-    if (m === 'overlay') { x.drawImage(ref, 0, 0); x.globalAlpha = Number(alpha.value); x.drawImage(mine, 0, 0); x.globalAlpha = 1; }
+    if (m === 'overlay') { x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(ref, 0, 0); x.globalAlpha = Number(alpha.value); x.drawImage(mine, 0, 0); x.globalAlpha = 1; }
     else {
-      const t = document.createElement('canvas'); t.width = W; t.height = H; const tx = t.getContext('2d'); tx.fillStyle = '#fff'; tx.fillRect(0, 0, W, H); tx.drawImage(mine, 0, 0);
-      x.drawImage(ref, 0, 0);
-      const A = x.getImageData(0, 0, W, H), B = tx.getImageData(0, 0, W, H), D = x.createImageData(W, H);
-      for (let i = 0; i < A.data.length; i += 4) { const d = Math.min(255, 3 * (Math.abs(A.data[i] - B.data[i]) + Math.abs(A.data[i + 1] - B.data[i + 1]) + Math.abs(A.data[i + 2] - B.data[i + 2])) / 3); D.data[i] = D.data[i + 1] = D.data[i + 2] = 255 - d; D.data[i + 3] = 255; }
+      const A = refPx.data, B = minePx.data, D = x.createImageData(W, H);
+      for (let i = 0; i < A.length; i += 4) { const d = Math.min(255, 3 * (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2])) / 3); D.data[i] = D.data[i + 1] = D.data[i + 2] = 255 - d; D.data[i + 3] = 255; }
       x.putImageData(D, 0, 0);
     }
     c.style.width = '100%'; out.append(c);
   };
   const stats = () => {
-    const W = ref.width, H = ref.height;
-    const a = document.createElement('canvas'); a.width = W; a.height = H; const ax = a.getContext('2d'); ax.fillStyle = '#fff'; ax.fillRect(0, 0, W, H); ax.drawImage(ref, 0, 0);
-    const b = document.createElement('canvas'); b.width = W; b.height = H; const bx = b.getContext('2d'); bx.fillStyle = '#fff'; bx.fillRect(0, 0, W, H); bx.drawImage(mine, 0, 0);
-    const A = ax.getImageData(0, 0, W, H).data, B = bx.getImageData(0, 0, W, H).data;
-    let sum = 0, over = 0; const n = W * H;
+    const A = refPx.data, B = minePx.data;
+    let sum = 0, over = 0; const n = ref.width * ref.height;
     for (let i = 0; i < A.length; i += 4) { const d = (Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2])) / 3; sum += d; if (d > 32) over++; }
     return { mean: sum / n, pct: 100 * over / n };
   };
@@ -4994,7 +5271,7 @@ function compareDialog() {
       const H = Math.round(Util.cmToPt(g.heightCm) * s);
       const c = document.createElement('canvas'); c.width = ref.width; c.height = H;
       Renderer.render(new CanvasPainter(c.getContext('2d'), s), S, cache, g, Wpt, Util.cmToPt(g.heightCm), { devPxPerPt: s, fullRes: true, includeCursors: false });
-      mine = c;
+      mine = c; refPx = onWhite(ref, ref.width, ref.height); minePx = onWhite(mine, ref.width, ref.height);
       const st = stats();
       info.textContent = `Reference ${ref.width} × ${ref.height} px${pinfo && pinfo.dpi ? ' at ' + Math.round(pinfo.dpi) + ' DPI' : ''}; this app ${c.width} × ${c.height} px (scaled to match width).` + (Math.abs(H - ref.height) > 1 ? ` Aspect ratio differs by ${H - ref.height} px — set the figure size to match.` : '') + `\nMean absolute difference ${st.mean.toFixed(2)} / 255; ${st.pct.toFixed(2)}% of pixels differ by more than 32 levels.`;
       draw();
@@ -5026,8 +5303,9 @@ function updateToolbar() {
   $('btnDelGraph').disabled = S.graphs.length <= 1;
   const i = S.graphs.findIndex(g => g.id === S.activeGraphId);
   $('btnGraphUp').disabled = i <= 0; $('btnGraphDown').disabled = i < 0 || i >= S.graphs.length - 1;
-  $('btnRelink').disabled = !Model.unlinkedExpected(S).length;
-  $('btnRelink').textContent = Model.unlinkedExpected(S).length ? `Relink Files (${Model.unlinkedExpected(S).length})` : 'Relink Files';
+  const unlinked = Model.unlinkedExpected(S).length;
+  $('btnRelink').disabled = !unlinked;
+  $('btnRelink').textContent = unlinked ? `Relink Files (${unlinked})` : 'Relink Files';
 }
 function loadPrefsUI() {
   const p = S.prefs;
@@ -5058,6 +5336,13 @@ function initTheme() {
   applyTheme(UI.uiPrefs.theme);
   $('ui_theme').addEventListener('change', e => { applyTheme(e.target.value); saveUiPrefs(); setStatus(e.target.value === 'light' ? 'Light interface theme.' : 'Dark interface theme.'); });
 }
+/* Pointer drag after a pointerdown e on target: capture the pointer, call onMove for
+   each move and onEnd once when the button is released or capture is lost. */
+function trackPointer(target, e, onMove, onEnd) {
+  target.setPointerCapture(e.pointerId);
+  const mv = ev => onMove(ev), up = () => { target.removeEventListener('pointermove', mv); target.removeEventListener('pointerup', up); target.removeEventListener('lostpointercapture', up); if (onEnd) onEnd(); };
+  target.addEventListener('pointermove', mv); target.addEventListener('pointerup', up); target.addEventListener('lostpointercapture', up);
+}
 function initSplitters() {
   try { const u = JSON.parse(localStorage.getItem('CSVPlotStudio.ui') || 'null'); if (u && typeof u === 'object') { if (u.railW > 0) UI.uiPrefs.railW = Util.clamp(u.railW, 180, 700); if (u.propsW > 0) UI.uiPrefs.propsW = Util.clamp(u.propsW, 300, 1600); if (u.theme === 'light' || u.theme === 'dark') UI.uiPrefs.theme = u.theme; UI.uiPrefs.hideRail = u.hideRail === true; UI.uiPrefs.hideProps = u.hideProps === true; } } catch (e) { /* defaults */ }
   const app = $('app');
@@ -5067,11 +5352,10 @@ function initSplitters() {
   for (const [id, key, min, max] of [['splitRail', 'railW', 180, 700], ['splitProps', 'propsW', 300, 1600]]) {
     const sp = $(id);
     sp.addEventListener('pointerdown', e => {
-      sp.setPointerCapture(e.pointerId); sp.classList.add('drag');
+      sp.classList.add('drag');
       const x0 = e.clientX, w0 = UI.uiPrefs[key];
-      const mv = ev => { UI.uiPrefs[key] = Util.clamp(w0 + ev.clientX - x0, min, max); apply(); scheduleRender(); };
-      const up = () => { sp.classList.remove('drag'); sp.removeEventListener('pointermove', mv); sp.removeEventListener('pointerup', up); sp.removeEventListener('lostpointercapture', up); save(); renderChannelWindow(); };
-      sp.addEventListener('pointermove', mv); sp.addEventListener('pointerup', up); sp.addEventListener('lostpointercapture', up);
+      trackPointer(sp, e, ev => { UI.uiPrefs[key] = Util.clamp(w0 + ev.clientX - x0, min, max); apply(); scheduleRender(); },
+        () => { sp.classList.remove('drag'); save(); renderChannelWindow(); });
     });
   }
   applyPanes();
@@ -5108,7 +5392,7 @@ function init() {
   on('btnResetView', () => resetView());
   on('btnCancel', () => { if (UI.currentOp) { UI.currentOp.cancel(); $('progressText').textContent = 'Cancelling…'; } });
   on('btnCompare', compareDialog); on('btnTests', runTestsDialog); on('btnHelp', showHelp);
-  on('btnReloadFile', e => reloadSelected(e.shiftKey)); on('btnRemoveFile', removeSelectedFile); on('btnClearFiles', clearFiles); on('btnFileInfo', () => showFileDetails());
+  on('btnReloadFile', e => reloadSelected(e.shiftKey)); on('btnReplaceFile', replaceSelectedFile); on('btnRemoveFile', removeSelectedFile); on('btnClearFiles', clearFiles); on('btnFileInfo', () => showFileDetails());
   on('btnGraphUp', () => moveGraph(-1)); on('btnGraphDown', () => moveGraph(1));
   on('btnSetX', () => setChannel('x')); on('btnSetY', () => setChannel('y'));
   on('btnAltX', () => addAlt('x')); on('btnAltY', () => addAlt('y')); on('btnAddY', addExtraY);
@@ -5141,9 +5425,10 @@ function init() {
   on('sizePreset', e => { const p = SIZE_PRESETS.find(x => x.id === e.target.value), g = Model.active(S); if (!p) return; change(null, () => { g.widthCm = p.w; g.heightCm = p.h; }); delete S.temp.views[g.id]; loadGraphFields(); scheduleRender(); }, 'change');
   on('p_dpiQuick', e => { S.prefs.dpi = Number(e.target.value); markDirty(); loadPrefsUI(); updatePxInfo(); }, 'change');
   on('btnSelAll', () => { flushPendingEdits(); UI.curveSel = new Set(Model.curveRows(S, Model.active(S)).map(r => r.id)); buildCurvesUI(); });
-  for (const ev of ['input', 'change', 'click']) { $('curveList').addEventListener(ev, onCurveListEvent); $('curveEditor').addEventListener(ev, onCurveEditorEvent); }
+  for (const ev of ['input', 'change']) $('curveList').addEventListener(ev, onCurveListEvent);
+  for (const ev of ['input', 'change', 'click']) $('curveEditor').addEventListener(ev, onCurveEditorEvent);
   $('curveList').addEventListener('pointerdown', onCurveListPointerDown, true);
-  initCurveReorder();
+  initCurveReorder(); initSubplotUI();
   for (const b of document.querySelectorAll('.seg [data-mode]')) b.addEventListener('click', () => setPlotMode(b.dataset.mode));
   document.addEventListener('click', onRefCursorButton);
   document.addEventListener('click', e => { const b = e.target.closest('button.cbtn'); if (b && !b.disabled) { e.preventDefault(); openColorPicker(b); } });
@@ -5157,7 +5442,7 @@ function init() {
   on('btnCopyStyle', () => { const g = Model.active(S); S.styleClipboard = Model.copyStyle(g); setStatus(`Style of "${g.name}" copied. Select other graphs (Ctrl/Shift-click in the Graphs list) and use "Paste style…".`, 'ok'); });
   on('btnPasteStyle', pasteStyleDialog);
   on('btnAllOn', () => setAllUse(true)); on('btnAllOff', () => setAllUse(false));
-  on('btnClearCursors', () => { const g = Model.active(S); S.temp.cursors[g.id] = []; updateCursorReadout(); scheduleRender(); });
+  on('btnClearCursors', () => clearCursors(Model.active(S)));
   on('cursorCurve', e => { UI.cursorSnap = e.target.value; }, 'change');
   on('btnMsgCount', messagesDialog); on('btnMessages', messagesDialog);
   on('btnRestoreSession', restoreAutosave);
@@ -5336,7 +5621,11 @@ function syncRangeWidgets(fid, a, b) {
 }
 
 /* --------------------------- curves: list view --------------------------- */
-function buildCurvesUI() { buildCurveList(); buildCurveEditor(); }
+function buildCurvesUI() {
+  const g = Model.active(S);
+  if (g && g.subplot) { $('curveList').replaceChildren(); $('curveEditor').replaceChildren(); return; }   // a subplot has no curves
+  buildCurveList(); buildCurveEditor();
+}
 function ensureCurveSelection(rows) {
   if (!UI.curveSel) UI.curveSel = new Set();
   const ids = new Set(rows.map(r => r.id));
@@ -5389,60 +5678,59 @@ function moveCurveTo(id, to) {
   buildCurveList(); rebuildCursorCurveOptions(); scheduleRender();
   const grip = $('curveList').querySelector(`.crow[data-fid="${CSS.escape(id)}"] .grip`); if (grip) grip.focus();
 }
-function initCurveReorder() {
-  const list = $('curveList');
+function initCurveReorder() { initListReorder($('curveList'), '.crow', 'fid', () => Model.orderedRows(S, Model.active(S)).map(r => r.id), moveCurveTo); }
+/* Drag a row's grip (or focus it and press Arrow Up/Down) to reorder a list:
+   rows match `rowSel` and carry their id in dataset[key]; ids() lists them in
+   order and moveTo(id, index) moves one. */
+function initListReorder(list, rowSel, key, ids, moveTo) {
   list.addEventListener('keydown', e => {
     const grip = e.target.closest('.grip'); if (!grip || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
     e.preventDefault();
-    const id = grip.closest('.crow').dataset.fid, ids = Model.orderedRows(S, Model.active(S)).map(r => r.id);
-    moveCurveTo(id, ids.indexOf(id) + (e.key === 'ArrowUp' ? -1 : 1));
+    const id = grip.closest(rowSel).dataset[key], all = ids();
+    moveTo(id, all.indexOf(id) + (e.key === 'ArrowUp' ? -1 : 1));
   });
   list.addEventListener('pointerdown', e => {
     const grip = e.target.closest('.grip'); if (!grip || e.button !== 0) return;
-    e.preventDefault(); grip.setPointerCapture(e.pointerId);
-    const src = grip.closest('.crow'), id = src.dataset.fid; let target = null;
+    e.preventDefault();
+    const src = grip.closest(rowSel), id = src.dataset[key]; let target = null;
     src.classList.add('dragging');
     const clear = () => { for (const r of list.querySelectorAll('.drop-before,.drop-after')) r.classList.remove('drop-before', 'drop-after'); };
     const move = ev => {
       clear(); target = null;
-      const rows = [...list.querySelectorAll('.crow')]; if (!rows.length) return;
+      const rows = [...list.querySelectorAll(rowSel)]; if (!rows.length) return;
       let r = rows.find(x => { const b = x.getBoundingClientRect(); return ev.clientY >= b.top && ev.clientY < b.bottom; });
       if (!r) r = ev.clientY < rows[0].getBoundingClientRect().top ? rows[0] : rows[rows.length - 1];
       const b = r.getBoundingClientRect(), after = ev.clientY > b.top + b.height / 2;
-      r.classList.add(after ? 'drop-after' : 'drop-before'); target = { fid: r.dataset.fid, after };
+      r.classList.add(after ? 'drop-after' : 'drop-before'); target = { fid: r.dataset[key], after };
       // keep the drop position visible in a long list
       const lb = list.getBoundingClientRect(); if (ev.clientY < lb.top + 12) list.scrollTop -= 12; else if (ev.clientY > lb.bottom - 12) list.scrollTop += 12;
     };
-    const up = () => {
-      grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('lostpointercapture', up);
+    trackPointer(grip, e, move, () => {
       src.classList.remove('dragging'); clear();
       if (!target || target.fid === id) return;
-      const ids = Model.orderedRows(S, Model.active(S)).map(r => r.id).filter(x => x !== id);
-      moveCurveTo(id, ids.indexOf(target.fid) + (target.after ? 1 : 0));
+      const rest = ids().filter(x => x !== id);
+      moveTo(id, rest.indexOf(target.fid) + (target.after ? 1 : 0));
       target = null;
-    };
-    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('lostpointercapture', up);
+    });
   });
 }
 function onCurveListEvent(e) {
   const t = e.target, row = t.closest('.crow'); if (!row) return;
-  if (e.type === 'click') return;
   if (!t.dataset || !t.dataset.cl) return;
   const k = t.dataset.cl, textual = t.type === 'text';
   const commit = () => {
     const g = Model.active(S), c = g.curves[row.dataset.fid], spec = CURVE_FIELD_MAP.get(k);
     if (!c) return;
-    const r = validateField(spec, t.type === 'checkbox' ? t.checked : t.value);
+    const r = validateField(spec, fieldValue(t));
     if (!r.ok) { setInvalid(t, r.msg); return; } clearInvalid(t);
-    if (sameValue(c[k], r.value)) return;
+    if (c[k] === r.value) return;
     change('cl:' + g.id + ':' + row.dataset.fid + ':' + k, () => { c[k] = r.value; });
     if (k === 'use') row.classList.toggle('off', !r.value);
     if (k === 'color') { const old = row.querySelector('svg'); old.replaceWith(lineSample(c, g)); }
     if (UI.curveSel.has(row.dataset.fid)) refreshEditorValues();
     rebuildCursorCurveOptions(); scheduleRender();
   };
-  if (e.type === 'input' && textual) deferCommit(t, commit, 350);
-  else if (e.type === 'change') { cancelCommit(t); commit(); }
+  commitOn(e, t, textual, commit);
 }
 /* Selection works anywhere on a row (including its inputs and slider):
    plain press = select this curve, Ctrl/Cmd = toggle, Shift = range. */
@@ -5460,7 +5748,7 @@ function onCurveListPointerDown(e) {
   buildCurveEditor();
 }
 function updateCurveListDerived(info) {
-  const box = $('curveList'); if (!box || $('curveListView').hidden) return;
+  const box = $('curveList'); if (!box) return;
   const byId = new Map(); for (const w of info.curveWarnings) { const k = w.curveId || w.fileId; if (!byId.has(k)) byId.set(k, []); byId.get(k).push(w); }
   const drawn = new Map(info.drawInfo.map(d => [d.s.curveId || d.s.fileId, d]));
   for (const row of box.querySelectorAll('.crow')) {
@@ -5716,11 +6004,11 @@ function onCurveEditorEvent(e) {
     const sel = (t._sel || selectedRows()).filter(row => g.curves[row.id]);
     if (!sel.length || !S.graphs.includes(g)) return;
     if (t.tagName === 'SELECT' && t.value === '__mixed__') return;
-    if (textual && t.type !== 'color' && t.value === '' && t.classList.contains('mixed')) return;
-    const r = validateField(spec, t.type === 'checkbox' ? t.checked : t.value);
+    if (textual && t.value === '' && t.classList.contains('mixed')) return;
+    const r = validateField(spec, fieldValue(t));
     if (!r.ok) { setInvalid(t, r.msg); setStatus(`${k}: ${r.msg}`, 'warn'); return; }
     clearInvalid(t); t.classList.remove('mixed'); t.placeholder = ''; if (t.type === 'checkbox') t.indeterminate = false;
-    if (sel.every(row => sameValue(g.curves[row.id][k], r.value))) return;
+    if (sel.every(row => g.curves[row.id][k] === r.value)) return;
     change('ce:' + g.id + ':' + sel.map(x => x.id).join(',') + ':' + k, () => { for (const row of sel) g.curves[row.id][k] = r.value; });
     if (t.tagName === 'SELECT') { const m = t.querySelector('option[value="__mixed__"]'); if (m) m.remove(); }
     if (k === 'start' || k === 'end') for (const row of sel) if (row.file) { const [a, b] = rowRange(row.file, g.curves[row.id]); syncRangeWidgets(row.id, a, b); }
@@ -5733,8 +6021,7 @@ function onCurveEditorEvent(e) {
     if (k === 'legend' || k === 'inLegend') rebuildCursorCurveOptions();
     scheduleRender();
   };
-  if (e.type === 'input' && textual) deferCommit(t, commit, 350);
-  else if (e.type === 'change') { cancelCommit(t); commit(); }
+  commitOn(e, t, textual, commit);
 }
 function curveEditorAction(act) {
   flushPendingEdits();
@@ -5762,7 +6049,7 @@ function curveEditorAction(act) {
     change(null, () => { for (const r of rows) if (r.id !== sel[0].id && g.curves[r.id]) for (const k of keys) g.curves[r.id][k] = src[k]; });
     setStatus(`Applied ${keys.join(', ')} of "${src.legend}" to all ${rows.length} file(s) on this graph.`, 'ok');
   }
-  else if (act === 'copyGraphs') { change(null, () => { for (const h of S.graphs) if (h !== g) for (const r of sel) h.curves[r.id] = Util.deepCopy(g.curves[r.id]); }); setStatus(`Copied ${sel.length} curve setting(s) to ${S.graphs.length - 1} other graph(s).`, 'ok'); }
+  else if (act === 'copyGraphs') { change(null, () => { for (const h of S.graphs) if (h !== g && !h.subplot) for (const r of sel) h.curves[r.id] = Util.deepCopy(g.curves[r.id]); }); setStatus(`Copied ${sel.length} curve setting(s) to ${S.graphs.filter(h => h !== g && !h.subplot).length} other graph(s).`, 'ok'); }
   else if (act === 'reset') { change(null, () => { for (const r of sel) g.curves[r.id] = Model.newCurve(g, r, Math.max(0, rows.findIndex(x => x.id === r.id))); }); }
   else if (act === 'relink') { openRelink(); return; }
   buildCurveList(); buildCurveEditor(); rebuildCursorCurveOptions(); scheduleRender();
@@ -5862,7 +6149,7 @@ function plotContextMenu(e, cv, gid) {
     items.push({ label: `Horizontal line at cursor ${n} (y = ${Util.fmtNum(c.y, 6)})`, fn: () => addRefLine(g, 'h', c.y, c.snapped ? c : null) });
   });
   if (g.vLines.trim() || g.hLines.trim()) items.push({ label: 'Clear all reference lines', fn: () => { change(null, () => { g.vLines = ''; g.hLines = ''; }); loadGraphFields(); scheduleRender(); } });
-  if ((S.temp.cursors[g.id] || []).length) items.push({ label: 'Clear cursors', fn: () => { S.temp.cursors[g.id] = []; updateCursorReadout(); scheduleRender(); } });
+  if ((S.temp.cursors[g.id] || []).length) items.push({ label: 'Clear cursors', fn: () => clearCursors(g) });
   if (S.temp.views[g.id]) items.push({ label: 'Reset view', fn: () => resetView(g) });
   if (items.length) showMenu(e.clientX, e.clientY, items);
 }
@@ -5871,12 +6158,12 @@ function showGuide(cv, info, p, cssPerPt, noSnap) {
   if (mode !== 'vline' && mode !== 'hline') { gl.hidden = true; return; }
   const axis = mode === 'vline' ? 'v' : 'h', M = info.mappers;
   const near = noSnap ? null : nearestRefLine(cv._info.g, info, p, cssPerPt, axis, REF_REMOVE_PX);
-  if (near) { gl.hidden = true; $('hoverReadout').textContent = `click: remove ${axis === 'v' ? '│ x' : '─ y'} = ${Util.fmtNum(near.v, 6)}  (Alt+click adds a line instead)`; return; }
+  if (near) { gl.hidden = true; setHoverReadout(d => `click: remove ${axis === 'v' ? '│ x' : '─ y'} = ${Util.fmtNum(near.v, d)}  (Alt+click adds a line instead)`); return; }
   const rv = refValueAt(info, p, cssPerPt, axis, noSnap);
   gl.hidden = false; gl.className = 'guide ' + axis;
   if (axis === 'v') { const x = r.left + M.tx(rv.value) * cssPerPt; Object.assign(gl.style, { left: x + 'px', top: (r.top + ax.t * cssPerPt) + 'px', height: (ax.h * cssPerPt) + 'px', width: '0' }); }
   else { const y = r.top + M.ty(rv.value) * cssPerPt; Object.assign(gl.style, { top: y + 'px', left: (r.left + ax.l * cssPerPt) + 'px', width: (ax.w * cssPerPt) + 'px', height: '0' }); }
-  $('hoverReadout').textContent = `click: ${axis === 'v' ? '│ x' : '─ y'} = ${Util.fmtNum(rv.value, 6)}${rv.sp ? '  (snapped to ' + rv.sp.label + ')' : ''}`;
+  setHoverReadout(d => `click: ${axis === 'v' ? '│ x' : '─ y'} = ${Util.fmtNum(rv.value, d)}${rv.sp ? '  (snapped to ' + rv.sp.label + ')' : ''}`);
 }
 function updateCursorStrip() {
   const strip = $('cursorStrip'), g = Model.active(S), list = g ? S.temp.cursors[g.id] || [] : [];
@@ -5886,7 +6173,7 @@ function updateCursorStrip() {
   if (list.length === 2) { const dx = list[1].x - list[0].x, dy = list[1].y - list[0].y; parts.push(`ΔX ${f(dx)}  ΔY ${f(dy)}  slope ${dx === 0 ? 'undefined' : f(dy / dx)}`); }
   const btns = [];
   list.forEach((_, i) => { const n = i ? 'B' : 'A'; btns.push(el('button', { 'data-refcur': 'v' + i, text: '│' + n, title: `Vertical reference line at cursor ${n}` }), el('button', { 'data-refcur': 'h' + i, text: '─' + n, title: `Horizontal reference line at cursor ${n}` })); });
-  btns.push(el('button', { text: '✕', title: 'Clear cursors', onclick: () => { S.temp.cursors[g.id] = []; updateCursorReadout(); scheduleRender(); } }));
+  btns.push(el('button', { text: '✕', title: 'Clear cursors', onclick: () => clearCursors(g) }));
   strip.replaceChildren(el('span', { text: parts.join('   ·   ') }), el('span', { class: 'spacer' }), ...btns);
 }
 function onRefCursorButton(e) {
@@ -5994,6 +6281,10 @@ function pickerRows(cur) {
   return rows;
 }
 /* Show a picker popup next to its button and close it on an outside press. */
+/* Applies colour c to a colour button, closes the picker and reports the change. */
+function chooseColor(btn) {
+  return c => { setColorButton(btn, c); closeColorPicker(); btn.dispatchEvent(new Event('change', { bubbles: true })); btn.focus(); };
+}
 function placeColorPopup(pop, btn) {
   document.body.append(pop);
   const r = btn.getBoundingClientRect(), pr = pop.getBoundingClientRect();
@@ -6002,8 +6293,9 @@ function placeColorPopup(pop, btn) {
   pop.style.left = Math.max(6, x) + 'px'; pop.style.top = y + 'px';
   UI.cpopOutside = e => { if (!pop.contains(e.target) && e.target !== btn) closeColorPicker(); };
   document.addEventListener('mousedown', UI.cpopOutside, true);
-  // Tab / Shift+Tab stay inside the popup
+  // Escape closes; Tab / Shift+Tab stay inside the popup
   pop.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.stopPropagation(); closeColorPicker(); btn.focus(); return; }
     if (e.key !== 'Tab') return;
     const f = [...pop.querySelectorAll('button,input,select,[tabindex]:not([tabindex="-1"])')].filter(x => !x.disabled && x.offsetParent !== null);
     if (!f.length) return;
@@ -6028,9 +6320,7 @@ function makeSpectrum(initialHex, onChange) {
   };
   const dragOn = (target, fn) => target.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
-    e.preventDefault(); target.focus(); target.setPointerCapture(e.pointerId); fn(e);
-    const mv = ev => fn(ev), up = () => { target.removeEventListener('pointermove', mv); target.removeEventListener('pointerup', up); target.removeEventListener('lostpointercapture', up); };
-    target.addEventListener('pointermove', mv); target.addEventListener('pointerup', up); target.addEventListener('lostpointercapture', up);
+    e.preventDefault(); target.focus(); trackPointer(target, e, fn); fn(e);
   });
   dragOn(sv, e => { const r = sv.getBoundingClientRect(); s = Util.clamp((e.clientX - r.left) / r.width, 0, 1); v = 1 - Util.clamp((e.clientY - r.top) / r.height, 0, 1); paint('spectrum'); });
   dragOn(hue, e => { const r = hue.getBoundingClientRect(); h = Util.clamp((e.clientX - r.left) / r.width, 0, 1) * 359.999; paint('spectrum'); });
@@ -6044,7 +6334,7 @@ function makeSpectrum(initialHex, onChange) {
   });
   paint(null);
   return {
-    root: el('div', null, sv, hue), sv, hue, get: hex,
+    root: el('div', null, sv, hue), sv, hue,
     /* Load a colour; hue (and saturation for black) are kept where they are undefined. */
     set(hx, src) { const [h2, s2, v2] = ColorMath.hexToHsv(hx); if (s2 > 0 && v2 > 0) h = h2; if (v2 > 0) s = s2; v = v2; paint(src || 'set'); }
   };
@@ -6054,7 +6344,7 @@ function makeSpectrum(initialHex, onChange) {
 function openSpectrumPicker(btn) {
   const cur = btn.value, pi = Number(btn.dataset.pi);
   let pending = cur;
-  const choose = c => { setColorButton(btn, c); closeColorPicker(); btn.dispatchEvent(new Event('change', { bubbles: true })); btn.focus(); };
+  const choose = chooseColor(btn);
   const hex = el('input', { type: 'text', value: cur, 'aria-label': 'Hex colour', maxlength: '7', placeholder: '#RRGGBB' });
   const rgb = ['R', 'G', 'B'].map(c => el('input', { type: 'number', min: '0', max: '255', step: '1', 'aria-label': c + ' (0–255)' }));
   const now = el('span', { title: 'New colour' });
@@ -6090,7 +6380,6 @@ function openSpectrumPicker(btn) {
       el('button', { type: 'button', class: 'primary', text: 'Apply', onclick: apply })));
   pop.addEventListener('click', e => { const sw = e.target.closest('.sw'); if (sw) spec.set(sw.dataset.color.toUpperCase(), 'set'); });
   pop.addEventListener('dblclick', e => { const sw = e.target.closest('.sw'); if (sw) choose(sw.dataset.color.toUpperCase()); });
-  pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeColorPicker(); btn.focus(); } });
   placeColorPopup(pop, btn);
   spec.sv.focus();
 }
@@ -6098,17 +6387,16 @@ function openColorPicker(btn) {
   closeColorPicker();
   if (btn.closest('#paletteEdit')) { openSpectrumPicker(btn); return; }
   const cur = btn.classList.contains('mixed') ? '' : btn.value;
-  const choose = c => { setColorButton(btn, c); closeColorPicker(); btn.dispatchEvent(new Event('change', { bubbles: true })); btn.focus(); };
+  const choose = chooseColor(btn);
   const rows = pickerRows(cur);
   const hex = el('input', { type: 'text', value: cur, placeholder: '#RRGGBB', 'aria-label': 'Hex colour', maxlength: '7' });
   const prev = el('span', { class: 'prev', style: 'background:' + (cur || 'transparent') });
-  const setHex = () => { let v = hex.value.trim(); if (/^[0-9a-f]{6}$/i.test(v)) v = '#' + v; if (/^#[0-9a-f]{6}$/i.test(v)) choose(v.toUpperCase()); else { setInvalid(hex, 'Use #RRGGBB'); } };
-  hex.addEventListener('input', () => { clearInvalid(hex); const v = hex.value.trim(); if (/^#?[0-9a-f]{6}$/i.test(v)) prev.style.background = v.startsWith('#') ? v : '#' + v; });
+  const setHex = () => { const v = ColorMath.parseHex(hex.value); if (v) choose(v); else setInvalid(hex, 'Use #RRGGBB'); };
+  hex.addEventListener('input', () => { clearInvalid(hex); const v = ColorMath.parseHex(hex.value); if (v) prev.style.background = v; });
   hex.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); setHex(); } });
   const pop = el('div', { id: 'cpop', class: 'cpop', role: 'dialog', 'aria-label': 'Choose colour' }, ...rows,
     el('div', { class: 'cphex' }, el('span', { class: 'dim small', text: 'Exact:' }), hex, prev, el('button', { type: 'button', text: 'Set', onclick: setHex }), el('span', { class: 'spacer' }), el('button', { type: 'button', text: 'Close', onclick: () => { closeColorPicker(); btn.focus(); } })));
   pop.addEventListener('click', e => { const s = e.target.closest('.sw'); if (s) choose(s.dataset.color); });
-  pop.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); closeColorPicker(); btn.focus(); } });
   placeColorPopup(pop, btn);
   (pop.querySelector('.sw.cur') || pop.querySelector('.sw')).focus();
 }
@@ -6288,6 +6576,15 @@ T('Alt channels', 'primary channel wins; cache key follows the resolved column',
   const st = tState([['A.csv', 'x,p,q\n0,1,5\n1,2,6\n']]); const g = st.graphs[0], f = st.files[0], c = g.curves[f.id]; g.x = 'x'; g.y = 'p'; g.yAlt = ['q'];
   A.arr(Array.from(Pipeline.compute(f, g, c).y), [1, 2], 0, 'p preferred over alt q');
   const k1 = Pipeline.contentKey(f, g, c); g.y = 'missing'; A.ok(Pipeline.contentKey(f, g, c) !== k1); A.arr(Array.from(Pipeline.compute(f, g, c).y), [5, 6], 0, 'falls back to q');
+});
+T('Notes', 'graph notes are saved per graph, survive duplicate, and are not style', () => {
+  const st = tState(STD); const g = st.graphs[0], g2 = Model.addGraph(st);
+  g.notes = 'Run 3 looks off.\nCheck the sensor\twiring.\u0001';
+  const p = Project.parse(JSON.stringify(Project.serialize(st)));
+  A.eq(p.graphs[0].notes, 'Run 3 looks off.\nCheck the sensor\twiring.', 'newlines and tabs kept, control chars dropped'); A.eq(p.graphs[1].notes, '', 'per graph');
+  A.eq(Project.parse(JSON.stringify(Object.assign(Project.serialize(st), { graphs: [{ x: 't', y: 'a', curves: {} }] }))).graphs[0].notes, '', 'old projects get empty notes');
+  A.eq(Model.duplicateGraph(st, g.id).notes, g.notes, 'duplicate keeps notes');
+  A.ok(!('notes' in Model.copyStyle(g).graph), 'notes are not style'); Model.pasteStyle(st, g2, Model.copyStyle(g), { style: true, axes: true, labels: true, refs: true, perf: true }); A.eq(g2.notes, '');
 });
 T('Alt channels', 'set channel keeps or clears the alt group; projects keep alts', () => {
   const st = tState(STD); const g = st.graphs[0]; g.x = 't'; g.y = 'a'; g.yAlt = ['b'];
@@ -6631,8 +6928,69 @@ T('Model', 'reloading a file keeps its id and curve settings and picks up new ro
   A.eq(f.rowIndexCol, 'Row', 'single-column file gets a Row column'); A.eq(f.headers.join(), 'Row,v');
 });
 
+T('Model', 'replacing a file with another keeps formatting and renames only default legends', () => {
+  const st = tState(STD); const g = st.graphs[0], g2 = Model.addGraph(st); g.x = 't'; g.y = 'a';
+  const f = st.files[0], id = f.id, old = f.name; g.curves[id].lineWidth = 4; g.curves[id].color = '#123456'; g2.curves[id].legend = 'Typed';
+  g.yExtra = ['b']; Model.ensureCurves(st); const xk = Object.keys(g.curves).find(k => k !== id && Model.baseId(k) === id); A.ok(xk, 'extra Y curve');
+  const r = parseCsvText('t,a,b\n0,1,2\n1,2,3\n');
+  Model.replaceFileData(st, f, { name: 'Event7.csv', size: 20, lastModified: 9, headers: r.headers, units: r.units, cols: r.cols, n: r.n, delimiter: ',', encoding: 'utf-8', warnings: [], finiteCounts: r.finiteCounts, numericCols: r.numericCols });
+  A.eq(Model.renameDefaultLegends(st, id, old, f.name), 2);
+  A.eq(f.id, id); A.eq(f.name, 'Event7.csv'); A.eq(g.curves[id].legend, 'Event7'); A.eq(g.curves[xk].legend, 'Event7 · b');
+  A.eq(g2.curves[id].legend, 'Typed', 'typed legend kept'); A.eq(g.curves[id].lineWidth, 4); A.eq(g.curves[id].color, '#123456');
+  A.eq(Project.serialize(st).files[0].name, 'Event7.csv', 'project saves the new file name');
+});
+
 /* ---- 7. Plot state ---- */
 function tRender(st, g, W, H) { return Renderer.render(new RecordingPainter(), st, new CurveCache(), g, W || 432, H || 198, { devPxPerPt: 1, fullRes: true }); }
+T('Subplot', 'make, resize, reorder and delete keep slots consistent', () => {
+  const st = tState(STD); const g1 = st.graphs[0]; g1.x = 't'; g1.y = 'a';
+  const g2 = Model.addGraph(st), g3 = Model.addGraph(st);
+  const sp = Model.addSubplot(st, g1, 2, 2, [g1.id, g3.id]);
+  A.eq(st.graphs.indexOf(sp), 1, 'inserted after its source'); A.eq(st.activeGraphId, sp.id);
+  A.eq(sp.subplot.slots.join(), [g1.id, g3.id, null, null].join()); A.eq(Object.keys(sp.curves).length, 0, 'no curves of its own');
+  Model.ensureCurves(st); A.eq(Object.keys(sp.curves).length, 0, 'loading files adds no curves to a subplot');
+  A.ok(Model.moveSlot(sp.subplot, 0, 2)); A.eq(sp.subplot.slots.join(), [g3.id, null, g1.id, null].join(), 'moves like the curve order');
+  A.eq(Model.resizeSubplot(sp.subplot, 1, 2), 0, 'graph past the end moves into an empty slot'); A.eq(sp.subplot.slots.join(), [g3.id, g1.id].join());
+  A.eq(Model.resizeSubplot(sp.subplot, 1, 1), 1, 'one graph dropped'); A.eq(sp.subplot.slots.join(), g3.id);
+  Model.resizeSubplot(sp.subplot, 2, 3); A.eq(sp.subplot.slots.length, 6);
+  sp.subplot.slots[1] = g2.id; A.eq(Model.subplotsUsing(st, g2.id)[0].slots.join(), '2');
+  Model.deleteGraph(st, g3.id); A.eq(sp.subplot.slots[0], null, 'deleting a graph empties its slots');
+  A.eq(Model.slotGraph(st, sp.id), null, 'a subplot never sits in a slot');
+});
+T('Subplot', 'slots draw their graph live with its own axis limits', () => {
+  const st = tState(STD); const g1 = st.graphs[0]; g1.x = 't'; g1.y = 'a'; g1.limitMode = 'native';
+  const sp = Model.addSubplot(st, g1, 2, 2, [g1.id]); sp.title = 'All';
+  const W = Util.cmToPt(sp.widthCm), H = Util.cmToPt(sp.heightCm);
+  const own = tRender(st, g1, Util.cmToPt(g1.widthCm), Util.cmToPt(g1.heightCm));
+  const p = new RecordingPainter(), r = Renderer.figure(p, st, new CurveCache(), sp, W, H, { devPxPerPt: 1, fullRes: true });
+  A.ok(r.subplot); A.eq(r.cells.length, 4); A.eq(r.cells.filter(c => c.graphId).length, 1);
+  const c0 = r.cells[0]; A.ok(c0.y > 0, 'title band on top'); A.near(c0.w, W / 2, 1e-9); A.near(c0.h, (H - c0.y) / 2, 1e-9);
+  A.eq(c0.info.layout.lim.X.join(), own.layout.lim.X.join(), 'X limits as on its own figure'); A.eq(c0.info.layout.lim.Y.join(), own.layout.lim.Y.join(), 'Y limits as on its own figure');
+  A.ok(c0.info.layout.ax.w < own.layout.ax.w, 'axes shrink to the slot');
+  A.eq(p.ops.filter(o => o.op === 'begin').length, 1, 'one figure');
+  A.ok(p.ops.some(o => o.op === 'text' && o.str === 'All'), 'overall title drawn');
+  g1.curves[st.files[0].id].use = false;                               // a change to the graph shows up in the subplot
+  const r2 = Renderer.figure(new RecordingPainter(), st, new CurveCache(), sp, W, H, { devPxPerPt: 1, fullRes: true });
+  A.eq(r2.cells[0].info.series.length, own.series.length - 1);
+  const sv = new SvgPainter(); Renderer.figure(sv, st, new CurveCache(), sp, W, H, { devPxPerPt: 1, fullRes: true });
+  A.ok(sv.toString('t', 'd', sp.widthCm, sp.heightCm).includes('<path'), 'SVG export draws the slot');
+});
+T('Subplot', 'saved in projects; slots follow the graphs to their new ids', () => {
+  const st = tState(STD); const g1 = st.graphs[0]; g1.x = 't'; g1.y = 'a';
+  const g2 = Model.addGraph(st); g2.name = 'Two';
+  const sp = Model.addSubplot(st, g1, 1, 3, [g2.id, null, g1.id]);
+  const text = JSON.stringify(Project.serialize(st));
+  const st2 = Model.createState(); Model.addGraph(st2); Model.addGraph(st2);           // ids taken, so graphs get new ids
+  for (const [n, t] of STD) tFile(st2, n, t);
+  Project.apply(st2, Project.parse(text));
+  const sp2 = st2.graphs.find(g => g.subplot), a = st2.graphs.find(g => g.name === g1.name), b = st2.graphs.find(g => g.name === 'Two');
+  A.ok(sp2); A.eq(sp2.name, sp.name); A.eq(sp2.subplot.rows, 1); A.eq(sp2.subplot.cols, 3);
+  A.eq(sp2.subplot.slots.join(), [b.id, null, a.id].join()); A.ok(a.id !== g1.id || b.id !== g2.id);
+  A.eq(Object.keys(sp2.curves).length, 0, 'no curves added on open');
+  const bad = JSON.parse(text); bad.graphs.find(g => g.subplot).subplot = { rows: 99, cols: 'x', slots: ['nope', 5, { a: 1 }] };
+  const st3 = Model.createState(); Project.apply(st3, Project.parse(JSON.stringify(bad)));
+  const sp3 = st3.graphs.find(g => g.subplot); A.eq(sp3.subplot.rows, Model.SUBPLOT_MAX); A.eq(sp3.subplot.cols, 1); A.eq(sp3.subplot.slots.filter(Boolean).length, 0, 'unknown ids dropped');
+});
 T('Plot', 'independent X channel and curve settings per graph', () => {
   const st = tState(STD); const g1 = st.graphs[0], g2 = Model.addGraph(st), g3 = Model.addGraph(st);
   g1.x = 't'; g2.x = 'u'; g3.x = 'b'; for (const g of [g1, g2, g3]) g.y = 'a';
